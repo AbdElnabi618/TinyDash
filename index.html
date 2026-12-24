@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Tiny Dash — 1v1 Miniature Endless Drive</title>
-  <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
   <style>
     :root {
       --cream: #fff7eb;
@@ -57,7 +57,7 @@
       touch-action: none;
     }
 
-    /* Standalone Top-Right Sound Mute Toggle */
+    /* Top-Right Sound Mute Toggle */
     .mute-btn {
       position: fixed;
       top: max(12px, env(safe-area-inset-top));
@@ -80,9 +80,7 @@
       transition: transform 0.1s ease;
     }
 
-    .mute-btn:active {
-      transform: scale(0.92);
-    }
+    .mute-btn:active { transform: scale(0.92); }
 
     /* Gameplay HUD */
     #hud {
@@ -99,10 +97,7 @@
       transition: opacity 0.25s ease, visibility 0.25s ease;
     }
 
-    #hud.hidden {
-      opacity: 0;
-      visibility: hidden;
-    }
+    #hud.hidden { opacity: 0; visibility: hidden; }
 
     .hud-group {
       display: flex;
@@ -124,9 +119,7 @@
       gap: 8px;
     }
 
-    .speed-pill {
-      padding: 6px 12px 6px 8px;
-    }
+    .speed-pill { padding: 6px 12px 6px 8px; }
 
     .ring-wrap {
       position: relative;
@@ -138,18 +131,8 @@
       flex-shrink: 0;
     }
 
-    .ring-svg {
-      width: 38px;
-      height: 38px;
-      transform: rotate(-90deg);
-    }
-
-    .ring-bg {
-      fill: none;
-      stroke: rgba(61, 44, 36, 0.12);
-      stroke-width: 4.5;
-    }
-
+    .ring-svg { width: 38px; height: 38px; transform: rotate(-90deg); }
+    .ring-bg { fill: none; stroke: rgba(61, 44, 36, 0.12); stroke-width: 4.5; }
     .ring-fg {
       fill: none;
       stroke: var(--coral);
@@ -168,23 +151,14 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .stat-col {
-      display: flex;
-      flex-direction: column;
-      line-height: 1.05;
-    }
-
+    .stat-col { display: flex; flex-direction: column; line-height: 1.05; }
     .stat-val {
       font-size: 18px;
       font-weight: 900;
       letter-spacing: -0.02em;
       font-variant-numeric: tabular-nums;
     }
-
-    #hud-speed {
-      min-width: 44px;
-    }
-
+    #hud-speed { min-width: 44px; }
     .stat-lbl {
       font-size: 10px;
       font-weight: 800;
@@ -208,14 +182,9 @@
       background: rgba(217, 252, 248, 0.9);
       border-color: rgba(46, 196, 182, 0.6);
     }
+    .mp-live-pill.visible { display: flex; }
 
-    .mp-live-pill.visible {
-      display: flex;
-    }
-
-    /* =========================================================================
-       HOME SCREEN
-       ========================================================================= */
+    /* Home Screen */
     #home-screen {
       position: fixed;
       inset: 0;
@@ -232,11 +201,7 @@
       transition: opacity 0.35s ease, visibility 0.35s ease;
     }
 
-    #home-screen.hidden {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
+    #home-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
 
     .home-top {
       display: flex;
@@ -312,11 +277,7 @@
       text-transform: uppercase;
       letter-spacing: 0.04em;
     }
-
-    .glass-badge .badge-val {
-      font-weight: 900;
-      font-variant-numeric: tabular-nums;
-    }
+    .glass-badge .badge-val { font-weight: 900; font-variant-numeric: tabular-nums; }
 
     .home-bottom {
       display: flex;
@@ -385,9 +346,7 @@
       box-shadow: 0 2px 0 var(--teal-dark), 0 5px 12px rgba(36, 180, 167, 0.25);
     }
 
-    /* =========================================================================
-       GLASS MODALS (Multiplayer Mode Select, Room Lobby, Disconnect)
-       ========================================================================= */
+    /* Glass Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -398,57 +357,38 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 18px;
+      padding: 16px;
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
       transition: opacity 0.24s ease, visibility 0.24s ease;
     }
 
-    .modal-backdrop.visible {
-      opacity: 1;
-      visibility: visible;
-      pointer-events: auto;
-    }
+    .modal-backdrop.visible { opacity: 1; visibility: visible; pointer-events: auto; }
 
     .modal-card {
       width: 100%;
-      max-width: 390px;
-      background: rgba(255, 248, 238, 0.92);
+      max-width: 400px;
+      max-height: calc(100vh - 32px);
+      overflow-y: auto;
+      background: rgba(255, 248, 238, 0.94);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border-radius: 28px;
       border: 3.5px solid #fff;
       box-shadow: 0 22px 50px rgba(45, 26, 15, 0.3);
-      padding: 22px 20px 20px;
+      padding: 20px 18px 18px;
       text-align: center;
       transform: translateY(14px) scale(0.96);
       transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      touch-action: pan-y;
     }
 
-    .modal-backdrop.visible .modal-card {
-      transform: translateY(0) scale(1);
-    }
+    .modal-backdrop.visible .modal-card { transform: translateY(0) scale(1); }
 
-    .modal-title {
-      margin: 0 0 4px;
-      font-size: 22px;
-      font-weight: 900;
-      color: var(--ink);
-    }
-
-    .modal-sub {
-      margin: 0 0 18px;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--ink-soft);
-    }
-
-    .modal-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
+    .modal-title { margin: 0 0 4px; font-size: 22px; font-weight: 900; color: var(--ink); }
+    .modal-sub { margin: 0 0 14px; font-size: 13px; font-weight: 700; color: var(--ink-soft); }
+    .modal-stack { display: flex; flex-direction: column; gap: 11px; }
 
     .ui-btn {
       width: 100%;
@@ -457,7 +397,7 @@
       font-family: inherit;
       font-size: 16px;
       font-weight: 900;
-      padding: 15px 18px;
+      padding: 14px 18px;
       cursor: pointer;
       display: flex;
       align-items: center;
@@ -466,43 +406,27 @@
       transition: transform 0.08s ease, box-shadow 0.08s ease, opacity 0.15s ease;
     }
 
-    .ui-btn:disabled {
-      opacity: 0.65;
-      cursor: not-allowed;
-    }
-
+    .ui-btn:disabled { opacity: 0.65; cursor: not-allowed; }
     .ui-btn-teal {
       background: linear-gradient(180deg, #43d9cb 0%, #24b4a7 100%);
       color: #fff;
       box-shadow: 0 5px 0 var(--teal-dark), 0 10px 20px rgba(36, 180, 167, 0.25);
     }
-
-    .ui-btn-teal:active:not(:disabled) {
-      transform: translateY(3px);
-      box-shadow: 0 2px 0 var(--teal-dark);
-    }
+    .ui-btn-teal:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 2px 0 var(--teal-dark); }
 
     .ui-btn-coral {
       background: linear-gradient(180deg, #ff7a66 0%, #ff5c45 100%);
       color: #fff;
       box-shadow: 0 5px 0 var(--coral-dark), 0 10px 20px rgba(255, 92, 69, 0.25);
     }
-
-    .ui-btn-coral:active:not(:disabled) {
-      transform: translateY(3px);
-      box-shadow: 0 2px 0 var(--coral-dark);
-    }
+    .ui-btn-coral:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 2px 0 var(--coral-dark); }
 
     .ui-btn-sand {
       background: linear-gradient(180deg, #fff5e6 0%, var(--sand) 100%);
       color: var(--ink);
       box-shadow: 0 5px 0 var(--sand-dark);
     }
-
-    .ui-btn-sand:active:not(:disabled) {
-      transform: translateY(3px);
-      box-shadow: 0 2px 0 var(--sand-dark);
-    }
+    .ui-btn-sand:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 2px 0 var(--sand-dark); }
 
     .ui-btn-locked {
       background: rgba(61, 44, 36, 0.08);
@@ -529,7 +453,7 @@
       border: 2.5px solid rgba(46, 196, 182, 0.45);
       border-radius: 22px;
       padding: 14px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -556,30 +480,40 @@
       padding: 10px 14px;
       cursor: pointer;
     }
+    .copy-btn:active { transform: scale(0.94); }
 
-    .copy-btn:active {
-      transform: scale(0.94);
+    /* Compact Code Input + Connect Row */
+    .join-input-row {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+      margin-bottom: 8px;
     }
 
     .code-input {
-      width: 100%;
+      flex: 1 1 auto;
+      min-width: 0;
       border: 2.5px solid rgba(61, 44, 36, 0.16);
       border-radius: 18px;
       background: #fff;
-      padding: 13px 16px;
+      padding: 10px 10px;
       font-family: inherit;
-      font-size: 28px;
+      font-size: 24px;
       font-weight: 900;
-      letter-spacing: 0.24em;
+      letter-spacing: 0.2em;
       text-align: center;
       text-transform: uppercase;
       color: var(--ink);
       outline: none;
-      margin-bottom: 12px;
     }
+    .code-input:focus { border-color: var(--teal); }
 
-    .code-input:focus {
-      border-color: var(--teal);
+    .connect-inline-btn {
+      flex: 0 0 auto;
+      width: auto;
+      padding: 10px 18px;
+      font-size: 15px;
+      border-radius: 18px;
     }
 
     .lobby-status {
@@ -588,23 +522,122 @@
       color: var(--ink-soft);
       background: rgba(61, 44, 36, 0.05);
       border-radius: 14px;
-      padding: 8px 12px;
-      margin: 6px 0 14px;
-      min-height: 36px;
+      padding: 7px 12px;
+      margin: 6px 0 12px;
+      min-height: 34px;
       display: flex;
       align-items: center;
       justify-content: center;
       line-height: 1.35;
     }
 
-    .lobby-status.error {
-      color: var(--coral-dark);
-      background: rgba(255, 107, 87, 0.1);
+    .lobby-status.error { color: var(--coral-dark); background: rgba(255, 107, 87, 0.1); }
+
+    /* Live Open Rooms List */
+    .rooms-section {
+      text-align: left;
+      margin-bottom: 12px;
     }
 
-    /* =========================================================================
-       COUNTDOWN OVERLAY (3 - 2 - 1 - GO!)
-       ========================================================================= */
+    .rooms-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 900;
+      color: var(--ink-soft);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin: 0 4px 6px;
+    }
+
+    .rooms-live-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      margin-right: 5px;
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.7);
+      animation: livePulse 1.5s infinite ease-in-out;
+    }
+
+    @keyframes livePulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(0.82); }
+    }
+
+    .rooms-list {
+      background: rgba(255, 255, 255, 0.72);
+      border: 2px solid rgba(61, 44, 36, 0.08);
+      border-radius: 18px;
+      padding: 8px;
+      max-height: 155px;
+      min-height: 76px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .room-item {
+      background: #fff;
+      border-radius: 14px;
+      padding: 8px 10px 8px 12px;
+      border: 1.5px solid rgba(46, 196, 182, 0.25);
+      box-shadow: 0 2px 8px rgba(74, 46, 28, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .room-item-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .room-item-code {
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .room-join-btn {
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #43d9cb 0%, #24b4a7 100%);
+      color: #fff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 900;
+      padding: 7px 14px;
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--teal-dark);
+      transition: transform 0.08s ease;
+    }
+
+    .room-join-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--teal-dark);
+    }
+
+    .rooms-empty {
+      margin: auto;
+      padding: 12px 10px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      line-height: 1.4;
+    }
+
+    /* Countdown Overlay */
     #countdown-overlay {
       position: fixed;
       inset: 0;
@@ -618,11 +651,7 @@
       visibility: hidden;
       transition: opacity 0.2s ease, visibility 0.2s ease;
     }
-
-    #countdown-overlay.visible {
-      opacity: 1;
-      visibility: visible;
-    }
+    #countdown-overlay.visible { opacity: 1; visibility: visible; }
 
     .countdown-num {
       font-size: clamp(72px, 18vw, 120px);
@@ -651,7 +680,7 @@
       100% { transform: scale(1); opacity: 1; }
     }
 
-    /* Milestone Flash Toast */
+    /* Milestone Toast */
     #boost-toast {
       position: fixed;
       top: 20%;
@@ -672,9 +701,7 @@
       white-space: nowrap;
     }
 
-    #boost-toast.show {
-      animation: boostPop 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
+    #boost-toast.show { animation: boostPop 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 
     @keyframes boostPop {
       0% { opacity: 0; transform: translate(-50%, -30%) scale(0.5); }
@@ -697,11 +724,7 @@
       z-index: 15;
       transition: opacity 0.25s ease, visibility 0.25s ease;
     }
-
-    #launch-ui.hidden {
-      opacity: 0;
-      visibility: hidden;
-    }
+    #launch-ui.hidden { opacity: 0; visibility: hidden; }
 
     .launch-prompt {
       background: var(--cream-soft);
@@ -756,14 +779,9 @@
       transition: width 0.04s linear;
     }
 
-    .launch-sub {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--ink-soft);
-      text-align: center;
-    }
+    .launch-sub { font-size: 12px; font-weight: 700; color: var(--ink-soft); text-align: center; }
 
-    /* Subtle Animated Swipe-to-Steer Hint */
+    /* Swipe Hint */
     #steer-hint {
       position: fixed;
       bottom: max(18px, env(safe-area-inset-bottom) + 14px);
@@ -785,31 +803,11 @@
       visibility: hidden;
       transition: opacity 0.45s ease, visibility 0.45s ease;
     }
+    #steer-hint.visible { opacity: 1; visibility: visible; }
 
-    #steer-hint.visible {
-      opacity: 1;
-      visibility: visible;
-    }
-
-    .steer-hint-icon {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 14px;
-      color: var(--coral);
-      font-weight: 900;
-    }
-
-    .swipe-finger {
-      display: inline-block;
-      font-size: 17px;
-      animation: swipeGlide 1.4s infinite ease-in-out;
-    }
-
-    @keyframes swipeGlide {
-      0%, 100% { transform: translateX(-6px); }
-      50% { transform: translateX(6px); }
-    }
+    .steer-hint-icon { display: flex; align-items: center; gap: 4px; font-size: 14px; color: var(--coral); font-weight: 900; }
+    .swipe-finger { display: inline-block; font-size: 17px; animation: swipeGlide 1.4s infinite ease-in-out; }
+    @keyframes swipeGlide { 0%, 100% { transform: translateX(-6px); } 50% { transform: translateX(6px); } }
 
     .steer-hint-text {
       font-size: 12px;
@@ -820,7 +818,7 @@
       white-space: nowrap;
     }
 
-    /* Game Over / Duel Result Overlay */
+    /* Game Over Overlay */
     #gameover-overlay {
       position: fixed;
       inset: 0;
@@ -836,11 +834,7 @@
       visibility: hidden;
       transition: opacity 0.25s ease, visibility 0.25s ease;
     }
-
-    #gameover-overlay.visible {
-      opacity: 1;
-      visibility: visible;
-    }
+    #gameover-overlay.visible { opacity: 1; visibility: visible; }
 
     .gameover-card {
       width: 100%;
@@ -854,10 +848,7 @@
       transform: translateY(16px) scale(0.96);
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
-
-    #gameover-overlay.visible .gameover-card {
-      transform: translateY(0) scale(1);
-    }
+    #gameover-overlay.visible .gameover-card { transform: translateY(0) scale(1); }
 
     .go-badge {
       display: inline-block;
@@ -871,53 +862,15 @@
       text-transform: uppercase;
       margin-bottom: 6px;
     }
+    .go-badge.new-best { background: #fff0bd; color: var(--gold-dark); }
+    .go-badge.win { background: var(--win-bg); color: var(--win-ink); }
 
-    .go-badge.new-best {
-      background: #fff0bd;
-      color: var(--gold-dark);
-    }
+    .go-friend-status { font-size: 13px; font-weight: 800; color: var(--ink-soft); margin-bottom: 6px; }
+    .go-score-label { font-size: 12px; font-weight: 800; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 2px; }
+    .go-score-value { font-size: 46px; font-weight: 900; color: var(--coral); line-height: 1.05; margin: 2px 0 14px; font-variant-numeric: tabular-nums; }
+    .go-score-value.win { color: var(--win-ink); }
 
-    .go-badge.win {
-      background: var(--win-bg);
-      color: var(--win-ink);
-    }
-
-    .go-friend-status {
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--ink-soft);
-      margin-bottom: 6px;
-    }
-
-    .go-score-label {
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--ink-soft);
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      margin-top: 2px;
-    }
-
-    .go-score-value {
-      font-size: 46px;
-      font-weight: 900;
-      color: var(--coral);
-      line-height: 1.05;
-      margin: 2px 0 14px;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .go-score-value.win {
-      color: var(--win-ink);
-    }
-
-    .go-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-
+    .go-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
     .go-stat {
       background: #fff;
       border-radius: 18px;
@@ -925,36 +878,11 @@
       box-shadow: 0 3px 10px rgba(74, 46, 28, 0.06);
       border: 1.5px solid rgba(61, 44, 36, 0.06);
     }
+    .go-stat-val { font-size: 20px; font-weight: 900; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .go-stat-lbl { font-size: 11px; font-weight: 800; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.04em; margin-top: 2px; }
 
-    .go-stat-val {
-      font-size: 20px;
-      font-weight: 900;
-      color: var(--ink);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .go-stat-lbl {
-      font-size: 11px;
-      font-weight: 800;
-      color: var(--ink-soft);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      margin-top: 2px;
-    }
-
-    .rematch-note {
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--teal-dark);
-      min-height: 18px;
-      margin-bottom: 8px;
-    }
-
-    .go-actions {
-      display: flex;
-      align-items: stretch;
-      gap: 10px;
-    }
+    .rematch-note { font-size: 12px; font-weight: 800; color: var(--teal-dark); min-height: 18px; margin-bottom: 8px; }
+    .go-actions { display: flex; align-items: stretch; gap: 10px; }
 
     .home-btn {
       flex: 0 0 auto;
@@ -974,11 +902,7 @@
       box-shadow: 0 6px 0 var(--sand-dark), 0 10px 20px rgba(74, 46, 28, 0.14);
       transition: transform 0.08s ease, box-shadow 0.08s ease;
     }
-
-    .home-btn:active {
-      transform: translateY(4px);
-      box-shadow: 0 2px 0 var(--sand-dark), 0 4px 10px rgba(74, 46, 28, 0.12);
-    }
+    .home-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--sand-dark), 0 4px 10px rgba(74, 46, 28, 0.12); }
 
     .play-again-btn {
       flex: 1 1 auto;
@@ -994,39 +918,22 @@
       box-shadow: 0 6px 0 var(--coral-dark), 0 12px 24px rgba(255, 92, 69, 0.32);
       transition: transform 0.08s ease, box-shadow 0.08s ease, opacity 0.2s ease;
     }
+    .play-again-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--coral-dark), 0 6px 12px rgba(255, 92, 69, 0.25); }
+    .play-again-btn:disabled { opacity: 0.72; cursor: default; transform: none; }
 
-    .play-again-btn:active {
-      transform: translateY(4px);
-      box-shadow: 0 2px 0 var(--coral-dark), 0 6px 12px rgba(255, 92, 69, 0.25);
-    }
-
-    .play-again-btn:disabled {
-      opacity: 0.72;
-      cursor: default;
-      transform: none;
-    }
-
-    /* Landscape & Short Screen Responsive Polish */
     @media (max-height: 540px) {
-      #home-screen {
-        padding-top: max(10px, env(safe-area-inset-top));
-        padding-bottom: max(14px, env(safe-area-inset-bottom) + 8px);
-      }
+      #home-screen { padding-top: max(10px, env(safe-area-inset-top)); padding-bottom: max(14px, env(safe-area-inset-bottom) + 8px); }
       .home-top { margin-top: 0; gap: 6px; }
       .logo-card { padding: 7px 20px; border-radius: 20px; }
       .logo-title { font-size: clamp(24px, 5.5vw, 34px); }
       .logo-sub { font-size: 10px; margin-top: 2px; }
       .glass-badge { padding: 4px 11px; font-size: 11px; }
-      .home-bottom {
-        flex-direction: row;
-        max-width: 440px;
-        gap: 10px;
-      }
+      .home-bottom { flex-direction: row; max-width: 440px; gap: 10px; }
       .play-btn, .mp-home-btn { padding: 11px 16px; font-size: 16px; }
-
       #launch-ui { padding-bottom: 58px; }
       .launch-prompt { padding: 9px 18px; gap: 5px; }
-
+      .modal-card { padding: 14px 16px; }
+      .rooms-list { max-height: 105px; min-height: 60px; }
       .gameover-card { padding: 14px 16px; max-width: 430px; }
       .go-score-value { font-size: 32px; margin-bottom: 8px; }
       .go-grid { gap: 7px; margin-bottom: 10px; }
@@ -1039,10 +946,9 @@
 <body>
   <canvas id="game-canvas"></canvas>
 
-  <!-- Sound Mute/Unmute Toggle -->
   <button class="mute-btn" id="mute-btn" aria-label="Toggle Sound">🔊</button>
 
-  <!-- Top Minimal Gameplay HUD -->
+  <!-- Gameplay HUD -->
   <div id="hud" class="hidden">
     <div class="hud-group">
       <div class="pill speed-pill">
@@ -1126,37 +1032,45 @@
     </div>
   </div>
 
-  <!-- Room Lobby Modal (Host / Join PeerJS P2P) -->
+  <!-- Room Lobby Modal (MQTT WSS + Live Open Rooms) -->
   <div class="modal-backdrop" id="mp-lobby-modal">
     <div class="modal-card">
-      <h2 class="modal-title" id="lobby-title">1V1 ROOM DUEL</h2>
-      <p class="modal-sub" id="lobby-sub">Create a room or join with a 4-letter code</p>
+      <h2 class="modal-title">1V1 ROOM DUEL</h2>
+      <p class="modal-sub">Host a room or tap an open room to join</p>
 
-      <!-- Step 1: Choose Host or Join -->
       <div class="modal-stack" id="lobby-choice-view">
         <button class="ui-btn ui-btn-coral" id="host-game-btn">📡 HOST GAME</button>
         <button class="ui-btn ui-btn-teal" id="join-game-btn">🎮 JOIN GAME</button>
         <button class="ui-btn ui-btn-sand" id="lobby-back-btn">BACK</button>
       </div>
 
-      <!-- Step 2A: Host View -->
       <div id="lobby-host-view" style="display:none;">
         <div class="room-code-box">
           <div class="room-code-val" id="host-code-display">----</div>
           <button class="copy-btn" id="copy-code-btn">COPY</button>
         </div>
-        <div class="lobby-status" id="host-status">Creating room...</div>
+        <div class="lobby-status" id="host-status">Connecting to relay...</div>
         <button class="ui-btn ui-btn-sand" id="host-cancel-btn">CANCEL</button>
       </div>
 
-      <!-- Step 2B: Join View -->
       <div id="lobby-join-view" style="display:none;">
-        <input class="code-input" id="join-code-input" type="text" maxlength="4" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="CODE" />
-        <div class="lobby-status" id="join-status">Enter your friend's 4-character code</div>
-        <div class="modal-stack">
-          <button class="ui-btn ui-btn-teal" id="connect-btn">CONNECT</button>
-          <button class="ui-btn ui-btn-sand" id="join-cancel-btn">BACK</button>
+        <div class="join-input-row">
+          <input class="code-input" id="join-code-input" type="text" maxlength="4" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="CODE" />
+          <button class="ui-btn ui-btn-teal connect-inline-btn" id="connect-btn">CONNECT</button>
         </div>
+        <div class="lobby-status" id="join-status">Connecting to relay...</div>
+
+        <div class="rooms-section">
+          <div class="rooms-header">
+            <span><span class="rooms-live-dot"></span>OPEN ROOMS</span>
+            <span id="rooms-count">0 active</span>
+          </div>
+          <div class="rooms-list" id="rooms-list">
+            <div class="rooms-empty">No open rooms right now — ask a friend to Host or enter a code</div>
+          </div>
+        </div>
+
+        <button class="ui-btn ui-btn-sand" id="join-cancel-btn">BACK</button>
       </div>
     </div>
   </div>
@@ -1173,16 +1087,15 @@
     </div>
   </div>
 
-  <!-- Synchronized 3 - 2 - 1 - GO! Overlay -->
+  <!-- 3 - 2 - 1 - GO! Countdown Overlay -->
   <div id="countdown-overlay">
     <div class="countdown-num" id="countdown-num">3</div>
-    <div class="countdown-sub" id="countdown-sub">1v1 Ghost Duel Ready</div>
+    <div class="countdown-sub">1v1 Ghost Duel Ready</div>
   </div>
 
-  <!-- 15-Second Milestone Flash -->
   <div id="boost-toast">+5 KM/H</div>
 
-  <!-- Solo Launch Overlay -->
+  <!-- Solo Launch UI -->
   <div id="launch-ui" class="hidden">
     <div class="launch-prompt">
       <div class="launch-prompt-title">
@@ -1197,7 +1110,6 @@
     </div>
   </div>
 
-  <!-- Subtle Swipe-to-Steer Hint -->
   <div id="steer-hint">
     <div class="steer-hint-icon">
       <span>◀</span>
@@ -1207,7 +1119,7 @@
     <span class="steer-hint-text">Swipe to Steer</span>
   </div>
 
-  <!-- Game Over / Duel Result Overlay -->
+  <!-- Game Over / Win-Lose Overlay -->
   <div id="gameover-overlay">
     <div class="gameover-card">
       <div class="go-badge" id="go-badge">CRASHED!</div>
@@ -1252,56 +1164,19 @@
     import * as THREE from 'three';
 
     // =========================================================================
-    // CONSTANTS & PEERJS STUN + OPENRELAY TURN CONFIGURATION
+    // CONSTANTS & MQTT BROKERS (WSS)
     // =========================================================================
     const BEST_SCORE_KEY = 'tiny_dash_best_score_v1';
     const TOTAL_GOLD_KEY = 'tiny_dash_total_gold_v1';
     const MUTE_KEY = 'tiny_dash_muted_v1';
-    const PEER_PREFIX = 'tinydash-p2p-r1-';
-    const P2P_CONNECT_TIMEOUT_MS = 25000;
 
-    const PEER_OPTIONS = {
-      host: '0.peerjs.com',
-      port: 443,
-      path: '/',
-      secure: true,
-      pingInterval: 5000,
-      debug: 1,
-      config: {
-        iceServers: [
-          { urls: 'stun:stun.l.google.com:19302' },
-          { urls: 'stun:stun1.l.google.com:19302' },
-          { urls: 'stun:openrelay.metered.ca:80' },
-          {
-            urls: 'turn:openrelay.metered.ca:80',
-            username: 'openrelayproject',
-            credential: 'openrelayproject'
-          },
-          {
-            urls: 'turn:openrelay.metered.ca:80?transport=tcp',
-            username: 'openrelayproject',
-            credential: 'openrelayproject'
-          },
-          {
-            urls: 'turn:openrelay.metered.ca:443',
-            username: 'openrelayproject',
-            credential: 'openrelayproject'
-          },
-          {
-            urls: 'turn:openrelay.metered.ca:443?transport=tcp',
-            username: 'openrelayproject',
-            credential: 'openrelayproject'
-          },
-          {
-            urls: 'turns:openrelay.metered.ca:443?transport=tcp',
-            username: 'openrelayproject',
-            credential: 'openrelayproject'
-          }
-        ],
-        iceCandidatePoolSize: 2,
-        sdpSemantics: 'unified-plan'
-      }
-    };
+    const MQTT_BROKERS = [
+      'wss://broker.emqx.io:8084/mqtt',
+      'wss://broker.hivemq.com:8884/mqtt'
+    ];
+    const LOBBY_ROOMS_TOPIC = 'tinydash/lobby/rooms';
+    const ROOM_ANNOUNCE_INTERVAL_MS = 2000;
+    const ROOM_STALE_MS = 6000;
 
     const STATE_MENU = 'menu';
     const STATE_LAUNCH = 'launch';
@@ -1323,6 +1198,8 @@
     const MAX_COINS_PER_CHUNK = 12;
     const MAX_OBS_PER_CHUNK = 4;
 
+    const myPlayerId = 'td_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+
     function mulberry32(seed) {
       let a = seed >>> 0;
       return function () {
@@ -1335,10 +1212,10 @@
     }
 
     function generateRoomCode() {
-      const chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+      const letters = 'ABCDEFGHJKMNPQRSTUVWXYZ';
       let code = '';
       for (let i = 0; i < 4; i++) {
-        code += chars[Math.floor(Math.random() * chars.length)];
+        code += letters[Math.floor(Math.random() * letters.length)];
       }
       return code;
     }
@@ -1384,6 +1261,8 @@
     const joinStatus = document.getElementById('join-status');
     const connectBtn = document.getElementById('connect-btn');
     const joinCancelBtn = document.getElementById('join-cancel-btn');
+    const roomsListEl = document.getElementById('rooms-list');
+    const roomsCountEl = document.getElementById('rooms-count');
 
     const mpDisconnectModal = document.getElementById('mp-disconnect-modal');
     const disconnectMsg = document.getElementById('disconnect-msg');
@@ -1423,9 +1302,7 @@
         this.syncMuteUI();
       }
 
-      syncMuteUI() {
-        muteBtn.textContent = this.muted ? '🔇' : '🔊';
-      }
+      syncMuteUI() { muteBtn.textContent = this.muted ? '🔇' : '🔊'; }
 
       unlock() {
         try {
@@ -1433,9 +1310,7 @@
             const AudioCtx = window.AudioContext || window.webkitAudioContext;
             if (AudioCtx) this.ctx = new AudioCtx();
           }
-          if (this.ctx && this.ctx.state === 'suspended') {
-            this.ctx.resume();
-          }
+          if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
         } catch (e) {}
       }
 
@@ -1482,7 +1357,6 @@
         const now = this.ctx.currentTime;
         if (now - this.lastTickTime < 0.08) return;
         this.lastTickTime = now;
-
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
         osc.type = 'triangle';
@@ -1519,13 +1393,8 @@
       playCoin() {
         if (this.muted || !this.ctx) return;
         const now = this.ctx.currentTime;
-        if (now - this.lastCoinTime < 0.45) {
-          this.coinCombo = Math.min(this.coinCombo + 1, 7);
-        } else {
-          this.coinCombo = 0;
-        }
+        this.coinCombo = (now - this.lastCoinTime < 0.45) ? Math.min(this.coinCombo + 1, 7) : 0;
         this.lastCoinTime = now;
-
         const baseFreq = 880 * Math.pow(1.06, this.coinCombo);
         const osc1 = this.ctx.createOscillator();
         const osc2 = this.ctx.createOscillator();
@@ -1550,8 +1419,7 @@
       playMilestone() {
         if (this.muted || !this.ctx) return;
         const now = this.ctx.currentTime;
-        const notes = [523.25, 659.25, 783.99, 1046.5];
-        notes.forEach((freq, i) => {
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
           osc.type = 'triangle';
@@ -1569,8 +1437,7 @@
       playWin() {
         if (this.muted || !this.ctx) return;
         const now = this.ctx.currentTime;
-        const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
-        notes.forEach((freq, i) => {
+        [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((freq, i) => {
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
           osc.type = 'triangle';
@@ -1630,11 +1497,7 @@
     // =========================================================================
     // THREE.JS SCENE, CAMERA, RENDERER & LIGHTING
     // =========================================================================
-    const renderer = new THREE.WebGLRenderer({
-      canvas,
-      antialias: true,
-      powerPreference: 'high-performance'
-    });
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.shadowMap.enabled = true;
@@ -1647,12 +1510,7 @@
     scene.background = new THREE.Color(FOG_COLOR);
     scene.fog = new THREE.Fog(FOG_COLOR, 54, 112);
 
-    const camera = new THREE.PerspectiveCamera(
-      52,
-      window.innerWidth / window.innerHeight,
-      0.2,
-      140
-    );
+    const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.2, 140);
 
     const hemiLight = new THREE.HemisphereLight(0xfffaf0, 0xd4a373, 1.38);
     scene.add(hemiLight);
@@ -1698,7 +1556,6 @@
       const ctx = c.getContext('2d');
       ctx.fillStyle = baseHex;
       ctx.fillRect(0, 0, 256, 256);
-
       ctx.fillStyle = grainHex;
       for (let i = 0; i < 42; i++) {
         const x = (i * 37) % 256;
@@ -1706,7 +1563,6 @@
         ctx.globalAlpha = 0.08 + (i % 3) * 0.04;
         ctx.fillRect(x, 0, w, 256);
       }
-
       if (plankLines) {
         ctx.globalAlpha = 0.16;
         ctx.fillStyle = '#6b4226';
@@ -1767,25 +1623,19 @@
       c.height = 80;
       const ctx = c.getContext('2d');
       ctx.clearRect(0, 0, 256, 80);
-
       ctx.fillStyle = 'rgba(29, 154, 142, 0.88)';
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.95)';
       ctx.lineWidth = 6;
       ctx.beginPath();
-      if (ctx.roundRect) {
-        ctx.roundRect(14, 10, 228, 60, 30);
-      } else {
-        ctx.rect(14, 10, 228, 60);
-      }
+      if (ctx.roundRect) ctx.roundRect(14, 10, 228, 60, 30);
+      else ctx.rect(14, 10, 228, 60);
       ctx.fill();
       ctx.stroke();
-
       ctx.fillStyle = '#ffffff';
       ctx.font = '900 34px ui-rounded, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(text, 128, 42);
-
       const tex = new THREE.CanvasTexture(c);
       tex.colorSpace = THREE.SRGBColorSpace;
       return tex;
@@ -1797,7 +1647,7 @@
     deskWoodTex.repeat.set(4, 2);
 
     // =========================================================================
-    // SHARED MATERIALS & GEOMETRIES
+    // SHARED MATERIALS
     // =========================================================================
     const MAT = {
       road: new THREE.MeshStandardMaterial({ map: roadWoodTex, roughness: 0.78, metalness: 0.02 }),
@@ -2071,12 +1921,7 @@
       const mesh = new THREE.Mesh(particleGeo, MAT.sparkle);
       mesh.visible = false;
       scene.add(mesh);
-      particles.push({
-        mesh,
-        active: false,
-        vx: 0, vy: 0, vz: 0,
-        life: 0, maxLife: 0.5
-      });
+      particles.push({ mesh, active: false, vx: 0, vy: 0, vz: 0, life: 0, maxLife: 0.5 });
     }
 
     function spawnParticles(x, y, z, count, mat, speedScale = 1) {
@@ -2117,8 +1962,7 @@
         p.mesh.position.z += p.vz * dt;
         p.mesh.rotation.x += 7 * dt;
         p.mesh.rotation.y += 6 * dt;
-        const s = 1 - p.life / p.maxLife;
-        p.mesh.scale.setScalar(Math.max(0.01, s));
+        p.mesh.scale.setScalar(Math.max(0.01, 1 - p.life / p.maxLife));
       }
     }
 
@@ -2328,8 +2172,7 @@
         group.add(d1, d2);
       }
 
-      const props = createSidePropSet(index % 3);
-      group.add(props);
+      group.add(createSidePropSet(index % 3));
 
       const obstacles = [];
       for (let i = 0; i < MAX_OBS_PER_CHUNK; i++) {
@@ -2352,23 +2195,10 @@
         cGroup.add(outer, inner);
         cGroup.visible = false;
         group.add(cGroup);
-        coins.push({
-          group: cGroup,
-          active: false,
-          localX: 0,
-          localZ: 0,
-          phase: i * 0.5
-        });
+        coins.push({ group: cGroup, active: false, localX: 0, localZ: 0, phase: i * 0.5 });
       }
 
-      return {
-        index,
-        group,
-        zStart: 0,
-        zEnd: -CHUNK_LEN,
-        obstacles,
-        coins
-      };
+      return { index, group, zStart: 0, zEnd: -CHUNK_LEN, obstacles, coins };
     }
 
     for (let i = 0; i < NUM_CHUNKS; i++) {
@@ -2381,14 +2211,8 @@
     function populateChunk(chunk, isSafeRunway, chunkSeq) {
       const rand = mulberry32((trackSeed ^ Math.imul(chunkSeq + 1, 2654435761)) >>> 0);
 
-      chunk.obstacles.forEach((o) => {
-        o.active = false;
-        o.group.visible = false;
-      });
-      chunk.coins.forEach((c) => {
-        c.active = false;
-        c.group.visible = false;
-      });
+      chunk.obstacles.forEach((o) => { o.active = false; o.group.visible = false; });
+      chunk.coins.forEach((c) => { c.active = false; c.group.visible = false; });
 
       if (isSafeRunway) {
         for (let i = 0; i < 4; i++) {
@@ -2473,7 +2297,7 @@
     }
 
     // =========================================================================
-    // GAME STATE & ROBUST PEERJS P2P STATE
+    // GAME STATE & MQTT MULTIPLAYER + LIVE LOBBY ROOMS STATE
     // =========================================================================
     let gameState = STATE_MENU;
     let bestScore = parseInt(localStorage.getItem(BEST_SCORE_KEY) || '0', 10) || 0;
@@ -2502,33 +2326,39 @@
     let crashSpinY = 0;
     let launchFovPunch = 0;
 
-    // Multiplayer session variables
+    // MQTT Multiplayer variables
     let isMultiplayer = false;
     let mpRole = null; // 'host' | 'guest'
-    let peer = null;
-    let conn = null;
+    let mqttClient = null;
+    let currentRoomCode = '';
+    let topicState = '';
+    let topicEvents = '';
     let mpConnected = false;
+    let mpDuelStarted = false;
     let mpMatchEnded = false;
     let mpIntentionalClose = false;
     let localWantsRematch = false;
     let peerWantsRematch = false;
     let lastNetSendTime = 0;
     let lastHeartbeatRecv = 0;
-    let lastIceState = 'new';
+
     let heartbeatTimerId = null;
-    let icePollTimerId = null;
-    let countdownTimerId = null;
+    let joinRetryTimerId = null;
     let joinTimeoutId = null;
+    let countdownTimerId = null;
+    let lobbyAnnounceTimerId = null;
+    let lobbyPruneTimerId = null;
+    let lobbySubscribed = false;
+
+    const openRoomsMap = new Map(); // code -> { code, hostId, lastSeen }
 
     // Ghost interpolation state
     let ghostX = 0;
     let ghostZ = 0;
-    let ghostRoll = 0;
-    let ghostYaw = 0;
+    let ghostTilt = 0;
     let ghostTargetX = 0;
     let ghostTargetZ = 0;
-    let ghostTargetRoll = 0;
-    let ghostTargetYaw = 0;
+    let ghostTargetTilt = 0;
     let ghostSpeedKmh = BASE_SPEED_KMH;
     let ghostCrashed = false;
 
@@ -2580,12 +2410,10 @@
 
       ghostX = 0;
       ghostZ = 0;
-      ghostRoll = 0;
-      ghostYaw = 0;
+      ghostTilt = 0;
       ghostTargetX = 0;
       ghostTargetZ = 0;
-      ghostTargetRoll = 0;
-      ghostTargetYaw = 0;
+      ghostTargetTilt = 0;
       ghostSpeedKmh = BASE_SPEED_KMH;
       ghostCrashed = false;
 
@@ -2624,7 +2452,7 @@
     }
 
     function showHomeScreen() {
-      cleanupPeer();
+      cleanupMqtt(true);
       isMultiplayer = false;
       gameState = STATE_MENU;
       setupWorldForStart();
@@ -2645,18 +2473,14 @@
     function enterLaunchState(fromMenu = false) {
       isMultiplayer = false;
       mpLivePill.classList.remove('visible');
-      if (!fromMenu) {
-        setupWorldForStart();
-      }
+      if (!fromMenu) setupWorldForStart();
       gameState = STATE_LAUNCH;
 
       homeScreen.classList.add('hidden');
       gameOverOverlay.classList.remove('visible');
       hud.classList.remove('hidden');
       launchUI.classList.remove('hidden');
-      if (!hasDismissedSteerHint) {
-        steerHint.classList.add('visible');
-      }
+      if (!hasDismissedSteerHint) steerHint.classList.add('visible');
     }
 
     function launchCar(power) {
@@ -2671,7 +2495,6 @@
 
       sfx.playLaunch(power);
       spawnParticles(carX, 0.25, carZ + 0.9, 14, MAT.dust, 1.1);
-
       launchUI.classList.add('hidden');
     }
 
@@ -2683,37 +2506,111 @@
     }
 
     // =========================================================================
-    // PEERJS P2P WITH TURN RELAY, 25s TIMEOUT & LIVE ICE DIAGNOSTICS
+    // LIVE OPEN ROOMS LIST & MQTT LOBBY HELPERS
     // =========================================================================
-    function cleanupPeer() {
+    function renderOpenRooms() {
+      const rooms = Array.from(openRoomsMap.values()).sort((a, b) => b.lastSeen - a.lastSeen);
+      roomsCountEl.textContent = `${rooms.length} active`;
+
+      if (rooms.length === 0) {
+        roomsListEl.innerHTML = '<div class="rooms-empty">No open rooms right now — ask a friend to Host or enter a code</div>';
+        return;
+      }
+
+      roomsListEl.innerHTML = '';
+      rooms.forEach((room) => {
+        const row = document.createElement('div');
+        row.className = 'room-item';
+
+        const left = document.createElement('div');
+        left.className = 'room-item-left';
+        const dot = document.createElement('span');
+        dot.className = 'rooms-live-dot';
+        const label = document.createElement('span');
+        label.className = 'room-item-code';
+        label.textContent = `ROOM: ${room.code}`;
+        left.append(dot, label);
+
+        const btn = document.createElement('button');
+        btn.className = 'room-join-btn';
+        btn.textContent = 'JOIN';
+        btn.addEventListener('click', () => {
+          sfx.unlock();
+          sfx.playClick();
+          joinCodeInput.value = room.code;
+          startJoining();
+        });
+
+        row.append(left, btn);
+        roomsListEl.appendChild(row);
+      });
+    }
+
+    function stopLobbyDiscovery() {
+      if (lobbyPruneTimerId) {
+        clearInterval(lobbyPruneTimerId);
+        lobbyPruneTimerId = null;
+      }
+      if (lobbySubscribed && mqttClient && mqttClient.connected) {
+        try { mqttClient.unsubscribe(LOBBY_ROOMS_TOPIC); } catch (e) {}
+      }
+      lobbySubscribed = false;
+      openRoomsMap.clear();
+      renderOpenRooms();
+    }
+
+    function stopHostAnnouncement(sendClose = true) {
+      if (lobbyAnnounceTimerId) {
+        clearInterval(lobbyAnnounceTimerId);
+        lobbyAnnounceTimerId = null;
+      }
+      if (sendClose && currentRoomCode && mqttClient && mqttClient.connected) {
+        try {
+          mqttClient.publish(
+            LOBBY_ROOMS_TOPIC,
+            JSON.stringify({ type: 'CLOSE_ROOM', code: currentRoomCode, hostId: myPlayerId }),
+            { qos: 0 }
+          );
+        } catch (e) {}
+      }
+    }
+
+    function cleanupMqtt(sendSignals = false) {
       mpIntentionalClose = true;
-      if (countdownTimerId) {
-        clearInterval(countdownTimerId);
-        countdownTimerId = null;
+      if (countdownTimerId) { clearInterval(countdownTimerId); countdownTimerId = null; }
+      if (joinRetryTimerId) { clearInterval(joinRetryTimerId); joinRetryTimerId = null; }
+      if (joinTimeoutId) { clearTimeout(joinTimeoutId); joinTimeoutId = null; }
+      if (heartbeatTimerId) { clearInterval(heartbeatTimerId); heartbeatTimerId = null; }
+
+      if (sendSignals && mpRole === 'host') {
+        stopHostAnnouncement(true);
+      } else {
+        stopHostAnnouncement(false);
       }
-      if (joinTimeoutId) {
-        clearTimeout(joinTimeoutId);
-        joinTimeoutId = null;
+      stopLobbyDiscovery();
+
+      if (sendSignals && mqttClient && mqttClient.connected && topicEvents) {
+        try {
+          mqttClient.publish(topicEvents, JSON.stringify({ type: 'LEAVE', senderId: myPlayerId }), { qos: 0 });
+        } catch (e) {}
       }
-      if (heartbeatTimerId) {
-        clearInterval(heartbeatTimerId);
-        heartbeatTimerId = null;
+
+      if (mqttClient) {
+        const clientRef = mqttClient;
+        mqttClient = null;
+        try {
+          if (topicState) clientRef.unsubscribe(topicState);
+          if (topicEvents) clientRef.unsubscribe(topicEvents);
+          clientRef.end(true);
+        } catch (e) {}
       }
-      if (icePollTimerId) {
-        clearInterval(icePollTimerId);
-        icePollTimerId = null;
-      }
+
       mpConnected = false;
-      lastIceState = 'new';
+      mpDuelStarted = false;
+      currentRoomCode = '';
+      topicState = '';
+      topicEvents = '';
       connectBtn.disabled = false;
-      if (conn) {
-        try { conn.close(); } catch (e) {}
-        conn = null;
-      }
-      if (peer) {
-        try { peer.destroy(); } catch (e) {}
-        peer = null;
-      }
     }
 
     function resetLobbyViews() {
@@ -2726,7 +2623,7 @@
     }
 
     function openLobbyModal() {
-      cleanupPeer();
+      cleanupMqtt(true);
       resetLobbyViews();
       mpModeModal.classList.remove('visible');
       mpDisconnectModal.classList.remove('visible');
@@ -2741,301 +2638,378 @@
       gameState = STATE_MENU;
       disconnectMsg.textContent = reason;
       mpDisconnectModal.classList.add('visible');
-      cleanupPeer();
+      cleanupMqtt(false);
+    }
+
+    function publishEvent(payload, qos = 1) {
+      if (mqttClient && mqttClient.connected && topicEvents) {
+        try {
+          mqttClient.publish(topicEvents, JSON.stringify({ ...payload, senderId: myPlayerId }), { qos });
+        } catch (e) {}
+      }
+    }
+
+    function publishPos(x, z, tilt, speed) {
+      if (mqttClient && mqttClient.connected && topicState) {
+        try {
+          mqttClient.publish(
+            topicState,
+            JSON.stringify({ type: 'POS', senderId: myPlayerId, x, z, tilt, speed }),
+            { qos: 0 }
+          );
+        } catch (e) {}
+      }
     }
 
     function startHeartbeat() {
       if (heartbeatTimerId) clearInterval(heartbeatTimerId);
       lastHeartbeatRecv = Date.now();
       heartbeatTimerId = setInterval(() => {
-        if (!mpConnected || !conn) return;
-        sendNet({ type: 'PING' });
-        if (Date.now() - lastHeartbeatRecv > 5500) {
-          showDisconnectScreen('Connection to friend timed out.');
+        if (!mpConnected || !mqttClient || !mqttClient.connected) return;
+        publishEvent({ type: 'PING' }, 0);
+        if (Date.now() - lastHeartbeatRecv > 7500) {
+          showDisconnectScreen('Friend connection timed out.');
         }
-      }, 1200);
+      }, 2000);
     }
 
-    function updateIceDiagnostic(iceState, statusEl) {
-      if (!iceState || iceState === lastIceState && statusEl.textContent.includes(iceState)) return;
-      lastIceState = iceState;
-      console.log('[TinyDash P2P] iceConnectionState ->', iceState);
-
-      if (mpConnected || !statusEl) return;
-
-      if (iceState === 'new' || iceState === 'checking') {
-        statusEl.classList.remove('error');
-        statusEl.textContent = `Server OK → Checking route (${iceState})...`;
-      } else if (iceState === 'connected' || iceState === 'completed') {
-        statusEl.classList.remove('error');
-        statusEl.textContent = `Route ready (${iceState}) → Opening channel...`;
-      } else if (iceState === 'failed') {
-        if (joinTimeoutId) { clearTimeout(joinTimeoutId); joinTimeoutId = null; }
-        if (icePollTimerId) { clearInterval(icePollTimerId); icePollTimerId = null; }
-        connectBtn.disabled = false;
-        statusEl.textContent = `Route failed (iceConnectionState: failed). Tap to retry.`;
+    function connectMqttWithFallback(brokerIdx, statusEl, extraOpts, onReady) {
+      if (typeof window.mqtt === 'undefined') {
+        statusEl.textContent = 'MQTT library failed to load. Check internet connection.';
         statusEl.classList.add('error');
-      } else if (iceState === 'disconnected') {
-        statusEl.textContent = `Route interrupted (disconnected)...`;
+        connectBtn.disabled = false;
+        return;
       }
-    }
 
-    function attachIceMonitor(activeConn, statusEl) {
-      if (icePollTimerId) clearInterval(icePollTimerId);
-      let pcListenerAttached = false;
+      const brokerUrl = MQTT_BROKERS[brokerIdx];
+      statusEl.classList.remove('error');
+      statusEl.textContent = brokerIdx === 0 ? 'Connecting to relay...' : 'Switching to backup relay...';
 
-      const checkPC = () => {
-        if (!activeConn || mpConnected) {
-          if (icePollTimerId) { clearInterval(icePollTimerId); icePollTimerId = null; }
-          return;
-        }
-        const pc = activeConn.peerConnection;
-        if (pc) {
-          updateIceDiagnostic(pc.iceConnectionState, statusEl);
-          if (!pcListenerAttached) {
-            pcListenerAttached = true;
-            pc.addEventListener('iceconnectionstatechange', () => {
-              updateIceDiagnostic(pc.iceConnectionState, statusEl);
-            });
-          }
+      const connectOpts = {
+        clientId: `${myPlayerId}_${Math.random().toString(36).slice(2, 6)}`,
+        clean: true,
+        connectTimeout: 6000,
+        reconnectPeriod: 0,
+        keepalive: 20,
+        ...extraOpts
+      };
+
+      const client = window.mqtt.connect(brokerUrl, connectOpts);
+      mqttClient = client;
+      let settled = false;
+
+      const failAndTryNext = (reason) => {
+        if (settled || mpIntentionalClose || mqttClient !== client) return;
+        settled = true;
+        try { client.end(true); } catch (e) {}
+        if (brokerIdx + 1 < MQTT_BROKERS.length) {
+          connectMqttWithFallback(brokerIdx + 1, statusEl, extraOpts, onReady);
+        } else {
+          connectBtn.disabled = false;
+          statusEl.textContent = reason || 'Could not reach relay server. Check internet & retry.';
+          statusEl.classList.add('error');
         }
       };
 
-      activeConn.on('iceStateChanged', (state) => {
-        updateIceDiagnostic(state, statusEl);
+      const connectGuard = setTimeout(() => failAndTryNext('Relay timed out. Please try again.'), 6500);
+
+      client.on('connect', () => {
+        if (settled || mpIntentionalClose || mqttClient !== client) return;
+        settled = true;
+        clearTimeout(connectGuard);
+        onReady(client);
       });
 
-      checkPC();
-      icePollTimerId = setInterval(checkPC, 250);
+      client.on('message', (topic, messageBuffer) => {
+        if (mqttClient !== client || mpIntentionalClose) return;
+        let data;
+        try {
+          data = JSON.parse(messageBuffer.toString());
+        } catch (e) {
+          return;
+        }
+        if (!data || !data.type) return;
+
+        // Shared Lobby Announcements
+        if (topic === LOBBY_ROOMS_TOPIC) {
+          handleLobbyAnnouncement(data);
+          return;
+        }
+
+        // Ignore our own echoed room messages
+        if (data.senderId === myPlayerId) return;
+
+        lastHeartbeatRecv = Date.now();
+        handleMqttMessage(data);
+      });
+
+      client.on('error', () => {
+        clearTimeout(connectGuard);
+        failAndTryNext('Relay connection error.');
+      });
+
+      client.on('close', () => {
+        if (!settled) {
+          clearTimeout(connectGuard);
+          failAndTryNext('Relay connection closed.');
+        } else if (!mpIntentionalClose && mpConnected) {
+          showDisconnectScreen('Lost connection to relay server.');
+        }
+      });
+    }
+
+    function handleLobbyAnnouncement(data) {
+      if (data.type === 'OPEN_ROOM' && data.code) {
+        if (data.hostId === myPlayerId) return;
+        openRoomsMap.set(data.code, {
+          code: data.code,
+          hostId: data.hostId,
+          lastSeen: Date.now()
+        });
+        renderOpenRooms();
+      } else if (data.type === 'CLOSE_ROOM' && data.code) {
+        if (openRoomsMap.delete(data.code)) {
+          renderOpenRooms();
+        }
+      }
+    }
+
+    function handleMqttMessage(data) {
+      if (data.type === 'PING') {
+        publishEvent({ type: 'PONG' }, 0);
+        return;
+      }
+      if (data.type === 'PONG') return;
+
+      if (data.type === 'LEAVE') {
+        if (mpConnected) showDisconnectScreen('Friend left the room.');
+        return;
+      }
+
+      if (data.type === 'JOIN') {
+        if (mpRole === 'host' && !mpDuelStarted) {
+          mpDuelStarted = true;
+          mpConnected = true;
+          stopHostAnnouncement(true);
+          hostStatus.classList.remove('error');
+          hostStatus.textContent = 'Friend joined! Starting...';
+          const seed = Math.floor(Math.random() * 2147483647);
+          publishEvent({ type: 'START', seed }, 1);
+          startHeartbeat();
+          setTimeout(() => {
+            if (!mpIntentionalClose) startMultiplayerCountdown(seed);
+          }, 250);
+        }
+        return;
+      }
+
+      if (data.type === 'START') {
+        if (joinRetryTimerId) { clearInterval(joinRetryTimerId); joinRetryTimerId = null; }
+        if (joinTimeoutId) { clearTimeout(joinTimeoutId); joinTimeoutId = null; }
+        stopLobbyDiscovery();
+        mpConnected = true;
+        mpDuelStarted = true;
+        connectBtn.disabled = false;
+        joinStatus.classList.remove('error');
+        joinStatus.textContent = 'Connected!';
+        startHeartbeat();
+        startMultiplayerCountdown(data.seed);
+        return;
+      }
+
+      if (data.type === 'POS') {
+        ghostTargetX = data.x;
+        ghostTargetZ = data.z;
+        ghostTargetTilt = data.tilt || 0;
+        ghostSpeedKmh = data.speed || BASE_SPEED_KMH;
+        return;
+      }
+
+      if (data.type === 'CRASHED') {
+        handleOpponentCrashed(data);
+        return;
+      }
+
+      if (data.type === 'REMATCH') {
+        peerWantsRematch = true;
+        if (localWantsRematch) {
+          if (mpRole === 'host') {
+            const seed = Math.floor(Math.random() * 2147483647);
+            publishEvent({ type: 'START', seed }, 1);
+            startMultiplayerCountdown(seed);
+          }
+        } else {
+          rematchNote.textContent = 'Friend wants a rematch! Tap PLAY AGAIN!';
+        }
+      }
     }
 
     function startHosting() {
-      if (typeof window.Peer === 'undefined') {
-        hostStatus.textContent = 'PeerJS failed to load. Check internet connection.';
-        hostStatus.classList.add('error');
-        return;
-      }
-      cleanupPeer();
+      cleanupMqtt(false);
       mpIntentionalClose = false;
       mpRole = 'host';
+      currentRoomCode = generateRoomCode();
+      topicState = `tinydash/room/${currentRoomCode}/state`;
+      topicEvents = `tinydash/room/${currentRoomCode}/events`;
+
       lobbyChoiceView.style.display = 'none';
       lobbyHostView.style.display = 'block';
-      hostStatus.classList.remove('error');
-      hostStatus.textContent = 'Contacting signaling server...';
-      hostCodeDisplay.textContent = '----';
+      hostCodeDisplay.textContent = currentRoomCode;
 
-      let retryCount = 0;
-
-      const tryCreateWithCode = () => {
-        const code = generateRoomCode();
-        hostCodeDisplay.textContent = code;
-        const peerId = PEER_PREFIX + code;
-        console.log('[TinyDash P2P] Hosting room:', code, peerId);
-        peer = new window.Peer(peerId, PEER_OPTIONS);
-
-        peer.on('open', (id) => {
-          console.log('[TinyDash P2P] Host signaling open:', id);
-          hostStatus.classList.remove('error');
-          hostStatus.textContent = 'Server OK → Waiting for friend...';
-        });
-
-        peer.on('connection', (incomingConn) => {
-          console.log('[TinyDash P2P] Incoming connection from:', incomingConn.peer);
-          if (mpConnected && conn && conn.open) {
-            incomingConn.close();
-            return;
-          }
-          if (conn && conn !== incomingConn) {
-            try { conn.close(); } catch (e) {}
-          }
-          conn = incomingConn;
-          lastIceState = 'new';
-          hostStatus.textContent = 'Server OK → Friend connecting (checking)...';
-          wireConnection(conn, hostStatus);
-        });
-
-        peer.on('disconnected', () => {
-          console.warn('[TinyDash P2P] Host signaling disconnected');
-          if (!mpIntentionalClose && peer && !peer.destroyed) {
-            hostStatus.textContent = 'Reconnecting to signaling server...';
-            try { peer.reconnect(); } catch (e) {}
-          }
-        });
-
-        peer.on('error', (err) => {
-          console.error('[TinyDash P2P] Host error:', err.type, err);
-          if (err.type === 'unavailable-id' && retryCount < 6) {
-            retryCount++;
-            try { peer.destroy(); } catch (e) {}
-            tryCreateWithCode();
-          } else {
-            hostStatus.textContent = 'Signaling error: ' + (err.message || err.type);
-            hostStatus.classList.add('error');
-          }
-        });
+      const lwt = {
+        will: {
+          topic: LOBBY_ROOMS_TOPIC,
+          payload: JSON.stringify({ type: 'CLOSE_ROOM', code: currentRoomCode, hostId: myPlayerId }),
+          qos: 0,
+          retain: false
+        }
       };
 
-      tryCreateWithCode();
+      connectMqttWithFallback(0, hostStatus, lwt, (client) => {
+        client.subscribe([topicState, topicEvents], { qos: 0 }, (err) => {
+          if (err) {
+            hostStatus.textContent = 'Failed to subscribe to room topics.';
+            hostStatus.classList.add('error');
+            return;
+          }
+          hostStatus.classList.remove('error');
+          hostStatus.textContent = `Room ready! Code: ${currentRoomCode}`;
+
+          const announceOpenRoom = () => {
+            if (!client.connected || mpDuelStarted || mpIntentionalClose) return;
+            try {
+              client.publish(
+                LOBBY_ROOMS_TOPIC,
+                JSON.stringify({
+                  type: 'OPEN_ROOM',
+                  code: currentRoomCode,
+                  hostId: myPlayerId,
+                  ts: Date.now()
+                }),
+                { qos: 0 }
+              );
+            } catch (e) {}
+          };
+
+          announceOpenRoom();
+          lobbyAnnounceTimerId = setInterval(announceOpenRoom, ROOM_ANNOUNCE_INTERVAL_MS);
+        });
+      });
+    }
+
+    function openJoinBrowser() {
+      cleanupMqtt(false);
+      mpIntentionalClose = false;
+      mpRole = 'guest';
+
+      lobbyChoiceView.style.display = 'none';
+      lobbyJoinView.style.display = 'block';
+      joinCodeInput.value = '';
+      connectBtn.disabled = false;
+      openRoomsMap.clear();
+      renderOpenRooms();
+
+      lobbyPruneTimerId = setInterval(() => {
+        const now = Date.now();
+        let removed = false;
+        for (const [code, info] of openRoomsMap.entries()) {
+          if (now - info.lastSeen > ROOM_STALE_MS) {
+            openRoomsMap.delete(code);
+            removed = true;
+          }
+        }
+        if (removed) renderOpenRooms();
+      }, 2000);
+
+      connectMqttWithFallback(0, joinStatus, {}, (client) => {
+        client.subscribe(LOBBY_ROOMS_TOPIC, { qos: 0 }, (err) => {
+          if (err) {
+            joinStatus.textContent = 'Failed to load open rooms. Enter code manually.';
+            joinStatus.classList.add('error');
+            return;
+          }
+          lobbySubscribed = true;
+          joinStatus.classList.remove('error');
+          joinStatus.textContent = 'Connected! Tap a room below or enter a code';
+        });
+      });
+    }
+
+    function sendJoinHandshake(client, code) {
+      if (joinRetryTimerId) { clearInterval(joinRetryTimerId); joinRetryTimerId = null; }
+      if (joinTimeoutId) { clearTimeout(joinTimeoutId); joinTimeoutId = null; }
+
+      currentRoomCode = code;
+      topicState = `tinydash/room/${currentRoomCode}/state`;
+      topicEvents = `tinydash/room/${currentRoomCode}/events`;
+
+      client.subscribe([topicState, topicEvents], { qos: 0 }, (err) => {
+        if (err) {
+          connectBtn.disabled = false;
+          joinStatus.textContent = 'Failed to subscribe to room.';
+          joinStatus.classList.add('error');
+          return;
+        }
+        joinStatus.classList.remove('error');
+        joinStatus.textContent = `Connected! Joining room ${currentRoomCode}...`;
+
+        publishEvent({ type: 'JOIN' }, 1);
+        joinRetryTimerId = setInterval(() => {
+          if (!mpDuelStarted && !mpIntentionalClose) {
+            publishEvent({ type: 'JOIN' }, 1);
+          } else if (joinRetryTimerId) {
+            clearInterval(joinRetryTimerId);
+            joinRetryTimerId = null;
+          }
+        }, 1200);
+
+        joinTimeoutId = setTimeout(() => {
+          if (!mpDuelStarted && !mpIntentionalClose) {
+            if (joinRetryTimerId) { clearInterval(joinRetryTimerId); joinRetryTimerId = null; }
+            try {
+              client.unsubscribe(topicState);
+              client.unsubscribe(topicEvents);
+            } catch (e) {}
+            topicState = '';
+            topicEvents = '';
+            currentRoomCode = '';
+            connectBtn.disabled = false;
+            joinStatus.textContent = `No host found for room ${code}. Pick another or retry.`;
+            joinStatus.classList.add('error');
+          }
+        }, 12000);
+      });
     }
 
     function startJoining() {
-      const code = joinCodeInput.value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+      const code = joinCodeInput.value.trim().toUpperCase().replace(/[^A-Z]/g, '');
       if (code.length !== 4) {
-        joinStatus.textContent = 'Please enter a 4-character room code.';
-        joinStatus.classList.add('error');
-        return;
-      }
-      if (typeof window.Peer === 'undefined') {
-        joinStatus.textContent = 'PeerJS failed to load. Check internet connection.';
+        joinStatus.textContent = 'Please enter a 4-letter room code.';
         joinStatus.classList.add('error');
         return;
       }
 
-      cleanupPeer();
       mpIntentionalClose = false;
       mpRole = 'guest';
       connectBtn.disabled = true;
-      joinStatus.classList.remove('error');
-      joinStatus.textContent = 'Contacting signaling server...';
 
-      let connectCalled = false;
-      peer = new window.Peer(undefined, PEER_OPTIONS);
-
-      joinTimeoutId = setTimeout(() => {
-        if (!mpConnected) {
-          console.warn('[TinyDash P2P] Negotiation timed out at ICE state:', lastIceState);
-          joinStatus.textContent = `Timed out after 25s (ICE: ${lastIceState}). Tap CONNECT to retry.`;
-          joinStatus.classList.add('error');
-          cleanupPeer();
-        }
-      }, P2P_CONNECT_TIMEOUT_MS);
-
-      peer.on('open', (myId) => {
-        if (connectCalled || mpIntentionalClose) return;
-        connectCalled = true;
-        console.log('[TinyDash P2P] Guest signaling open:', myId, '-> connecting to', PEER_PREFIX + code);
-        joinStatus.textContent = `Server OK → Checking route (new)...`;
-
-        conn = peer.connect(PEER_PREFIX + code, {
-          reliable: true,
-          serialization: 'json'
-        });
-        wireConnection(conn, joinStatus);
-      });
-
-      peer.on('disconnected', () => {
-        console.warn('[TinyDash P2P] Guest signaling disconnected');
-        if (!mpIntentionalClose && peer && !peer.destroyed) {
-          try { peer.reconnect(); } catch (e) {}
-        }
-      });
-
-      peer.on('error', (err) => {
-        console.error('[TinyDash P2P] Guest error:', err.type, err);
-        if (joinTimeoutId) { clearTimeout(joinTimeoutId); joinTimeoutId = null; }
-        if (icePollTimerId) { clearInterval(icePollTimerId); icePollTimerId = null; }
-        connectBtn.disabled = false;
-        joinStatus.textContent = err.type === 'peer-unavailable'
-          ? `Room "${code}" not found. Make sure host is waiting.`
-          : `Error (${err.type}): ${err.message || 'Connection failed'}`;
-        joinStatus.classList.add('error');
-      });
-    }
-
-    function wireConnection(activeConn, statusEl) {
-      attachIceMonitor(activeConn, statusEl);
-
-      activeConn.on('open', () => {
-        console.log('[TinyDash P2P] DataChannel OPEN!');
-        if (joinTimeoutId) { clearTimeout(joinTimeoutId); joinTimeoutId = null; }
-        if (icePollTimerId) { clearInterval(icePollTimerId); icePollTimerId = null; }
-        connectBtn.disabled = false;
-        mpConnected = true;
-        startHeartbeat();
-
-        if (mpRole === 'host') {
-          hostStatus.classList.remove('error');
-          hostStatus.textContent = 'Connected! Starting duel...';
-          const seed = Math.floor(Math.random() * 2147483647);
-          sendNet({ type: 'START_COUNTDOWN', seed });
-          startMultiplayerCountdown(seed);
-        } else {
-          joinStatus.classList.remove('error');
-          joinStatus.textContent = 'Connected! Waiting for host...';
-        }
-      });
-
-      activeConn.on('data', (data) => {
-        if (!data || !data.type) return;
-        lastHeartbeatRecv = Date.now();
-
-        if (data.type === 'PING') {
-          sendNet({ type: 'PONG' });
-          return;
-        }
-        if (data.type === 'PONG') {
-          return;
-        }
-
-        if (data.type === 'START_COUNTDOWN') {
-          startMultiplayerCountdown(data.seed);
-        } else if (data.type === 'STATE') {
-          ghostTargetX = data.x;
-          ghostTargetZ = data.z;
-          ghostTargetRoll = data.r || 0;
-          ghostTargetYaw = data.y || 0;
-          ghostSpeedKmh = data.s || BASE_SPEED_KMH;
-        } else if (data.type === 'CRASHED') {
-          handleOpponentCrashed(data);
-        } else if (data.type === 'REMATCH_REQUEST') {
-          peerWantsRematch = true;
-          if (localWantsRematch) {
-            if (mpRole === 'host') {
-              const seed = Math.floor(Math.random() * 2147483647);
-              sendNet({ type: 'START_COUNTDOWN', seed });
-              startMultiplayerCountdown(seed);
-            }
-          } else {
-            rematchNote.textContent = 'Friend wants a rematch! Tap PLAY AGAIN!';
-          }
-        }
-      });
-
-      const handleDrop = () => {
-        if (mpIntentionalClose) return;
-        if (icePollTimerId) { clearInterval(icePollTimerId); icePollTimerId = null; }
-        const wasInMatch = isMultiplayer && (
-          gameState === STATE_COUNTDOWN ||
-          gameState === STATE_PLAYING ||
-          gameState === STATE_GAMEOVER
-        );
-        mpConnected = false;
-        if (wasInMatch) {
-          showDisconnectScreen('Friend disconnected from the room.');
-        } else if (statusEl && !mpConnected) {
-          connectBtn.disabled = false;
-          statusEl.textContent = `Route closed (ICE: ${lastIceState}). Ready to retry.`;
-        }
-      };
-
-      activeConn.on('close', handleDrop);
-      activeConn.on('error', (err) => {
-        console.error('[TinyDash P2P] Conn error:', err);
-        handleDrop();
-      });
-    }
-
-    function sendNet(payload) {
-      if (conn && mpConnected && conn.open) {
-        try { conn.send(payload); } catch (e) {}
+      if (mqttClient && mqttClient.connected) {
+        sendJoinHandshake(mqttClient, code);
+        return;
       }
+
+      cleanupMqtt(false);
+      mpIntentionalClose = false;
+      mpRole = 'guest';
+      connectBtn.disabled = true;
+
+      connectMqttWithFallback(0, joinStatus, {}, (client) => {
+        sendJoinHandshake(client, code);
+      });
     }
 
     function startMultiplayerCountdown(seed) {
-      if (countdownTimerId) {
-        clearInterval(countdownTimerId);
-        countdownTimerId = null;
-      }
+      if (countdownTimerId) { clearInterval(countdownTimerId); countdownTimerId = null; }
 
       isMultiplayer = true;
       mpMatchEnded = false;
@@ -3078,9 +3052,7 @@
           launchFovPunch = 6.5;
           sfx.playLaunch(0.8);
           spawnParticles(carX, 0.25, carZ + 0.9, 14, MAT.dust, 1.1);
-          if (!hasDismissedSteerHint) {
-            steerHint.classList.add('visible');
-          }
+          if (!hasDismissedSteerHint) steerHint.classList.add('visible');
         } else {
           clearInterval(countdownTimerId);
           countdownTimerId = null;
@@ -3123,12 +3095,7 @@
       const totalScore = distInt * 10 + goldCount * 50;
 
       if (isMultiplayer) {
-        sendNet({
-          type: 'CRASHED',
-          distance: distInt,
-          gold: goldCount,
-          score: totalScore
-        });
+        publishEvent({ type: 'CRASHED', distance: distInt, gold: goldCount, score: totalScore }, 1);
       }
 
       finalizeGameOverUI(false, null);
@@ -3162,9 +3129,7 @@
           const fDist = friendData && typeof friendData.distance === 'number' ? friendData.distance : 0;
           goFriendStatus.textContent = `Friend crashed at ${fDist} m!`;
           goFourthLbl.textContent = 'Friend Score';
-          goBest.textContent = friendData && typeof friendData.score === 'number'
-            ? friendData.score.toLocaleString()
-            : '0';
+          goBest.textContent = friendData && typeof friendData.score === 'number' ? friendData.score.toLocaleString() : '0';
         } else {
           goBadge.textContent = '💥 YOU LOSE';
           goFriendStatus.textContent = 'Friend survived and won the duel!';
@@ -3185,9 +3150,7 @@
       goSpeed.textContent = `${topSpeedKmh.toFixed(1)} km/h`;
 
       setTimeout(() => {
-        if (gameState === STATE_GAMEOVER) {
-          gameOverOverlay.classList.add('visible');
-        }
+        if (gameState === STATE_GAMEOVER) gameOverOverlay.classList.add('visible');
       }, mpWon ? 200 : 280);
     }
 
@@ -3250,7 +3213,7 @@
     lobbyBackBtn.addEventListener('click', () => {
       sfx.unlock();
       sfx.playClick();
-      cleanupPeer();
+      cleanupMqtt(true);
       mpLobbyModal.classList.remove('visible');
       mpModeModal.classList.add('visible');
     });
@@ -3264,13 +3227,7 @@
     joinGameBtn.addEventListener('click', () => {
       sfx.unlock();
       sfx.playClick();
-      lobbyChoiceView.style.display = 'none';
-      lobbyJoinView.style.display = 'block';
-      joinCodeInput.value = '';
-      joinStatus.classList.remove('error');
-      joinStatus.textContent = "Enter your friend's 4-character code";
-      connectBtn.disabled = false;
-      setTimeout(() => joinCodeInput.focus(), 100);
+      openJoinBrowser();
     });
 
     copyCodeBtn.addEventListener('click', async () => {
@@ -3290,19 +3247,19 @@
     hostCancelBtn.addEventListener('click', () => {
       sfx.unlock();
       sfx.playClick();
-      cleanupPeer();
+      cleanupMqtt(true);
       resetLobbyViews();
     });
 
     joinCancelBtn.addEventListener('click', () => {
       sfx.unlock();
       sfx.playClick();
-      cleanupPeer();
+      cleanupMqtt(true);
       resetLobbyViews();
     });
 
     joinCodeInput.addEventListener('input', () => {
-      joinCodeInput.value = joinCodeInput.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+      joinCodeInput.value = joinCodeInput.value.toUpperCase().replace(/[^A-Z]/g, '');
     });
 
     connectBtn.addEventListener('click', () => {
@@ -3335,12 +3292,12 @@
         localWantsRematch = true;
         playAgainBtn.disabled = true;
         playAgainBtn.textContent = 'WAITING...';
-        sendNet({ type: 'REMATCH_REQUEST' });
+        publishEvent({ type: 'REMATCH' }, 1);
 
         if (peerWantsRematch) {
           if (mpRole === 'host') {
             const seed = Math.floor(Math.random() * 2147483647);
-            sendNet({ type: 'START_COUNTDOWN', seed });
+            publishEvent({ type: 'START', seed }, 1);
             startMultiplayerCountdown(seed);
           } else {
             rematchNote.textContent = 'Starting rematch...';
@@ -3358,6 +3315,8 @@
       sfx.playClick();
       showHomeScreen();
     });
+
+    window.addEventListener('beforeunload', () => cleanupMqtt(true));
 
     document.addEventListener('pointerdown', (e) => {
       if (isInteractiveControl(e.target)) return;
@@ -3392,10 +3351,7 @@
           const swipeSpanPx = Math.min(window.innerWidth * 0.52, 340);
           const worldDeltaX = (dx / Math.max(180, swipeSpanPx)) * (PLAYABLE_HALF_W * 2);
           targetX = THREE.MathUtils.clamp(targetX + worldDeltaX, -PLAYABLE_HALF_W, PLAYABLE_HALF_W);
-
-          if (Math.abs(dx) > 1.5) {
-            dismissSteerHint();
-          }
+          if (Math.abs(dx) > 1.5) dismissSteerHint();
         }
       }
     });
@@ -3475,12 +3431,10 @@
           Math.cos(orbitAngle) * radius - 0.5
         );
         desiredCamLook.set(0, 0.75, -1.2);
-
         camPos.lerp(desiredCamPos, Math.min(1, dt * 4.5));
         camLook.lerp(desiredCamLook, Math.min(1, dt * 4.5));
         camera.position.copy(camPos);
         camera.lookAt(camLook);
-
         antennaGroup.rotation.z = Math.sin(totalTime * 2.4) * 0.05;
       }
       else if (gameState === STATE_LAUNCH) {
@@ -3488,9 +3442,7 @@
           autoLaunchTimer += dt;
           pullPower = Math.min(1, autoLaunchTimer / 0.16);
           powerFill.style.width = `${Math.round(pullPower * 100)}%`;
-          if (autoLaunchTimer >= 0.16) {
-            launchCar(0.85);
-          }
+          if (autoLaunchTimer >= 0.16) launchCar(0.85);
         }
         const pullZ = pullPower * 3.1;
         carZ += (pullZ - carZ) * Math.min(1, dt * 18);
@@ -3512,17 +3464,11 @@
         camLook.lerp(desiredCamLook, Math.min(1, dt * 9.5));
         camera.position.copy(camPos);
         camera.lookAt(camLook);
-
         antennaGroup.rotation.z = Math.sin(totalTime * 5) * 0.04;
       }
       else if (gameState === STATE_PLAYING) {
-        if (slingshotGroup.visible && carZ < -12) {
-          slingshotGroup.visible = false;
-        }
-
-        if (!hasDismissedSteerHint && distanceMeters > 26) {
-          dismissSteerHint();
-        }
+        if (slingshotGroup.visible && carZ < -12) slingshotGroup.visible = false;
+        if (!hasDismissedSteerHint && distanceMeters > 26) dismissSteerHint();
 
         currentSpeedKmh += SPEED_ACCEL_KMH_PER_SEC * dt;
         topSpeedKmh = Math.max(topSpeedKmh, currentSpeedKmh);
@@ -3534,20 +3480,14 @@
         }
 
         const worldSpeed = currentSpeedKmh * 0.56;
-        const distStep = (currentSpeedKmh / 3.6) * dt;
-        distanceMeters += distStep;
-
+        distanceMeters += (currentSpeedKmh / 3.6) * dt;
         const zStep = worldSpeed * dt;
         carZ -= zStep;
 
         const keyDir = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
         if (keyDir !== 0) {
           const keySteerSpeed = 10.2 + (currentSpeedKmh - BASE_SPEED_KMH) * 0.08;
-          targetX = THREE.MathUtils.clamp(
-            targetX + keyDir * keySteerSpeed * dt,
-            -PLAYABLE_HALF_W,
-            PLAYABLE_HALF_W
-          );
+          targetX = THREE.MathUtils.clamp(targetX + keyDir * keySteerSpeed * dt, -PLAYABLE_HALF_W, PLAYABLE_HALF_W);
         }
 
         prevCarX = carX;
@@ -3564,44 +3504,33 @@
         antennaGroup.rotation.z = -roll * 2.2 + Math.sin(totalTime * 16) * 0.06;
 
         const wheelSpin = zStep / wheelRadius;
-        for (let i = 0; i < wheels.length; i++) {
-          wheels[i].rotation.x -= wheelSpin;
-        }
-        for (let i = 0; i < frontWheelPivots.length; i++) {
-          frontWheelPivots[i].rotation.y = yaw * 1.15;
-        }
+        for (let i = 0; i < wheels.length; i++) wheels[i].rotation.x -= wheelSpin;
+        for (let i = 0; i < frontWheelPivots.length; i++) frontWheelPivots[i].rotation.y = yaw * 1.15;
 
         if (isMultiplayer) {
-          if (now - lastNetSendTime >= 40) {
+          if (now - lastNetSendTime >= 55) {
             lastNetSendTime = now;
-            sendNet({
-              type: 'STATE',
-              x: Number(carX.toFixed(3)),
-              z: Number(carZ.toFixed(3)),
-              r: Number(roll.toFixed(3)),
-              y: Number(yaw.toFixed(3)),
-              s: Number(currentSpeedKmh.toFixed(2))
-            });
+            publishPos(
+              Number(carX.toFixed(3)),
+              Number(carZ.toFixed(3)),
+              Number(roll.toFixed(3)),
+              Number(currentSpeedKmh.toFixed(2))
+            );
           }
 
           if (!ghostCrashed) {
             const ghostStep = ghostSpeedKmh * 0.56 * dt;
             ghostTargetZ -= ghostStep;
-            ghostX += (ghostTargetX - ghostX) * Math.min(1, dt * 18);
-            ghostZ += (ghostTargetZ - ghostZ) * Math.min(1, dt * 18);
-            ghostRoll += (ghostTargetRoll - ghostRoll) * Math.min(1, dt * 16);
-            ghostYaw += (ghostTargetYaw - ghostYaw) * Math.min(1, dt * 16);
+            ghostX += (ghostTargetX - ghostX) * Math.min(1, dt * 16);
+            ghostZ += (ghostTargetZ - ghostZ) * Math.min(1, dt * 16);
+            ghostTilt += (ghostTargetTilt - ghostTilt) * Math.min(1, dt * 14);
 
             ghostCar.root.position.set(ghostX, Math.abs(Math.sin(totalTime * 22 + 1)) * 0.025, ghostZ);
-            ghostCar.root.rotation.y = ghostYaw;
-            ghostCar.chassis.rotation.z = ghostRoll;
+            ghostCar.root.rotation.y = ghostTilt * 1.25;
+            ghostCar.chassis.rotation.z = ghostTilt;
             const gWheelSpin = ghostStep / wheelRadius;
-            for (let i = 0; i < ghostCar.wheels.length; i++) {
-              ghostCar.wheels[i].rotation.x -= gWheelSpin;
-            }
-            for (let i = 0; i < ghostCar.frontWheelPivots.length; i++) {
-              ghostCar.frontWheelPivots[i].rotation.y = ghostYaw * 1.15;
-            }
+            for (let i = 0; i < ghostCar.wheels.length; i++) ghostCar.wheels[i].rotation.x -= gWheelSpin;
+            for (let i = 0; i < ghostCar.frontWheelPivots.length; i++) ghostCar.frontWheelPivots[i].rotation.y = ghostTilt * 1.4;
           }
         }
 
@@ -3645,10 +3574,7 @@
               const o = chunk.obstacles[j];
               if (!o.active) continue;
               const worldObsZ = chunk.zStart + o.localZ;
-              if (
-                Math.abs(carX - o.localX) < (carHalfW + o.halfW) &&
-                Math.abs(carZ - worldObsZ) < (carHalfD + o.halfD)
-              ) {
+              if (Math.abs(carX - o.localX) < (carHalfW + o.halfW) && Math.abs(carZ - worldObsZ) < (carHalfD + o.halfD)) {
                 crashed = true;
                 break;
               }
@@ -3662,11 +3588,8 @@
           updateHUD();
         }
 
-        if (launchFovPunch > 0.01) {
-          launchFovPunch *= Math.max(0, 1 - dt * 4.5);
-        } else {
-          launchFovPunch = 0;
-        }
+        if (launchFovPunch > 0.01) launchFovPunch *= Math.max(0, 1 - dt * 4.5);
+        else launchFovPunch = 0;
         const speedFovGain = Math.min(11, Math.max(0, currentSpeedKmh - BASE_SPEED_KMH) * 0.22);
         const targetFov = getBaseFov() + speedFovGain + launchFovPunch;
         if (Math.abs(camera.fov - targetFov) > 0.01) {
