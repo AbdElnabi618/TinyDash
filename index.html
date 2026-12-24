@@ -463,7 +463,12 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      transition: transform 0.08s ease, box-shadow 0.08s ease;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, opacity 0.15s ease;
+    }
+
+    .ui-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
     }
 
     .ui-btn-teal {
@@ -472,7 +477,7 @@
       box-shadow: 0 5px 0 var(--teal-dark), 0 10px 20px rgba(36, 180, 167, 0.25);
     }
 
-    .ui-btn-teal:active {
+    .ui-btn-teal:active:not(:disabled) {
       transform: translateY(3px);
       box-shadow: 0 2px 0 var(--teal-dark);
     }
@@ -483,7 +488,7 @@
       box-shadow: 0 5px 0 var(--coral-dark), 0 10px 20px rgba(255, 92, 69, 0.25);
     }
 
-    .ui-btn-coral:active {
+    .ui-btn-coral:active:not(:disabled) {
       transform: translateY(3px);
       box-shadow: 0 2px 0 var(--coral-dark);
     }
@@ -494,7 +499,7 @@
       box-shadow: 0 5px 0 var(--sand-dark);
     }
 
-    .ui-btn-sand:active {
+    .ui-btn-sand:active:not(:disabled) {
       transform: translateY(3px);
       box-shadow: 0 2px 0 var(--sand-dark);
     }
@@ -507,6 +512,7 @@
       flex-direction: column;
       gap: 2px;
       padding: 13px 16px;
+      opacity: 1;
     }
 
     .locked-tag {
@@ -581,7 +587,8 @@
       font-weight: 800;
       color: var(--ink-soft);
       margin: 8px 0 14px;
-      min-height: 18px;
+      min-height: 20px;
+      line-height: 1.35;
     }
 
     .lobby-status.error {
@@ -749,7 +756,7 @@
       text-align: center;
     }
 
-    /* Subtle Animated Swipe-to-Steer Hint */
+    /* Subtle Swipe-to-Steer Hint */
     #steer-hint {
       position: fixed;
       bottom: max(18px, env(safe-area-inset-bottom) + 14px);
@@ -1116,7 +1123,7 @@
   <div class="modal-backdrop" id="mp-lobby-modal">
     <div class="modal-card">
       <h2 class="modal-title" id="lobby-title">1V1 ROOM DUEL</h2>
-      <p class="modal-sub" id="lobby-sub">Create a room or join with a 4-letter code</p>
+      <p class="modal-sub" id="lobby-sub">Create a room or join with a 4-character code</p>
 
       <!-- Step 1: Choose Host or Join -->
       <div class="modal-stack" id="lobby-choice-view">
@@ -1183,7 +1190,7 @@
     </div>
   </div>
 
-  <!-- Subtle Animated Swipe-to-Steer Hint -->
+  <!-- Subtle Swipe-to-Steer Hint -->
   <div id="steer-hint">
     <div class="steer-hint-icon">
       <span>◀</span>
@@ -1193,7 +1200,7 @@
     <span class="steer-hint-text">Swipe to Steer</span>
   </div>
 
-  <!-- Game Over / Win-Lose Overlay -->
+  <!-- Game Over / Duel Result Overlay -->
   <div id="gameover-overlay">
     <div class="gameover-card">
       <div class="go-badge" id="go-badge">CRASHED!</div>
@@ -1238,12 +1245,31 @@
     import * as THREE from 'three';
 
     // =========================================================================
-    // CONSTANTS & STORAGE KEYS
+    // CONSTANTS & PEERJS MOBILE-RESILIENT CONFIG
     // =========================================================================
     const BEST_SCORE_KEY = 'tiny_dash_best_score_v1';
     const TOTAL_GOLD_KEY = 'tiny_dash_total_gold_v1';
     const MUTE_KEY = 'tiny_dash_muted_v1';
-    const PEER_PREFIX = 'tinydash-duel-v1-';
+    const PEER_PREFIX = 'tinydash-p2p-r1-';
+
+    const PEER_OPTIONS = {
+      host: '0.peerjs.com',
+      port: 443,
+      path: '/',
+      secure: true,
+      pingInterval: 5000,
+      debug: 0,
+      config: {
+        iceServers: [
+          { urls: 'stun:stun.l.google.com:19302' },
+          { urls: 'stun:stun1.l.google.com:19302' },
+          { urls: 'stun:stun2.l.google.com:19302' },
+          { urls: 'stun:global.stun.twilio.com:3478' }
+        ],
+        iceCandidatePoolSize: 6,
+        sdpSemantics: 'unified-plan'
+      }
+    };
 
     const STATE_MENU = 'menu';
     const STATE_LAUNCH = 'launch';
@@ -1265,7 +1291,6 @@
     const MAX_COINS_PER_CHUNK = 12;
     const MAX_OBS_PER_CHUNK = 4;
 
-    // Deterministic Seeded PRNG (Mulberry32)
     function mulberry32(seed) {
       let a = seed >>> 0;
       return function () {
@@ -1711,12 +1736,15 @@
       const ctx = c.getContext('2d');
       ctx.clearRect(0, 0, 256, 80);
 
-      // Rounded pill badge
       ctx.fillStyle = 'rgba(29, 154, 142, 0.88)';
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.95)';
       ctx.lineWidth = 6;
       ctx.beginPath();
-      ctx.roundRect(14, 10, 228, 60, 30);
+      if (ctx.roundRect) {
+        ctx.roundRect(14, 10, 228, 60, 30);
+      } else {
+        ctx.rect(14, 10, 228, 60);
+      }
       ctx.fill();
       ctx.stroke();
 
@@ -1754,7 +1782,6 @@
       headlight: new THREE.MeshStandardMaterial({ color: 0xfff3b0, emissive: 0xffe066, emissiveIntensity: 0.4, roughness: 0.4 }),
       taillight: new THREE.MeshStandardMaterial({ color: 0xff3b30, emissive: 0xff2a1f, emissiveIntensity: 0.35, roughness: 0.4 }),
 
-      // Semi-transparent glowing Ghost Car materials (opacity 0.35)
       ghostBody: new THREE.MeshStandardMaterial({
         color: 0x4ef0e3,
         emissive: 0x2ec4b6,
@@ -1826,7 +1853,7 @@
     };
 
     // =========================================================================
-    // RC CAR BUILDER (Used for Solid Player Car & Transparent Ghost Car)
+    // RC CAR BUILDER
     // =========================================================================
     const wheelRadius = 0.3;
     const tireGeo = new THREE.CylinderGeometry(wheelRadius, wheelRadius, 0.26, 14);
@@ -1943,7 +1970,6 @@
     ghostCar.root.visible = false;
     scene.add(ghostCar.root);
 
-    // Floating "FRIEND" sprite label above Ghost Car
     const friendTagMat = new THREE.SpriteMaterial({
       map: createFriendTagTexture('FRIEND'),
       transparent: true,
@@ -2220,7 +2246,7 @@
     }
 
     // =========================================================================
-    // ENDLESS CHUNK POOL (Supports Deterministic Seeded Generation)
+    // ENDLESS CHUNK POOL
     // =========================================================================
     const chunkPool = [];
     const coinGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.14, 14);
@@ -2344,15 +2370,12 @@
         return;
       }
 
-      // Deterministic obstacle row density based on chunk sequence so both players get identical layouts
       const approxSpeed = BASE_SPEED_KMH + chunkSeq * 0.55;
       const twoRows = approxSpeed < 48 || rand() < 0.45;
       const rowZs = twoRows ? [-6.5, -18.5] : [-12.0];
 
       let obsIdx = 0;
       const safeLanePerRow = [];
-
-      // Deterministic offset to pick varied obstacle types per chunk
       const obsStartOffset = Math.floor(rand() * chunk.obstacles.length);
 
       rowZs.forEach((rz) => {
@@ -2418,7 +2441,7 @@
     }
 
     // =========================================================================
-    // GAME STATE & MULTIPLAYER P2P STATE
+    // GAME STATE & ROBUST PEERJS P2P STATE
     // =========================================================================
     let gameState = STATE_MENU;
     let bestScore = parseInt(localStorage.getItem(BEST_SCORE_KEY) || '0', 10) || 0;
@@ -2454,9 +2477,12 @@
     let conn = null;
     let mpConnected = false;
     let mpMatchEnded = false;
+    let mpIntentionalClose = false;
     let localWantsRematch = false;
     let peerWantsRematch = false;
     let lastNetSendTime = 0;
+    let lastHeartbeatRecv = 0;
+    let heartbeatTimerId = null;
     let countdownTimerId = null;
     let joinTimeoutId = null;
 
@@ -2623,9 +2649,10 @@
     }
 
     // =========================================================================
-    // PEERJS MULTIPLAYER P2P LOGIC
+    // ROCK-SOLID PEERJS P2P CONNECTION & DIAGNOSTICS
     // =========================================================================
     function cleanupPeer() {
+      mpIntentionalClose = true;
       if (countdownTimerId) {
         clearInterval(countdownTimerId);
         countdownTimerId = null;
@@ -2634,7 +2661,12 @@
         clearTimeout(joinTimeoutId);
         joinTimeoutId = null;
       }
+      if (heartbeatTimerId) {
+        clearInterval(heartbeatTimerId);
+        heartbeatTimerId = null;
+      }
       mpConnected = false;
+      connectBtn.disabled = false;
       if (conn) {
         try { conn.close(); } catch (e) {}
         conn = null;
@@ -2651,6 +2683,7 @@
       lobbyJoinView.style.display = 'none';
       hostStatus.classList.remove('error');
       joinStatus.classList.remove('error');
+      connectBtn.disabled = false;
     }
 
     function openLobbyModal() {
@@ -2661,16 +2694,27 @@
       mpLobbyModal.classList.add('visible');
     }
 
-    function createPeerInstance(id = undefined) {
-      return new window.Peer(id, {
-        debug: 0,
-        config: {
-          iceServers: [
-            { urls: 'stun:stun.l.google.com:19302' },
-            { urls: 'stun:stun1.l.google.com:19302' }
-          ]
+    function showDisconnectScreen(reason = 'Friend disconnected from the room.') {
+      if (countdownTimerId) { clearInterval(countdownTimerId); countdownTimerId = null; }
+      countdownOverlay.classList.remove('visible');
+      steerHint.classList.remove('visible');
+      gameOverOverlay.classList.remove('visible');
+      gameState = STATE_MENU;
+      disconnectMsg.textContent = reason;
+      mpDisconnectModal.classList.add('visible');
+      cleanupPeer();
+    }
+
+    function startHeartbeat() {
+      if (heartbeatTimerId) clearInterval(heartbeatTimerId);
+      lastHeartbeatRecv = Date.now();
+      heartbeatTimerId = setInterval(() => {
+        if (!mpConnected || !conn) return;
+        sendNet({ type: 'PING' });
+        if (Date.now() - lastHeartbeatRecv > 5500) {
+          showDisconnectScreen('Connection to friend timed out.');
         }
-      });
+      }, 1200);
     }
 
     function startHosting() {
@@ -2680,38 +2724,52 @@
         return;
       }
       cleanupPeer();
+      mpIntentionalClose = false;
       mpRole = 'host';
       lobbyChoiceView.style.display = 'none';
       lobbyHostView.style.display = 'block';
       hostStatus.classList.remove('error');
-      hostStatus.textContent = 'Creating room...';
+      hostStatus.textContent = 'Connecting to signaling server...';
       hostCodeDisplay.textContent = '----';
+
+      let retryCount = 0;
 
       const tryCreateWithCode = () => {
         const code = generateRoomCode();
         hostCodeDisplay.textContent = code;
         const peerId = PEER_PREFIX + code;
-        peer = createPeerInstance(peerId);
+        peer = new window.Peer(peerId, PEER_OPTIONS);
 
         peer.on('open', () => {
           hostStatus.textContent = 'Waiting for friend...';
         });
 
         peer.on('connection', (incomingConn) => {
-          if (conn) {
+          if (mpConnected && conn && conn.open) {
             incomingConn.close();
             return;
           }
+          if (conn && conn !== incomingConn) {
+            try { conn.close(); } catch (e) {}
+          }
           conn = incomingConn;
-          wireConnection(conn);
+          hostStatus.textContent = 'Friend found! Establishing P2P link...';
+          wireConnection(conn, hostStatus);
+        });
+
+        peer.on('disconnected', () => {
+          if (!mpIntentionalClose && peer && !peer.destroyed) {
+            try { peer.reconnect(); } catch (e) {}
+          }
         });
 
         peer.on('error', (err) => {
-          if (err.type === 'unavailable-id') {
+          if (err.type === 'unavailable-id' && retryCount < 6) {
+            retryCount++;
             try { peer.destroy(); } catch (e) {}
             tryCreateWithCode();
           } else {
-            hostStatus.textContent = 'Connection error: ' + (err.message || err.type);
+            hostStatus.textContent = 'Signaling error: ' + (err.message || err.type);
             hostStatus.classList.add('error');
           }
         });
@@ -2734,51 +2792,93 @@
       }
 
       cleanupPeer();
+      mpIntentionalClose = false;
       mpRole = 'guest';
+      connectBtn.disabled = true;
       joinStatus.classList.remove('error');
-      joinStatus.textContent = 'Connecting to ' + code + '...';
+      joinStatus.textContent = 'Contacting signaling server...';
 
-      peer = createPeerInstance();
+      peer = new window.Peer(undefined, PEER_OPTIONS);
 
       joinTimeoutId = setTimeout(() => {
         if (!mpConnected) {
-          joinStatus.textContent = 'Room not found or timed out. Check code and try again.';
+          joinStatus.textContent = 'Timed out negotiating P2P. If on different mobile carriers, try Wi-Fi or Hotspot.';
           joinStatus.classList.add('error');
           cleanupPeer();
         }
-      }, 10000);
+      }, 13000);
 
       peer.on('open', () => {
-        conn = peer.connect(PEER_PREFIX + code, { reliable: true });
-        wireConnection(conn);
+        joinStatus.textContent = 'Found server! Connecting to room ' + code + '...';
+        conn = peer.connect(PEER_PREFIX + code, {
+          reliable: true,
+          serialization: 'json'
+        });
+        wireConnection(conn, joinStatus);
+      });
+
+      peer.on('disconnected', () => {
+        if (!mpIntentionalClose && peer && !peer.destroyed) {
+          try { peer.reconnect(); } catch (e) {}
+        }
       });
 
       peer.on('error', (err) => {
         if (joinTimeoutId) { clearTimeout(joinTimeoutId); joinTimeoutId = null; }
+        connectBtn.disabled = false;
         joinStatus.textContent = err.type === 'peer-unavailable'
-          ? 'Room "' + code + '" not found. Make sure your friend is hosting.'
+          ? 'Room "' + code + '" not found. Check the code & host screen.'
           : 'Error: ' + (err.message || err.type);
         joinStatus.classList.add('error');
       });
     }
 
-    function wireConnection(activeConn) {
+    function wireConnection(activeConn, statusEl) {
+      activeConn.on('iceStateChanged', (iceState) => {
+        if (iceState === 'checking' && !mpConnected && statusEl) {
+          statusEl.classList.remove('error');
+          statusEl.textContent = 'Negotiating NAT / firewall (ICE)...';
+        } else if (iceState === 'failed') {
+          if (!mpConnected && statusEl) {
+            if (joinTimeoutId) { clearTimeout(joinTimeoutId); joinTimeoutId = null; }
+            connectBtn.disabled = false;
+            statusEl.textContent = 'Direct P2P blocked by strict carrier NAT. Try Wi-Fi or Hotspot.';
+            statusEl.classList.add('error');
+          } else if (mpConnected) {
+            showDisconnectScreen('Peer-to-peer connection lost.');
+          }
+        }
+      });
+
       activeConn.on('open', () => {
         if (joinTimeoutId) { clearTimeout(joinTimeoutId); joinTimeoutId = null; }
+        connectBtn.disabled = false;
         mpConnected = true;
+        startHeartbeat();
 
         if (mpRole === 'host') {
+          hostStatus.classList.remove('error');
           hostStatus.textContent = 'Friend joined! Starting duel...';
           const seed = Math.floor(Math.random() * 2147483647);
-          activeConn.send({ type: 'START_COUNTDOWN', seed });
+          sendNet({ type: 'START_COUNTDOWN', seed });
           startMultiplayerCountdown(seed);
         } else {
+          joinStatus.classList.remove('error');
           joinStatus.textContent = 'Connected! Waiting for host...';
         }
       });
 
       activeConn.on('data', (data) => {
         if (!data || !data.type) return;
+        lastHeartbeatRecv = Date.now();
+
+        if (data.type === 'PING') {
+          sendNet({ type: 'PONG' });
+          return;
+        }
+        if (data.type === 'PONG') {
+          return;
+        }
 
         if (data.type === 'START_COUNTDOWN') {
           startMultiplayerCountdown(data.seed);
@@ -2805,6 +2905,7 @@
       });
 
       const handleDrop = () => {
+        if (mpIntentionalClose) return;
         const wasInMatch = isMultiplayer && (
           gameState === STATE_COUNTDOWN ||
           gameState === STATE_PLAYING ||
@@ -2812,14 +2913,10 @@
         );
         mpConnected = false;
         if (wasInMatch) {
-          if (countdownTimerId) { clearInterval(countdownTimerId); countdownTimerId = null; }
-          countdownOverlay.classList.remove('visible');
-          steerHint.classList.remove('visible');
-          gameOverOverlay.classList.remove('visible');
-          gameState = STATE_MENU;
-          disconnectMsg.textContent = 'Friend disconnected from the room.';
-          mpDisconnectModal.classList.add('visible');
-          cleanupPeer();
+          showDisconnectScreen('Friend disconnected from the room.');
+        } else if (statusEl && !mpConnected) {
+          connectBtn.disabled = false;
+          statusEl.textContent = 'Connection closed. Ready to retry.';
         }
       };
 
@@ -2828,7 +2925,7 @@
     }
 
     function sendNet(payload) {
-      if (conn && mpConnected) {
+      if (conn && mpConnected && conn.open) {
         try { conn.send(payload); } catch (e) {}
       }
     }
@@ -2999,8 +3096,6 @@
       hudGold.textContent = goldCount;
 
       if (isMultiplayer) {
-        const diffMeters = Math.round((carZ - ghostZ) * (1 / 0.56) * (1 / 3.6));
-        // Simpler clear lead in world units converted to meters:
         const leadMeters = Math.round((ghostZ - carZ) / 2.016);
         hudFriendGap.textContent = leadMeters >= 0 ? `+${leadMeters}m` : `${leadMeters}m`;
       }
@@ -3073,6 +3168,7 @@
       joinCodeInput.value = '';
       joinStatus.classList.remove('error');
       joinStatus.textContent = "Enter your friend's 4-character code";
+      connectBtn.disabled = false;
       setTimeout(() => joinCodeInput.focus(), 100);
     });
 
@@ -3327,7 +3423,6 @@
           dismissSteerHint();
         }
 
-        // Smooth continuous acceleration: +5 km/h over every 15 seconds
         currentSpeedKmh += SPEED_ACCEL_KMH_PER_SEC * dt;
         topSpeedKmh = Math.max(topSpeedKmh, currentSpeedKmh);
 
@@ -3375,7 +3470,6 @@
           frontWheelPivots[i].rotation.y = yaw * 1.15;
         }
 
-        // Multiplayer: Throttled ~25 Hz state sync & smooth Ghost Car dead-reckoning + lerp
         if (isMultiplayer) {
           if (now - lastNetSendTime >= 40) {
             lastNetSendTime = now;
@@ -3486,7 +3580,6 @@
       }
       else if (gameState === STATE_GAMEOVER) {
         if (!isMultiplayer || !ghostCrashed) {
-          // Local crash bounce if player crashed
           if (crashBounceY > 0 || carRoot.position.y > 0) {
             carRoot.position.y = Math.max(0, carRoot.position.y + crashBounceY * 6 * dt);
             crashBounceY -= 3.2 * dt;
