@@ -583,16 +583,23 @@
     }
 
     .lobby-status {
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 800;
       color: var(--ink-soft);
-      margin: 8px 0 14px;
-      min-height: 20px;
+      background: rgba(61, 44, 36, 0.05);
+      border-radius: 14px;
+      padding: 8px 12px;
+      margin: 6px 0 14px;
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       line-height: 1.35;
     }
 
     .lobby-status.error {
       color: var(--coral-dark);
+      background: rgba(255, 107, 87, 0.1);
     }
 
     /* =========================================================================
@@ -756,7 +763,7 @@
       text-align: center;
     }
 
-    /* Subtle Swipe-to-Steer Hint */
+    /* Subtle Animated Swipe-to-Steer Hint */
     #steer-hint {
       position: fixed;
       bottom: max(18px, env(safe-area-inset-bottom) + 14px);
@@ -1123,7 +1130,7 @@
   <div class="modal-backdrop" id="mp-lobby-modal">
     <div class="modal-card">
       <h2 class="modal-title" id="lobby-title">1V1 ROOM DUEL</h2>
-      <p class="modal-sub" id="lobby-sub">Create a room or join with a 4-character code</p>
+      <p class="modal-sub" id="lobby-sub">Create a room or join with a 4-letter code</p>
 
       <!-- Step 1: Choose Host or Join -->
       <div class="modal-stack" id="lobby-choice-view">
@@ -1245,12 +1252,13 @@
     import * as THREE from 'three';
 
     // =========================================================================
-    // CONSTANTS & PEERJS MOBILE-RESILIENT CONFIG
+    // CONSTANTS & PEERJS STUN + OPENRELAY TURN CONFIGURATION
     // =========================================================================
     const BEST_SCORE_KEY = 'tiny_dash_best_score_v1';
     const TOTAL_GOLD_KEY = 'tiny_dash_total_gold_v1';
     const MUTE_KEY = 'tiny_dash_muted_v1';
     const PEER_PREFIX = 'tinydash-p2p-r1-';
+    const P2P_CONNECT_TIMEOUT_MS = 25000;
 
     const PEER_OPTIONS = {
       host: '0.peerjs.com',
@@ -1258,15 +1266,39 @@
       path: '/',
       secure: true,
       pingInterval: 5000,
-      debug: 0,
+      debug: 1,
       config: {
         iceServers: [
           { urls: 'stun:stun.l.google.com:19302' },
           { urls: 'stun:stun1.l.google.com:19302' },
-          { urls: 'stun:stun2.l.google.com:19302' },
-          { urls: 'stun:global.stun.twilio.com:3478' }
+          { urls: 'stun:openrelay.metered.ca:80' },
+          {
+            urls: 'turn:openrelay.metered.ca:80',
+            username: 'openrelayproject',
+            credential: 'openrelayproject'
+          },
+          {
+            urls: 'turn:openrelay.metered.ca:80?transport=tcp',
+            username: 'openrelayproject',
+            credential: 'openrelayproject'
+          },
+          {
+            urls: 'turn:openrelay.metered.ca:443',
+            username: 'openrelayproject',
+            credential: 'openrelayproject'
+          },
+          {
+            urls: 'turn:openrelay.metered.ca:443?transport=tcp',
+            username: 'openrelayproject',
+            credential: 'openrelayproject'
+          },
+          {
+            urls: 'turns:openrelay.metered.ca:443?transport=tcp',
+            username: 'openrelayproject',
+            credential: 'openrelayproject'
+          }
         ],
-        iceCandidatePoolSize: 6,
+        iceCandidatePoolSize: 2,
         sdpSemantics: 'unified-plan'
       }
     };
@@ -2482,7 +2514,9 @@
     let peerWantsRematch = false;
     let lastNetSendTime = 0;
     let lastHeartbeatRecv = 0;
+    let lastIceState = 'new';
     let heartbeatTimerId = null;
+    let icePollTimerId = null;
     let countdownTimerId = null;
     let joinTimeoutId = null;
 
@@ -2649,7 +2683,7 @@
     }
 
     // =========================================================================
-    // ROCK-SOLID PEERJS P2P CONNECTION & DIAGNOSTICS
+    // PEERJS P2P WITH TURN RELAY, 25s TIMEOUT & LIVE ICE DIAGNOSTICS
     // =========================================================================
     function cleanupPeer() {
       mpIntentionalClose = true;
@@ -2665,7 +2699,12 @@
         clearInterval(heartbeatTimerId);
         heartbeatTimerId = null;
       }
+      if (icePollTimerId) {
+        clearInterval(icePollTimerId);
+        icePollTimerId = null;
+      }
       mpConnected = false;
+      lastIceState = 'new';
       connectBtn.disabled = false;
       if (conn) {
         try { conn.close(); } catch (e) {}
@@ -2717,6 +2756,59 @@
       }, 1200);
     }
 
+    function updateIceDiagnostic(iceState, statusEl) {
+      if (!iceState || iceState === lastIceState && statusEl.textContent.includes(iceState)) return;
+      lastIceState = iceState;
+      console.log('[TinyDash P2P] iceConnectionState ->', iceState);
+
+      if (mpConnected || !statusEl) return;
+
+      if (iceState === 'new' || iceState === 'checking') {
+        statusEl.classList.remove('error');
+        statusEl.textContent = `Server OK → Checking route (${iceState})...`;
+      } else if (iceState === 'connected' || iceState === 'completed') {
+        statusEl.classList.remove('error');
+        statusEl.textContent = `Route ready (${iceState}) → Opening channel...`;
+      } else if (iceState === 'failed') {
+        if (joinTimeoutId) { clearTimeout(joinTimeoutId); joinTimeoutId = null; }
+        if (icePollTimerId) { clearInterval(icePollTimerId); icePollTimerId = null; }
+        connectBtn.disabled = false;
+        statusEl.textContent = `Route failed (iceConnectionState: failed). Tap to retry.`;
+        statusEl.classList.add('error');
+      } else if (iceState === 'disconnected') {
+        statusEl.textContent = `Route interrupted (disconnected)...`;
+      }
+    }
+
+    function attachIceMonitor(activeConn, statusEl) {
+      if (icePollTimerId) clearInterval(icePollTimerId);
+      let pcListenerAttached = false;
+
+      const checkPC = () => {
+        if (!activeConn || mpConnected) {
+          if (icePollTimerId) { clearInterval(icePollTimerId); icePollTimerId = null; }
+          return;
+        }
+        const pc = activeConn.peerConnection;
+        if (pc) {
+          updateIceDiagnostic(pc.iceConnectionState, statusEl);
+          if (!pcListenerAttached) {
+            pcListenerAttached = true;
+            pc.addEventListener('iceconnectionstatechange', () => {
+              updateIceDiagnostic(pc.iceConnectionState, statusEl);
+            });
+          }
+        }
+      };
+
+      activeConn.on('iceStateChanged', (state) => {
+        updateIceDiagnostic(state, statusEl);
+      });
+
+      checkPC();
+      icePollTimerId = setInterval(checkPC, 250);
+    }
+
     function startHosting() {
       if (typeof window.Peer === 'undefined') {
         hostStatus.textContent = 'PeerJS failed to load. Check internet connection.';
@@ -2729,7 +2821,7 @@
       lobbyChoiceView.style.display = 'none';
       lobbyHostView.style.display = 'block';
       hostStatus.classList.remove('error');
-      hostStatus.textContent = 'Connecting to signaling server...';
+      hostStatus.textContent = 'Contacting signaling server...';
       hostCodeDisplay.textContent = '----';
 
       let retryCount = 0;
@@ -2738,13 +2830,17 @@
         const code = generateRoomCode();
         hostCodeDisplay.textContent = code;
         const peerId = PEER_PREFIX + code;
+        console.log('[TinyDash P2P] Hosting room:', code, peerId);
         peer = new window.Peer(peerId, PEER_OPTIONS);
 
-        peer.on('open', () => {
-          hostStatus.textContent = 'Waiting for friend...';
+        peer.on('open', (id) => {
+          console.log('[TinyDash P2P] Host signaling open:', id);
+          hostStatus.classList.remove('error');
+          hostStatus.textContent = 'Server OK → Waiting for friend...';
         });
 
         peer.on('connection', (incomingConn) => {
+          console.log('[TinyDash P2P] Incoming connection from:', incomingConn.peer);
           if (mpConnected && conn && conn.open) {
             incomingConn.close();
             return;
@@ -2753,17 +2849,21 @@
             try { conn.close(); } catch (e) {}
           }
           conn = incomingConn;
-          hostStatus.textContent = 'Friend found! Establishing P2P link...';
+          lastIceState = 'new';
+          hostStatus.textContent = 'Server OK → Friend connecting (checking)...';
           wireConnection(conn, hostStatus);
         });
 
         peer.on('disconnected', () => {
+          console.warn('[TinyDash P2P] Host signaling disconnected');
           if (!mpIntentionalClose && peer && !peer.destroyed) {
+            hostStatus.textContent = 'Reconnecting to signaling server...';
             try { peer.reconnect(); } catch (e) {}
           }
         });
 
         peer.on('error', (err) => {
+          console.error('[TinyDash P2P] Host error:', err.type, err);
           if (err.type === 'unavailable-id' && retryCount < 6) {
             retryCount++;
             try { peer.destroy(); } catch (e) {}
@@ -2798,18 +2898,24 @@
       joinStatus.classList.remove('error');
       joinStatus.textContent = 'Contacting signaling server...';
 
+      let connectCalled = false;
       peer = new window.Peer(undefined, PEER_OPTIONS);
 
       joinTimeoutId = setTimeout(() => {
         if (!mpConnected) {
-          joinStatus.textContent = 'Timed out negotiating P2P. If on different mobile carriers, try Wi-Fi or Hotspot.';
+          console.warn('[TinyDash P2P] Negotiation timed out at ICE state:', lastIceState);
+          joinStatus.textContent = `Timed out after 25s (ICE: ${lastIceState}). Tap CONNECT to retry.`;
           joinStatus.classList.add('error');
           cleanupPeer();
         }
-      }, 13000);
+      }, P2P_CONNECT_TIMEOUT_MS);
 
-      peer.on('open', () => {
-        joinStatus.textContent = 'Found server! Connecting to room ' + code + '...';
+      peer.on('open', (myId) => {
+        if (connectCalled || mpIntentionalClose) return;
+        connectCalled = true;
+        console.log('[TinyDash P2P] Guest signaling open:', myId, '-> connecting to', PEER_PREFIX + code);
+        joinStatus.textContent = `Server OK → Checking route (new)...`;
+
         conn = peer.connect(PEER_PREFIX + code, {
           reliable: true,
           serialization: 'json'
@@ -2818,47 +2924,38 @@
       });
 
       peer.on('disconnected', () => {
+        console.warn('[TinyDash P2P] Guest signaling disconnected');
         if (!mpIntentionalClose && peer && !peer.destroyed) {
           try { peer.reconnect(); } catch (e) {}
         }
       });
 
       peer.on('error', (err) => {
+        console.error('[TinyDash P2P] Guest error:', err.type, err);
         if (joinTimeoutId) { clearTimeout(joinTimeoutId); joinTimeoutId = null; }
+        if (icePollTimerId) { clearInterval(icePollTimerId); icePollTimerId = null; }
         connectBtn.disabled = false;
         joinStatus.textContent = err.type === 'peer-unavailable'
-          ? 'Room "' + code + '" not found. Check the code & host screen.'
-          : 'Error: ' + (err.message || err.type);
+          ? `Room "${code}" not found. Make sure host is waiting.`
+          : `Error (${err.type}): ${err.message || 'Connection failed'}`;
         joinStatus.classList.add('error');
       });
     }
 
     function wireConnection(activeConn, statusEl) {
-      activeConn.on('iceStateChanged', (iceState) => {
-        if (iceState === 'checking' && !mpConnected && statusEl) {
-          statusEl.classList.remove('error');
-          statusEl.textContent = 'Negotiating NAT / firewall (ICE)...';
-        } else if (iceState === 'failed') {
-          if (!mpConnected && statusEl) {
-            if (joinTimeoutId) { clearTimeout(joinTimeoutId); joinTimeoutId = null; }
-            connectBtn.disabled = false;
-            statusEl.textContent = 'Direct P2P blocked by strict carrier NAT. Try Wi-Fi or Hotspot.';
-            statusEl.classList.add('error');
-          } else if (mpConnected) {
-            showDisconnectScreen('Peer-to-peer connection lost.');
-          }
-        }
-      });
+      attachIceMonitor(activeConn, statusEl);
 
       activeConn.on('open', () => {
+        console.log('[TinyDash P2P] DataChannel OPEN!');
         if (joinTimeoutId) { clearTimeout(joinTimeoutId); joinTimeoutId = null; }
+        if (icePollTimerId) { clearInterval(icePollTimerId); icePollTimerId = null; }
         connectBtn.disabled = false;
         mpConnected = true;
         startHeartbeat();
 
         if (mpRole === 'host') {
           hostStatus.classList.remove('error');
-          hostStatus.textContent = 'Friend joined! Starting duel...';
+          hostStatus.textContent = 'Connected! Starting duel...';
           const seed = Math.floor(Math.random() * 2147483647);
           sendNet({ type: 'START_COUNTDOWN', seed });
           startMultiplayerCountdown(seed);
@@ -2906,6 +3003,7 @@
 
       const handleDrop = () => {
         if (mpIntentionalClose) return;
+        if (icePollTimerId) { clearInterval(icePollTimerId); icePollTimerId = null; }
         const wasInMatch = isMultiplayer && (
           gameState === STATE_COUNTDOWN ||
           gameState === STATE_PLAYING ||
@@ -2916,12 +3014,15 @@
           showDisconnectScreen('Friend disconnected from the room.');
         } else if (statusEl && !mpConnected) {
           connectBtn.disabled = false;
-          statusEl.textContent = 'Connection closed. Ready to retry.';
+          statusEl.textContent = `Route closed (ICE: ${lastIceState}). Ready to retry.`;
         }
       };
 
       activeConn.on('close', handleDrop);
-      activeConn.on('error', handleDrop);
+      activeConn.on('error', (err) => {
+        console.error('[TinyDash P2P] Conn error:', err);
+        handleDrop();
+      });
     }
 
     function sendNet(payload) {
