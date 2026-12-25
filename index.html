@@ -179,10 +179,55 @@
 
     .mp-live-pill {
       display: none;
-      background: rgba(217, 252, 248, 0.9);
-      border-color: rgba(46, 196, 182, 0.6);
+      background: rgba(217, 252, 248, 0.92);
+      border-color: rgba(46, 196, 182, 0.65);
     }
     .mp-live-pill.visible { display: flex; }
+
+    /* MQTT Connection Status Dot (Green / Yellow / Red) */
+    .conn-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      background: #22c55e;
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.7);
+      flex-shrink: 0;
+      transition: background 0.2s ease, box-shadow 0.2s ease;
+    }
+    .conn-dot.reconnecting {
+      background: #f59e0b;
+      box-shadow: 0 0 8px rgba(245, 158, 11, 0.8);
+    }
+    .conn-dot.disconnected {
+      background: #ef4444;
+      box-shadow: 0 0 8px rgba(239, 68, 68, 0.8);
+    }
+
+    /* Off-Screen Opponent Distance Indicator Arrow/Tag */
+    #ghost-offscreen-tag {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 14;
+      pointer-events: none;
+      background: rgba(29, 154, 142, 0.9);
+      color: #fff;
+      border: 2px solid rgba(255, 255, 255, 0.95);
+      border-radius: 999px;
+      padding: 5px 13px;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      box-shadow: 0 6px 16px rgba(29, 154, 142, 0.35);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.15s ease;
+    }
+    #ghost-offscreen-tag.visible { opacity: 1; visibility: visible; }
+    #ghost-offscreen-tag.ahead { top: calc(max(12px, env(safe-area-inset-top)) + 62px); }
+    #ghost-offscreen-tag.behind { bottom: max(18px, env(safe-area-inset-bottom) + 14px); }
 
     /* Home Screen */
     #home-screen {
@@ -482,7 +527,6 @@
     }
     .copy-btn:active { transform: scale(0.94); }
 
-    /* Compact Code Input + Connect Row */
     .join-input-row {
       display: flex;
       align-items: stretch;
@@ -533,11 +577,7 @@
 
     .lobby-status.error { color: var(--coral-dark); background: rgba(255, 107, 87, 0.1); }
 
-    /* Live Open Rooms List */
-    .rooms-section {
-      text-align: left;
-      margin-bottom: 12px;
-    }
+    .rooms-section { text-align: left; margin-bottom: 12px; }
 
     .rooms-header {
       display: flex;
@@ -594,19 +634,8 @@
       gap: 10px;
     }
 
-    .room-item-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .room-item-code {
-      font-size: 15px;
-      font-weight: 900;
-      letter-spacing: 0.06em;
-      color: var(--ink);
-      font-variant-numeric: tabular-nums;
-    }
+    .room-item-left { display: flex; align-items: center; gap: 8px; }
+    .room-item-code { font-size: 15px; font-weight: 900; letter-spacing: 0.06em; color: var(--ink); font-variant-numeric: tabular-nums; }
 
     .room-join-btn {
       border: none;
@@ -621,11 +650,7 @@
       box-shadow: 0 3px 0 var(--teal-dark);
       transition: transform 0.08s ease;
     }
-
-    .room-join-btn:active {
-      transform: translateY(2px);
-      box-shadow: 0 1px 0 var(--teal-dark);
-    }
+    .room-join-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--teal-dark); }
 
     .rooms-empty {
       margin: auto;
@@ -750,17 +775,8 @@
       gap: 8px;
     }
 
-    .pull-arrow {
-      display: inline-block;
-      color: var(--coral);
-      font-size: 18px;
-      animation: bounceDown 1s infinite ease-in-out;
-    }
-
-    @keyframes bounceDown {
-      0%, 100% { transform: translateY(-2px); }
-      50% { transform: translateY(4px); }
-    }
+    .pull-arrow { display: inline-block; color: var(--coral); font-size: 18px; animation: bounceDown 1s infinite ease-in-out; }
+    @keyframes bounceDown { 0%, 100% { transform: translateY(-2px); } 50% { transform: translateY(4px); } }
 
     .power-bar-track {
       width: 100%;
@@ -965,6 +981,7 @@
         </div>
       </div>
       <div class="pill mp-live-pill" id="mp-live-pill">
+        <span class="conn-dot" id="mp-conn-dot" title="Connection Status"></span>
         <div class="stat-col">
           <span class="stat-val" id="hud-friend-gap">0m</span>
           <span class="stat-lbl">Friend</span>
@@ -988,6 +1005,9 @@
       </div>
     </div>
   </div>
+
+  <!-- Off-screen Ghost Distance Indicator -->
+  <div id="ghost-offscreen-tag">▲ FRIEND +0m</div>
 
   <!-- Home Screen -->
   <div id="home-screen">
@@ -1032,7 +1052,7 @@
     </div>
   </div>
 
-  <!-- Room Lobby Modal (MQTT WSS + Live Open Rooms) -->
+  <!-- Room Lobby Modal -->
   <div class="modal-backdrop" id="mp-lobby-modal">
     <div class="modal-card">
       <h2 class="modal-title">1V1 ROOM DUEL</h2>
@@ -1177,6 +1197,8 @@
     const LOBBY_ROOMS_TOPIC = 'tinydash/lobby/rooms';
     const ROOM_ANNOUNCE_INTERVAL_MS = 2000;
     const ROOM_STALE_MS = 6000;
+    const POS_SEND_INTERVAL_MS = 100; // 10 Hz throttle to prevent broker rate limits
+    const CRASH_MAX_RETRIES = 5;
 
     const STATE_MENU = 'menu';
     const STATE_LAUNCH = 'launch';
@@ -1234,7 +1256,9 @@
     const boostSec = document.getElementById('boost-sec');
     const boostToast = document.getElementById('boost-toast');
     const mpLivePill = document.getElementById('mp-live-pill');
+    const mpConnDot = document.getElementById('mp-conn-dot');
     const hudFriendGap = document.getElementById('hud-friend-gap');
+    const ghostOffscreenTag = document.getElementById('ghost-offscreen-tag');
 
     const homeScreen = document.getElementById('home-screen');
     const homeBest = document.getElementById('home-best');
@@ -1832,7 +1856,9 @@
       });
 
       if (isGhost) {
+        root.frustumCulled = false;
         root.traverse((obj) => {
+          obj.frustumCulled = false;
           if (obj.isMesh) obj.renderOrder = 3;
         });
       }
@@ -1862,6 +1888,7 @@
     friendTagSprite.scale.set(1.65, 0.52, 1);
     friendTagSprite.position.set(0, 1.95, 0);
     friendTagSprite.renderOrder = 4;
+    friendTagSprite.frustumCulled = false;
     ghostCar.root.add(friendTagSprite);
 
     // =========================================================================
@@ -2341,6 +2368,7 @@
     let peerWantsRematch = false;
     let lastNetSendTime = 0;
     let lastHeartbeatRecv = 0;
+    let crashAckReceived = false;
 
     let heartbeatTimerId = null;
     let joinRetryTimerId = null;
@@ -2348,9 +2376,10 @@
     let countdownTimerId = null;
     let lobbyAnnounceTimerId = null;
     let lobbyPruneTimerId = null;
+    let crashRetryTimerId = null;
     let lobbySubscribed = false;
 
-    const openRoomsMap = new Map(); // code -> { code, hostId, lastSeen }
+    const openRoomsMap = new Map();
 
     // Ghost interpolation state
     let ghostX = 0;
@@ -2373,6 +2402,12 @@
     let pullStartY = 0;
     let pullStartTime = 0;
 
+    function setConnStatusDot(status) {
+      mpConnDot.classList.remove('reconnecting', 'disconnected');
+      if (status === 'reconnecting') mpConnDot.classList.add('reconnecting');
+      else if (status === 'disconnected') mpConnDot.classList.add('disconnected');
+    }
+
     function updateHomeBadges() {
       homeBest.textContent = bestScore.toLocaleString();
       homeGold.textContent = totalGold.toLocaleString();
@@ -2385,6 +2420,9 @@
     }
 
     function setupWorldForStart(customSeed = null) {
+      if (crashRetryTimerId) { clearInterval(crashRetryTimerId); crashRetryTimerId = null; }
+      crashAckReceived = false;
+
       trackSeed = customSeed !== null ? customSeed : Math.floor(Math.random() * 2147483647);
       chunkSequence = 0;
 
@@ -2428,6 +2466,7 @@
       ghostCar.root.rotation.set(0, 0, 0);
       ghostCar.chassis.rotation.set(0, 0, 0);
       ghostCar.root.visible = isMultiplayer;
+      ghostOffscreenTag.classList.remove('visible', 'ahead', 'behind');
 
       slingshotGroup.visible = !isMultiplayer;
       updateSlingshotBands(0);
@@ -2459,6 +2498,7 @@
       updateHomeBadges();
 
       mpLivePill.classList.remove('visible');
+      ghostOffscreenTag.classList.remove('visible', 'ahead', 'behind');
       hud.classList.add('hidden');
       launchUI.classList.add('hidden');
       steerHint.classList.remove('visible');
@@ -2506,7 +2546,7 @@
     }
 
     // =========================================================================
-    // LIVE OPEN ROOMS LIST & MQTT LOBBY HELPERS
+    // LIVE OPEN ROOMS LIST & MQTT RELIABLE RECONNECT / RETRY HELPERS
     // =========================================================================
     function renderOpenRooms() {
       const rooms = Array.from(openRoomsMap.values()).sort((a, b) => b.lastSeen - a.lastSeen);
@@ -2581,6 +2621,7 @@
       if (joinRetryTimerId) { clearInterval(joinRetryTimerId); joinRetryTimerId = null; }
       if (joinTimeoutId) { clearTimeout(joinTimeoutId); joinTimeoutId = null; }
       if (heartbeatTimerId) { clearInterval(heartbeatTimerId); heartbeatTimerId = null; }
+      if (crashRetryTimerId) { clearInterval(crashRetryTimerId); crashRetryTimerId = null; }
 
       if (sendSignals && mpRole === 'host') {
         stopHostAnnouncement(true);
@@ -2607,10 +2648,12 @@
 
       mpConnected = false;
       mpDuelStarted = false;
+      crashAckReceived = false;
       currentRoomCode = '';
       topicState = '';
       topicEvents = '';
       connectBtn.disabled = false;
+      setConnStatusDot('disconnected');
     }
 
     function resetLobbyViews() {
@@ -2634,6 +2677,7 @@
       if (countdownTimerId) { clearInterval(countdownTimerId); countdownTimerId = null; }
       countdownOverlay.classList.remove('visible');
       steerHint.classList.remove('visible');
+      ghostOffscreenTag.classList.remove('visible', 'ahead', 'behind');
       gameOverOverlay.classList.remove('visible');
       gameState = STATE_MENU;
       disconnectMsg.textContent = reason;
@@ -2644,19 +2688,44 @@
     function publishEvent(payload, qos = 1) {
       if (mqttClient && mqttClient.connected && topicEvents) {
         try {
-          mqttClient.publish(topicEvents, JSON.stringify({ ...payload, senderId: myPlayerId }), { qos });
+          mqttClient.publish(
+            topicEvents,
+            JSON.stringify({ ...payload, senderId: myPlayerId }),
+            { qos, retain: false }
+          );
         } catch (e) {}
       }
     }
 
-    function publishPos(x, z, tilt, speed) {
+    function publishPos(x, z, tilt, speed, alive, crashed) {
       if (mqttClient && mqttClient.connected && topicState) {
         try {
           mqttClient.publish(
             topicState,
-            JSON.stringify({ type: 'POS', senderId: myPlayerId, x, z, tilt, speed }),
-            { qos: 0 }
+            JSON.stringify({
+              type: 'POS',
+              senderId: myPlayerId,
+              x,
+              z,
+              tilt,
+              speed,
+              alive,
+              crashed
+            }),
+            { qos: 0, retain: false }
           );
+        } catch (e) {}
+      }
+    }
+
+    function resubscribeActiveTopics(client) {
+      const topics = [];
+      if (topicState) topics.push(topicState);
+      if (topicEvents) topics.push(topicEvents);
+      if (lobbySubscribed && !mpDuelStarted) topics.push(LOBBY_ROOMS_TOPIC);
+      if (topics.length > 0) {
+        try {
+          client.subscribe(topics, { qos: 1 });
         } catch (e) {}
       }
     }
@@ -2665,59 +2734,86 @@
       if (heartbeatTimerId) clearInterval(heartbeatTimerId);
       lastHeartbeatRecv = Date.now();
       heartbeatTimerId = setInterval(() => {
-        if (!mpConnected || !mqttClient || !mqttClient.connected) return;
-        publishEvent({ type: 'PING' }, 0);
-        if (Date.now() - lastHeartbeatRecv > 7500) {
+        if (!mpConnected || !mqttClient) return;
+        if (mqttClient.connected) {
+          publishEvent({ type: 'PING' }, 0);
+        }
+        // Forgiving 12s silence window so brief 2-4s mobile reconnects recover cleanly
+        if (Date.now() - lastHeartbeatRecv > 12000) {
+          setConnStatusDot('disconnected');
           showDisconnectScreen('Friend connection timed out.');
         }
-      }, 2000);
+      }, 2500);
     }
 
-    function connectMqttWithFallback(brokerIdx, statusEl, extraOpts, onReady) {
+    function connectMqttWithFallback(brokerIdx, statusEl, extraOpts, onFirstReady) {
       if (typeof window.mqtt === 'undefined') {
         statusEl.textContent = 'MQTT library failed to load. Check internet connection.';
         statusEl.classList.add('error');
         connectBtn.disabled = false;
+        setConnStatusDot('disconnected');
         return;
       }
 
       const brokerUrl = MQTT_BROKERS[brokerIdx];
       statusEl.classList.remove('error');
       statusEl.textContent = brokerIdx === 0 ? 'Connecting to relay...' : 'Switching to backup relay...';
+      setConnStatusDot('reconnecting');
 
       const connectOpts = {
         clientId: `${myPlayerId}_${Math.random().toString(36).slice(2, 6)}`,
         clean: true,
         connectTimeout: 6000,
-        reconnectPeriod: 0,
-        keepalive: 20,
+        reconnectPeriod: 1500,
+        keepalive: 30,
         ...extraOpts
       };
 
       const client = window.mqtt.connect(brokerUrl, connectOpts);
       mqttClient = client;
-      let settled = false;
+      let hasConnectedOnce = false;
 
-      const failAndTryNext = (reason) => {
-        if (settled || mpIntentionalClose || mqttClient !== client) return;
-        settled = true;
+      const failInitialAndTryNext = (reason) => {
+        if (hasConnectedOnce || mpIntentionalClose || mqttClient !== client) return;
         try { client.end(true); } catch (e) {}
         if (brokerIdx + 1 < MQTT_BROKERS.length) {
-          connectMqttWithFallback(brokerIdx + 1, statusEl, extraOpts, onReady);
+          connectMqttWithFallback(brokerIdx + 1, statusEl, extraOpts, onFirstReady);
         } else {
           connectBtn.disabled = false;
+          setConnStatusDot('disconnected');
           statusEl.textContent = reason || 'Could not reach relay server. Check internet & retry.';
           statusEl.classList.add('error');
         }
       };
 
-      const connectGuard = setTimeout(() => failAndTryNext('Relay timed out. Please try again.'), 6500);
+      const initialGuard = setTimeout(() => {
+        if (!hasConnectedOnce) failInitialAndTryNext('Relay timed out. Please try again.');
+      }, 6500);
 
       client.on('connect', () => {
-        if (settled || mpIntentionalClose || mqttClient !== client) return;
-        settled = true;
-        clearTimeout(connectGuard);
-        onReady(client);
+        if (mpIntentionalClose || mqttClient !== client) return;
+        clearTimeout(initialGuard);
+        setConnStatusDot('connected');
+
+        if (!hasConnectedOnce) {
+          hasConnectedOnce = true;
+          onFirstReady(client);
+        } else {
+          resubscribeActiveTopics(client);
+        }
+      });
+
+      client.on('reconnect', () => {
+        if (mpIntentionalClose || mqttClient !== client) return;
+        setConnStatusDot('reconnecting');
+        if (hasConnectedOnce) {
+          resubscribeActiveTopics(client);
+        }
+      });
+
+      client.on('offline', () => {
+        if (mpIntentionalClose || mqttClient !== client) return;
+        setConnStatusDot('reconnecting');
       });
 
       client.on('message', (topic, messageBuffer) => {
@@ -2730,30 +2826,34 @@
         }
         if (!data || !data.type) return;
 
-        // Shared Lobby Announcements
         if (topic === LOBBY_ROOMS_TOPIC) {
           handleLobbyAnnouncement(data);
           return;
         }
 
-        // Ignore our own echoed room messages
         if (data.senderId === myPlayerId) return;
 
         lastHeartbeatRecv = Date.now();
+        setConnStatusDot('connected');
         handleMqttMessage(data);
       });
 
       client.on('error', () => {
-        clearTimeout(connectGuard);
-        failAndTryNext('Relay connection error.');
+        if (!hasConnectedOnce) {
+          clearTimeout(initialGuard);
+          failInitialAndTryNext('Relay connection error.');
+        } else {
+          setConnStatusDot('reconnecting');
+        }
       });
 
       client.on('close', () => {
-        if (!settled) {
-          clearTimeout(connectGuard);
-          failAndTryNext('Relay connection closed.');
-        } else if (!mpIntentionalClose && mpConnected) {
-          showDisconnectScreen('Lost connection to relay server.');
+        if (mpIntentionalClose || mqttClient !== client) return;
+        if (!hasConnectedOnce) {
+          clearTimeout(initialGuard);
+          failInitialAndTryNext('Relay connection closed.');
+        } else {
+          setConnStatusDot('reconnecting');
         }
       });
     }
@@ -2818,15 +2918,36 @@
       }
 
       if (data.type === 'POS') {
-        ghostTargetX = data.x;
-        ghostTargetZ = data.z;
-        ghostTargetTilt = data.tilt || 0;
-        ghostSpeedKmh = data.speed || BASE_SPEED_KMH;
+        if (Number.isFinite(data.x) && Number.isFinite(data.z)) {
+          ghostTargetX = THREE.MathUtils.clamp(data.x, -PLAYABLE_HALF_W - 0.5, PLAYABLE_HALF_W + 0.5);
+          ghostTargetZ = data.z;
+          ghostTargetTilt = Number.isFinite(data.tilt) ? data.tilt : 0;
+          ghostSpeedKmh = (Number.isFinite(data.speed) && data.speed >= 0 && data.speed < 300)
+            ? data.speed
+            : BASE_SPEED_KMH;
+        }
+        if (gameState === STATE_PLAYING && (data.alive === false || data.crashed === true)) {
+          publishEvent({ type: 'CRASH_ACK' }, 1);
+          handleOpponentCrashed({
+            distance: Math.max(0, Math.round(Math.abs(ghostTargetZ) / 2.016)),
+            score: Math.max(0, Math.round(Math.abs(ghostTargetZ) / 2.016) * 10)
+          });
+        }
         return;
       }
 
       if (data.type === 'CRASHED') {
+        publishEvent({ type: 'CRASH_ACK' }, 1);
         handleOpponentCrashed(data);
+        return;
+      }
+
+      if (data.type === 'CRASH_ACK') {
+        crashAckReceived = true;
+        if (crashRetryTimerId) {
+          clearInterval(crashRetryTimerId);
+          crashRetryTimerId = null;
+        }
         return;
       }
 
@@ -2866,7 +2987,7 @@
       };
 
       connectMqttWithFallback(0, hostStatus, lwt, (client) => {
-        client.subscribe([topicState, topicEvents], { qos: 0 }, (err) => {
+        client.subscribe([topicState, topicEvents], { qos: 1 }, (err) => {
           if (err) {
             hostStatus.textContent = 'Failed to subscribe to room topics.';
             hostStatus.classList.add('error');
@@ -2943,7 +3064,7 @@
       topicState = `tinydash/room/${currentRoomCode}/state`;
       topicEvents = `tinydash/room/${currentRoomCode}/events`;
 
-      client.subscribe([topicState, topicEvents], { qos: 0 }, (err) => {
+      client.subscribe([topicState, topicEvents], { qos: 1 }, (err) => {
         if (err) {
           connectBtn.disabled = false;
           joinStatus.textContent = 'Failed to subscribe to room.';
@@ -3028,6 +3149,7 @@
 
       hud.classList.remove('hidden');
       mpLivePill.classList.add('visible');
+      setConnStatusDot(mqttClient && mqttClient.connected ? 'connected' : 'reconnecting');
       hudFriendGap.textContent = '0m';
 
       let step = 3;
@@ -3068,6 +3190,7 @@
       gameState = STATE_GAMEOVER;
       activeDragId = null;
       steerHint.classList.remove('visible');
+      ghostOffscreenTag.classList.remove('visible', 'ahead', 'behind');
       countdownOverlay.classList.remove('visible');
 
       sfx.playWin();
@@ -3087,6 +3210,7 @@
       crashSpinY = (Math.random() < 0.5 ? 1 : -1) * 0.42;
       activeDragId = null;
       steerHint.classList.remove('visible');
+      ghostOffscreenTag.classList.remove('visible', 'ahead', 'behind');
 
       sfx.playCrash();
       spawnParticles(carX, 0.55, carZ - 0.6, 18, MAT.dust, 1.35);
@@ -3095,7 +3219,24 @@
       const totalScore = distInt * 10 + goldCount * 50;
 
       if (isMultiplayer) {
-        publishEvent({ type: 'CRASHED', distance: distInt, gold: goldCount, score: totalScore }, 1);
+        const crashPayload = { type: 'CRASHED', distance: distInt, gold: goldCount, score: totalScore };
+        crashAckReceived = false;
+
+        publishPos(Number(carX.toFixed(3)), Number(carZ.toFixed(3)), 0, 0, false, true);
+        publishEvent(crashPayload, 1);
+
+        let retries = 0;
+        if (crashRetryTimerId) clearInterval(crashRetryTimerId);
+        crashRetryTimerId = setInterval(() => {
+          retries++;
+          if (crashAckReceived || !mpConnected || mpIntentionalClose || retries >= CRASH_MAX_RETRIES) {
+            clearInterval(crashRetryTimerId);
+            crashRetryTimerId = null;
+            return;
+          }
+          publishEvent(crashPayload, 1);
+          publishPos(Number(carX.toFixed(3)), Number(carZ.toFixed(3)), 0, 0, false, true);
+        }, 1000);
       }
 
       finalizeGameOverUI(false, null);
@@ -3159,9 +3300,24 @@
       hudDist.textContent = `${Math.floor(distanceMeters)}m`;
       hudGold.textContent = goldCount;
 
-      if (isMultiplayer) {
+      if (isMultiplayer && Number.isFinite(ghostZ) && Number.isFinite(carZ)) {
         const leadMeters = Math.round((ghostZ - carZ) / 2.016);
         hudFriendGap.textContent = leadMeters >= 0 ? `+${leadMeters}m` : `${leadMeters}m`;
+
+        if (gameState === STATE_PLAYING) {
+          const relZ = ghostZ - carZ;
+          if (relZ > 4.5) {
+            ghostOffscreenTag.textContent = `▼ FRIEND -${Math.max(1, Math.round(relZ / 2.016))}m`;
+            ghostOffscreenTag.className = 'visible behind';
+          } else if (relZ < -42) {
+            ghostOffscreenTag.textContent = `▲ FRIEND +${Math.max(1, Math.round(-relZ / 2.016))}m`;
+            ghostOffscreenTag.className = 'visible ahead';
+          } else {
+            ghostOffscreenTag.className = '';
+          }
+        } else {
+          ghostOffscreenTag.className = '';
+        }
       }
 
       const remaining = Math.max(0, Math.ceil(SPEED_MILESTONE_INTERVAL - milestoneTimer));
@@ -3508,21 +3664,34 @@
         for (let i = 0; i < frontWheelPivots.length; i++) frontWheelPivots[i].rotation.y = yaw * 1.15;
 
         if (isMultiplayer) {
-          if (now - lastNetSendTime >= 55) {
+          ghostCar.root.visible = true;
+
+          if (now - lastNetSendTime >= POS_SEND_INTERVAL_MS) {
             lastNetSendTime = now;
             publishPos(
               Number(carX.toFixed(3)),
               Number(carZ.toFixed(3)),
               Number(roll.toFixed(3)),
-              Number(currentSpeedKmh.toFixed(2))
+              Number(currentSpeedKmh.toFixed(2)),
+              true,
+              false
             );
           }
 
           if (!ghostCrashed) {
-            const ghostStep = ghostSpeedKmh * 0.56 * dt;
-            ghostTargetZ -= ghostStep;
-            ghostX += (ghostTargetX - ghostX) * Math.min(1, dt * 16);
-            ghostZ += (ghostTargetZ - ghostZ) * Math.min(1, dt * 16);
+            const safeGhostSpeed = Number.isFinite(ghostSpeedKmh) ? ghostSpeedKmh : BASE_SPEED_KMH;
+            const ghostStep = safeGhostSpeed * 0.56 * dt;
+            if (Number.isFinite(ghostTargetZ)) ghostTargetZ -= ghostStep;
+            else ghostTargetZ = carZ;
+
+            if (!Number.isFinite(ghostTargetX)) ghostTargetX = 0;
+            if (!Number.isFinite(ghostTargetTilt)) ghostTargetTilt = 0;
+            if (!Number.isFinite(ghostX)) ghostX = ghostTargetX;
+            if (!Number.isFinite(ghostZ)) ghostZ = ghostTargetZ;
+            if (!Number.isFinite(ghostTilt)) ghostTilt = 0;
+
+            ghostX += (ghostTargetX - ghostX) * Math.min(1, dt * 14);
+            ghostZ += (ghostTargetZ - ghostZ) * Math.min(1, dt * 14);
             ghostTilt += (ghostTargetTilt - ghostTilt) * Math.min(1, dt * 14);
 
             ghostCar.root.position.set(ghostX, Math.abs(Math.sin(totalTime * 22 + 1)) * 0.025, ghostZ);
