@@ -56,9 +56,7 @@
       -webkit-user-select: none;
     }
 
-    #game-container {
-      position: relative;
-    }
+    #game-container { position: relative; }
 
     #game-canvas {
       position: fixed;
@@ -69,7 +67,7 @@
       touch-action: none;
     }
 
-    /* Top-Right Fullscreen & Sound Controls */
+    /* Top-Right Pause, Fullscreen & Sound Controls */
     .top-right-controls {
       position: fixed;
       top: max(12px, env(safe-area-inset-top));
@@ -106,6 +104,10 @@
       color: var(--coral);
       border-color: var(--coral);
     }
+    #pause-btn {
+      font-size: 14px;
+      letter-spacing: -1px;
+    }
 
     /* Gameplay HUD */
     #hud {
@@ -122,6 +124,8 @@
       transition: opacity 0.25s ease, visibility 0.25s ease;
     }
     #hud.has-fs { right: calc(max(12px, env(safe-area-inset-right)) + 102px); }
+    #hud.has-pause { right: calc(max(12px, env(safe-area-inset-right)) + 102px); }
+    #hud.has-fs.has-pause { right: calc(max(12px, env(safe-area-inset-right)) + 152px); }
     #hud.hidden { opacity: 0; visibility: hidden; }
 
     .hud-group { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
@@ -284,27 +288,37 @@
     }
     .mp-home-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--teal-dark), 0 5px 12px rgba(36, 180, 167, 0.25); }
 
-    /* Glass Modals */
+    /* Glass Modals & Pause Overlay */
     .modal-backdrop {
       position: fixed; inset: 0; z-index: 50; background: rgba(61, 44, 36, 0.38);
       backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px);
       display: flex; align-items: center; justify-content: center; padding: 16px;
-      opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.24s ease, visibility 0.24s ease;
+      opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.22s ease, visibility 0.22s ease;
     }
     .modal-backdrop.visible { opacity: 1; visibility: visible; pointer-events: auto; }
 
     .modal-card {
       width: 100%; max-width: 410px; max-height: calc(100dvh - 32px); overflow-y: auto;
-      background: rgba(255, 248, 238, 0.95); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      background: rgba(255, 248, 238, 0.94); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
       border-radius: 28px; border: 3.5px solid #fff; box-shadow: 0 22px 50px rgba(45, 26, 15, 0.3);
       padding: 20px 18px 18px; text-align: center;
-      transform: translateY(14px) scale(0.96); transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1); touch-action: pan-y;
+      transform: translateY(14px) scale(0.96); transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1); touch-action: pan-y;
     }
     .modal-backdrop.visible .modal-card { transform: translateY(0) scale(1); }
 
     .modal-title { margin: 0 0 4px; font-size: 22px; font-weight: 900; color: var(--ink); }
     .modal-sub { margin: 0 0 14px; font-size: 13px; font-weight: 700; color: var(--ink-soft); }
     .modal-stack { display: flex; flex-direction: column; gap: 11px; }
+
+    .pause-stats-row {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px;
+    }
+    .pause-stat {
+      background: #fff; border-radius: 16px; padding: 9px 6px;
+      box-shadow: 0 3px 10px rgba(74, 46, 28, 0.06); border: 1.5px solid rgba(61, 44, 36, 0.06);
+    }
+    .pause-stat-val { font-size: 17px; font-weight: 900; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .pause-stat-lbl { font-size: 10px; font-weight: 800; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.04em; margin-top: 2px; }
 
     .ui-btn {
       width: 100%; border: none; border-radius: 20px; font-family: inherit; font-size: 16px; font-weight: 900;
@@ -522,8 +536,9 @@
   <div id="game-container">
     <canvas id="game-canvas"></canvas>
 
-    <!-- Top-Right Fullscreen & Sound Controls -->
+    <!-- Top-Right Pause (Solo Only), Fullscreen & Sound Controls -->
     <div class="top-right-controls">
+      <button class="icon-btn" id="pause-btn" aria-label="Pause Game" title="Pause (P / Esc / Double-Tap)" style="display:none;">❚❚</button>
       <button class="icon-btn" id="fs-btn" aria-label="Toggle Fullscreen" title="Fullscreen" style="display:none;">⛶</button>
       <button class="icon-btn" id="mute-btn" aria-label="Toggle Sound" title="Mute / Unmute">🔊</button>
     </div>
@@ -575,6 +590,33 @@
             <span class="stat-val" id="hud-gold">0</span>
             <span class="stat-lbl">Gold</span>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Solo Pause Overlay -->
+    <div class="modal-backdrop" id="pause-overlay">
+      <div class="modal-card">
+        <h2 class="modal-title">PAUSED</h2>
+        <p class="modal-sub">Take a breather — your tiny car is parked safely</p>
+        <div class="pause-stats-row">
+          <div class="pause-stat">
+            <div class="pause-stat-val" id="pause-score">0</div>
+            <div class="pause-stat-lbl">Score</div>
+          </div>
+          <div class="pause-stat">
+            <div class="pause-stat-val" id="pause-dist">0 m</div>
+            <div class="pause-stat-lbl">Distance</div>
+          </div>
+          <div class="pause-stat">
+            <div class="pause-stat-val" id="pause-gold">0</div>
+            <div class="pause-stat-lbl">Gold</div>
+          </div>
+        </div>
+        <div class="modal-stack">
+          <button class="ui-btn ui-btn-coral" id="resume-btn">▶ RESUME</button>
+          <button class="ui-btn ui-btn-teal" id="pause-restart-btn">↻ RESTART</button>
+          <button class="ui-btn ui-btn-sand" id="pause-home-btn">🏠 HOME</button>
         </div>
       </div>
     </div>
@@ -863,6 +905,7 @@
     const STATE_LAUNCH = 'launch';
     const STATE_COUNTDOWN = 'countdown';
     const STATE_PLAYING = 'playing';
+    const STATE_PAUSED = 'paused';
     const STATE_SPECTATING = 'spectating';
     const STATE_GAMEOVER = 'gameover';
 
@@ -910,6 +953,7 @@
     // DOM ELEMENTS
     // =========================================================================
     const canvas = document.getElementById('game-canvas');
+    const pauseBtn = document.getElementById('pause-btn');
     const fsBtn = document.getElementById('fs-btn');
     const muteBtn = document.getElementById('mute-btn');
 
@@ -925,6 +969,14 @@
     const mpConnDot = document.getElementById('mp-conn-dot');
     const hudAlive = document.getElementById('hud-alive');
     const hudPot = document.getElementById('hud-pot');
+
+    const pauseOverlay = document.getElementById('pause-overlay');
+    const pauseScore = document.getElementById('pause-score');
+    const pauseDist = document.getElementById('pause-dist');
+    const pauseGold = document.getElementById('pause-gold');
+    const resumeBtn = document.getElementById('resume-btn');
+    const pauseRestartBtn = document.getElementById('pause-restart-btn');
+    const pauseHomeBtn = document.getElementById('pause-home-btn');
 
     const spectatorBanner = document.getElementById('spectator-banner');
     const spectatorControls = document.getElementById('spectator-controls');
@@ -1013,7 +1065,7 @@
     const playAgainBtn = document.getElementById('play-again-btn');
 
     // =========================================================================
-    // FULLSCREEN API TOGGLE (Safari webkit fallback + auto-hide if unsupported)
+    // FULLSCREEN API TOGGLE
     // =========================================================================
     const rootEl = document.documentElement;
     const isFullscreenSupported = !!(
@@ -1042,31 +1094,17 @@
         sfx.playClick();
         try {
           if (!getFullscreenElement()) {
-            if (rootEl.requestFullscreen) {
-              await rootEl.requestFullscreen({ navigationUI: 'hide' });
-            } else if (rootEl.webkitRequestFullscreen) {
-              rootEl.webkitRequestFullscreen();
-            }
+            if (rootEl.requestFullscreen) await rootEl.requestFullscreen({ navigationUI: 'hide' });
+            else if (rootEl.webkitRequestFullscreen) rootEl.webkitRequestFullscreen();
           } else {
-            if (document.exitFullscreen) {
-              await document.exitFullscreen();
-            } else if (document.webkitExitFullscreen) {
-              document.webkitExitFullscreen();
-            }
+            if (document.exitFullscreen) await document.exitFullscreen();
+            else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
           }
-        } catch (err) {
-          // Ignore browser rejection if user gesture policy intervened
-        }
+        } catch (err) {}
       });
 
-      document.addEventListener('fullscreenchange', () => {
-        syncFullscreenUI();
-        updateCameraProjection();
-      });
-      document.addEventListener('webkitfullscreenchange', () => {
-        syncFullscreenUI();
-        updateCameraProjection();
-      });
+      document.addEventListener('fullscreenchange', () => { syncFullscreenUI(); updateCameraProjection(); });
+      document.addEventListener('webkitfullscreenchange', () => { syncFullscreenUI(); updateCameraProjection(); });
     } else {
       fsBtn.style.display = 'none';
       hud.classList.remove('has-fs');
@@ -1272,13 +1310,10 @@
     }
 
     const sfx = new SoundEngine();
-    muteBtn.addEventListener('pointerdown', (e) => {
-      e.stopPropagation();
-      sfx.toggleMute();
-    });
+    muteBtn.addEventListener('pointerdown', (e) => { e.stopPropagation(); sfx.toggleMute(); });
 
     // =========================================================================
-    // THREE.JS SCENE, CAMERA, RENDERER (Mobile-Optimized 60fps + Resize/Orient)
+    // THREE.JS SCENE, CAMERA, RENDERER
     // =========================================================================
     const deviceDPR = window.devicePixelRatio || 1;
     const renderer = new THREE.WebGLRenderer({
@@ -1453,7 +1488,7 @@
     const sodaTealTex = createLabelTexture('FIZZ', '#4ecdc4', '#fff5e4', '#ffffff');
 
     // =========================================================================
-    // SHARED MATERIALS
+    // SHARED MATERIALS & POOLED GEOMETRIES
     // =========================================================================
     const MAT = {
       road: new THREE.MeshStandardMaterial({ map: roadWoodTex, roughness: 0.78, metalness: 0.02 }),
@@ -1509,27 +1544,16 @@
       const sc = SLOT_COLORS[s];
       GHOST_SLOT_MATS[s] = {
         body: new THREE.MeshLambertMaterial({
-          color: sc.body,
-          emissive: sc.emissive,
-          emissiveIntensity: 0.52,
-          transparent: true,
-          opacity: 0.38,
-          depthWrite: false
+          color: sc.body, emissive: sc.emissive, emissiveIntensity: 0.52,
+          transparent: true, opacity: 0.38, depthWrite: false
         }),
         accent: new THREE.MeshLambertMaterial({
-          color: sc.accent,
-          emissive: sc.emissive,
-          emissiveIntensity: 0.38,
-          transparent: true,
-          opacity: 0.38,
-          depthWrite: false
+          color: sc.accent, emissive: sc.emissive, emissiveIntensity: 0.38,
+          transparent: true, opacity: 0.38, depthWrite: false
         })
       };
     }
 
-    // =========================================================================
-    // SHARED POOLED GEOMETRIES
-    // =========================================================================
     const wheelRadius = 0.3;
     const GEO = {
       carLower: new THREE.BoxGeometry(1.26, 0.42, 2.1),
@@ -1669,12 +1693,7 @@
       let tagObj = null;
       if (isGhost) {
         tagObj = createNameTagCanvas(ghostSlot);
-        const tagMat = new THREE.SpriteMaterial({
-          map: tagObj.tex,
-          transparent: true,
-          depthTest: true,
-          depthWrite: false
-        });
+        const tagMat = new THREE.SpriteMaterial({ map: tagObj.tex, transparent: true, depthTest: true, depthWrite: false });
         const tagSprite = new THREE.Sprite(tagMat);
         tagSprite.scale.set(1.75, 0.54, 1);
         tagSprite.position.set(0, 1.98, 0);
@@ -1716,12 +1735,10 @@
 
     const pegGeo = new THREE.CylinderGeometry(0.24, 0.28, 1.3, 10);
     const pegCapGeo = new THREE.SphereGeometry(0.32, 10, 10);
-
     const leftPeg = new THREE.Mesh(pegGeo, MAT.slingshotPeg);
     leftPeg.position.set(-2.3, 0.65, -0.5);
     const leftCap = new THREE.Mesh(pegCapGeo, MAT.carBody);
     leftCap.position.set(-2.3, 1.32, -0.5);
-
     const rightPeg = new THREE.Mesh(pegGeo, MAT.slingshotPeg);
     rightPeg.position.set(2.3, 0.65, -0.5);
     const rightCap = new THREE.Mesh(pegCapGeo, MAT.carBody);
@@ -1731,7 +1748,6 @@
     bandGeo.rotateX(Math.PI / 2);
     const leftBand = new THREE.Mesh(bandGeo, MAT.slingshotBand);
     const rightBand = new THREE.Mesh(bandGeo, MAT.slingshotBand);
-
     const startLine = new THREE.Mesh(new THREE.BoxGeometry(TRACK_WIDTH - 0.6, 0.03, 0.55), MAT.curbWhite);
     startLine.position.set(0, 0.02, -0.5);
     startLine.receiveShadow = true;
@@ -1792,11 +1808,7 @@
         const p = particles[i];
         if (!p.active) continue;
         p.life += dt;
-        if (p.life >= p.maxLife) {
-          p.active = false;
-          p.mesh.visible = false;
-          continue;
-        }
+        if (p.life >= p.maxLife) { p.active = false; p.mesh.visible = false; continue; }
         p.vy -= 12 * dt;
         p.mesh.position.x += p.vx * dt;
         p.mesh.position.y = Math.max(0.08, p.mesh.position.y + p.vy * dt);
@@ -1814,12 +1826,9 @@
       const g = new THREE.Group();
       if (type === 'eraser') {
         const rubber = new THREE.Mesh(GEO.eraserRubber, MAT.eraserPink);
-        rubber.position.y = 0.36;
-        rubber.castShadow = true;
-        rubber.receiveShadow = true;
+        rubber.position.y = 0.36; rubber.castShadow = true; rubber.receiveShadow = true;
         const sleeve = new THREE.Mesh(GEO.eraserSleeve, MAT.eraserSleeve);
-        sleeve.position.set(0.1, 0.38, 0);
-        sleeve.castShadow = true;
+        sleeve.position.set(0.1, 0.38, 0); sleeve.castShadow = true;
         g.add(rubber, sleeve);
         return { group: g, type, halfW: 0.85, halfD: 0.48 };
       }
@@ -1827,45 +1836,28 @@
         const mats = [MAT.blockA, MAT.blockB, MAT.blockStar];
         const m = mats[Math.floor(Math.random() * mats.length)];
         const cube = new THREE.Mesh(GEO.blockCube, m);
-        cube.position.y = 0.875;
-        cube.castShadow = true;
-        cube.receiveShadow = true;
+        cube.position.y = 0.875; cube.castShadow = true; cube.receiveShadow = true;
         g.add(cube);
         return { group: g, type, halfW: 0.82, halfD: 0.82 };
       }
       if (type === 'soda') {
         const mat = Math.random() < 0.5 ? MAT.sodaCoral : MAT.sodaTeal;
         const can = new THREE.Mesh(GEO.sodaCan, mat);
-        can.position.y = 1.125;
-        can.castShadow = true;
-        can.receiveShadow = true;
-        const topRim = new THREE.Mesh(GEO.sodaTop, MAT.sodaRim);
-        topRim.position.y = 2.28;
-        const botRim = new THREE.Mesh(GEO.sodaBot, MAT.sodaRim);
-        botRim.position.y = 0.05;
+        can.position.y = 1.125; can.castShadow = true; can.receiveShadow = true;
+        const topRim = new THREE.Mesh(GEO.sodaTop, MAT.sodaRim); topRim.position.y = 2.28;
+        const botRim = new THREE.Mesh(GEO.sodaBot, MAT.sodaRim); botRim.position.y = 0.05;
         g.add(can, topRim, botRim);
         return { group: g, type, halfW: 0.68, halfD: 0.68 };
       }
 
       const shaftMat = Math.random() < 0.5 ? MAT.pencilYellow : MAT.pencilMint;
       const shaft = new THREE.Mesh(GEO.pencilShaft, shaftMat);
-      shaft.position.y = 0.34;
-      shaft.castShadow = true;
-      shaft.receiveShadow = true;
-
+      shaft.position.y = 0.34; shaft.castShadow = true; shaft.receiveShadow = true;
       const woodCone = new THREE.Mesh(GEO.pencilCone, MAT.pencilWood);
-      woodCone.position.set(1.67, 0.34, 0);
-      woodCone.castShadow = true;
-
-      const lead = new THREE.Mesh(GEO.pencilLead, MAT.pencilLead);
-      lead.position.set(1.98, 0.34, 0);
-
-      const ferrule = new THREE.Mesh(GEO.pencilFerrule, MAT.pencilFerrule);
-      ferrule.position.set(-1.5, 0.34, 0);
-
-      const pEraser = new THREE.Mesh(GEO.pencilEraser, MAT.eraserPink);
-      pEraser.position.set(-1.82, 0.34, 0);
-
+      woodCone.position.set(1.67, 0.34, 0); woodCone.castShadow = true;
+      const lead = new THREE.Mesh(GEO.pencilLead, MAT.pencilLead); lead.position.set(1.98, 0.34, 0);
+      const ferrule = new THREE.Mesh(GEO.pencilFerrule, MAT.pencilFerrule); ferrule.position.set(-1.5, 0.34, 0);
+      const pEraser = new THREE.Mesh(GEO.pencilEraser, MAT.eraserPink); pEraser.position.set(-1.82, 0.34, 0);
       g.add(shaft, woodCone, lead, ferrule, pEraser);
       return { group: g, type: 'pencil', halfW: 1.75, halfD: 0.34 };
     }
@@ -1874,8 +1866,7 @@
       const g = new THREE.Group();
       const addBookStack = (x, z, rotY) => {
         const stack = new THREE.Group();
-        stack.position.set(x, 0, z);
-        stack.rotation.y = rotY;
+        stack.position.set(x, 0, z); stack.rotation.y = rotY;
         const colors = [MAT.bookTeal, MAT.bookCoral, MAT.bookMustard, MAT.bookPlum];
         let y = 0;
         const count = 2 + (variant % 2);
@@ -1884,69 +1875,42 @@
           const w = 5.4 - i * 0.55;
           const d = 7.2 - i * 0.6;
           const cover = new THREE.Mesh(GEO.bookCover, colors[(variant + i) % colors.length]);
-          cover.scale.set(w, h, d);
-          cover.position.set(0, y + h * 0.5, 0);
-          cover.rotation.y = (i - 0.5) * 0.14;
+          cover.scale.set(w, h, d); cover.position.set(0, y + h * 0.5, 0); cover.rotation.y = (i - 0.5) * 0.14;
           const pages = new THREE.Mesh(GEO.bookPages, MAT.pages);
-          pages.scale.set(w - 0.25, h * 0.78, d - 0.25);
-          pages.position.set(0.15, y + h * 0.5, 0);
-          pages.rotation.y = cover.rotation.y;
-          stack.add(cover, pages);
-          y += h;
+          pages.scale.set(w - 0.25, h * 0.78, d - 0.25); pages.position.set(0.15, y + h * 0.5, 0); pages.rotation.y = cover.rotation.y;
+          stack.add(cover, pages); y += h;
         }
         g.add(stack);
       };
 
       const addMug = (x, z, rotY) => {
         const mug = new THREE.Group();
-        mug.position.set(x, 0, z);
-        mug.rotation.y = rotY;
+        mug.position.set(x, 0, z); mug.rotation.y = rotY;
         const mMat = variant % 2 === 0 ? MAT.mugCream : MAT.mugMint;
-        const body = new THREE.Mesh(GEO.mugBody, mMat);
-        body.position.y = 2.2;
-        const coffee = new THREE.Mesh(GEO.mugCoffee, MAT.coffee);
-        coffee.position.y = 4.28;
-        const handle = new THREE.Mesh(GEO.mugHandle, mMat);
-        handle.rotation.z = -Math.PI / 2;
-        handle.position.set(2.05, 2.2, 0);
+        const body = new THREE.Mesh(GEO.mugBody, mMat); body.position.y = 2.2;
+        const coffee = new THREE.Mesh(GEO.mugCoffee, MAT.coffee); coffee.position.y = 4.28;
+        const handle = new THREE.Mesh(GEO.mugHandle, mMat); handle.rotation.z = -Math.PI / 2; handle.position.set(2.05, 2.2, 0);
         mug.add(body, coffee, handle);
         g.add(mug);
       };
 
       const addGiantBlocksAndPencil = (x, z, dir) => {
-        const b1 = new THREE.Mesh(GEO.sideBlock1, MAT.sideBlockB);
-        b1.position.set(x, 1.55, z - 2);
-        b1.rotation.y = 0.25 * dir;
-
-        const b2 = new THREE.Mesh(GEO.sideBlock2, MAT.sideBlockStar);
-        b2.position.set(x + 0.3 * dir, 4.5, z - 2);
-        b2.rotation.y = -0.3 * dir;
-
+        const b1 = new THREE.Mesh(GEO.sideBlock1, MAT.sideBlockB); b1.position.set(x, 1.55, z - 2); b1.rotation.y = 0.25 * dir;
+        const b2 = new THREE.Mesh(GEO.sideBlock2, MAT.sideBlockStar); b2.position.set(x + 0.3 * dir, 4.5, z - 2); b2.rotation.y = -0.3 * dir;
         const pGroup = new THREE.Group();
-        pGroup.position.set(x - 1.2 * dir, 0, z + 5.5);
-        pGroup.rotation.z = 0.28 * dir;
-        pGroup.rotation.x = 0.15;
-        const shaft = new THREE.Mesh(GEO.sidePencilShaft, MAT.sidePencilYellow);
-        shaft.position.y = 4.75;
-        const cone = new THREE.Mesh(GEO.sidePencilCone, MAT.sidePencilWood);
-        cone.position.y = 10.1;
+        pGroup.position.set(x - 1.2 * dir, 0, z + 5.5); pGroup.rotation.z = 0.28 * dir; pGroup.rotation.x = 0.15;
+        const shaft = new THREE.Mesh(GEO.sidePencilShaft, MAT.sidePencilYellow); shaft.position.y = 4.75;
+        const cone = new THREE.Mesh(GEO.sidePencilCone, MAT.sidePencilWood); cone.position.y = 10.1;
         pGroup.add(shaft, cone);
-
         g.add(b1, b2, pGroup);
       };
 
       if (variant === 0) {
-        addBookStack(-9.5, -6, 0.18);
-        addMug(9.4, -14, -0.8);
-        addGiantBlocksAndPencil(-9.6, -17, 1);
+        addBookStack(-9.5, -6, 0.18); addMug(9.4, -14, -0.8); addGiantBlocksAndPencil(-9.6, -17, 1);
       } else if (variant === 1) {
-        addMug(-9.5, -8, 2.4);
-        addBookStack(9.8, -12, -0.22);
-        addGiantBlocksAndPencil(9.6, -4, -1);
+        addMug(-9.5, -8, 2.4); addBookStack(9.8, -12, -0.22); addGiantBlocksAndPencil(9.6, -4, -1);
       } else {
-        addBookStack(-9.7, -15, -0.15);
-        addBookStack(9.8, -6, 0.2);
-        addGiantBlocksAndPencil(-9.2, -5, 1);
+        addBookStack(-9.7, -15, -0.15); addBookStack(9.8, -6, 0.2); addGiantBlocksAndPencil(-9.2, -5, 1);
       }
       return g;
     }
@@ -1966,25 +1930,20 @@
       group.add(desk);
 
       const road = new THREE.Mesh(GEO.road, MAT.road);
-      road.position.set(0, -0.12, -CHUNK_LEN * 0.5);
-      road.receiveShadow = true;
+      road.position.set(0, -0.12, -CHUNK_LEN * 0.5); road.receiveShadow = true;
       group.add(road);
 
       for (let z = -1.5; z > -CHUNK_LEN; z -= 3.0) {
         const isCoral = Math.floor(Math.abs(z) / 3) % 2 === 0;
         const cMat = isCoral ? MAT.curbCoral : MAT.curbWhite;
-        const curbL = new THREE.Mesh(GEO.curb, cMat);
-        curbL.position.set(-TRACK_WIDTH * 0.5 + 0.15, 0.05, z);
-        const curbR = new THREE.Mesh(GEO.curb, cMat);
-        curbR.position.set(TRACK_WIDTH * 0.5 - 0.15, 0.05, z);
+        const curbL = new THREE.Mesh(GEO.curb, cMat); curbL.position.set(-TRACK_WIDTH * 0.5 + 0.15, 0.05, z);
+        const curbR = new THREE.Mesh(GEO.curb, cMat); curbR.position.set(TRACK_WIDTH * 0.5 - 0.15, 0.05, z);
         group.add(curbL, curbR);
       }
 
       for (let z = -2.5; z > -CHUNK_LEN; z -= 6.0) {
-        const d1 = new THREE.Mesh(GEO.dash, MAT.dash);
-        d1.position.set(-1.32, 0.015, z);
-        const d2 = new THREE.Mesh(GEO.dash, MAT.dash);
-        d2.position.set(1.32, 0.015, z);
+        const d1 = new THREE.Mesh(GEO.dash, MAT.dash); d1.position.set(-1.32, 0.015, z);
+        const d2 = new THREE.Mesh(GEO.dash, MAT.dash); d2.position.set(1.32, 0.015, z);
         group.add(d1, d2);
       }
 
@@ -1994,10 +1953,7 @@
       for (let i = 0; i < MAX_OBS_PER_CHUNK; i++) {
         const type = obsTypes[(index + i) % obsTypes.length];
         const obs = createObstacleMesh(type);
-        obs.group.visible = false;
-        obs.active = false;
-        obs.localX = 0;
-        obs.localZ = 0;
+        obs.group.visible = false; obs.active = false; obs.localX = 0; obs.localZ = 0;
         group.add(obs.group);
         obstacles.push(obs);
       }
@@ -2005,9 +1961,7 @@
       const coins = [];
       for (let i = 0; i < MAX_COINS_PER_CHUNK; i++) {
         const cGroup = new THREE.Group();
-        const outer = new THREE.Mesh(GEO.coinOuter, MAT.coin);
-        const inner = new THREE.Mesh(GEO.coinInner, MAT.coin);
-        cGroup.add(outer, inner);
+        cGroup.add(new THREE.Mesh(GEO.coinOuter, MAT.coin), new THREE.Mesh(GEO.coinInner, MAT.coin));
         cGroup.visible = false;
         group.add(cGroup);
         coins.push({ group: cGroup, active: false, localX: 0, localZ: 0, phase: i * 0.5 });
@@ -2016,9 +1970,7 @@
       return { index, group, zStart: 0, zEnd: -CHUNK_LEN, obstacles, coins };
     }
 
-    for (let i = 0; i < NUM_CHUNKS; i++) {
-      chunkPool.push(createChunk(i));
-    }
+    for (let i = 0; i < NUM_CHUNKS; i++) chunkPool.push(createChunk(i));
 
     let trackSeed = Math.floor(Math.random() * 2147483647);
 
@@ -2031,11 +1983,8 @@
       if (isSafeRunway) {
         for (let i = 0; i < 4; i++) {
           const coin = chunk.coins[i];
-          coin.active = true;
-          coin.localX = 0;
-          coin.localZ = -10 - i * 3.0;
-          coin.group.position.set(coin.localX, 0.58, coin.localZ);
-          coin.group.visible = true;
+          coin.active = true; coin.localX = 0; coin.localZ = -10 - i * 3.0;
+          coin.group.position.set(coin.localX, 0.58, coin.localZ); coin.group.visible = true;
         }
         return;
       }
@@ -2068,10 +2017,8 @@
           } else {
             obs.group.rotation.y = (rand() - 0.5) * 0.35;
           }
-          obs.localX = lx;
-          obs.localZ = rz;
-          obs.group.position.set(lx, 0, rz);
-          obs.group.visible = true;
+          obs.localX = lx; obs.localZ = rz;
+          obs.group.position.set(lx, 0, rz); obs.group.visible = true;
         }
       });
 
@@ -2085,9 +2032,7 @@
         const t = coinCount > 1 ? i / (coinCount - 1) : 0;
         const cz = -3.0 - t * 18.0;
         let cx = startLaneX + (endLaneX - startLaneX) * t;
-        if (isArc) {
-          cx += Math.sin(t * Math.PI) * (startLaneX === 0 ? 1.1 : -Math.sign(startLaneX) * 1.0);
-        }
+        if (isArc) cx += Math.sin(t * Math.PI) * (startLaneX === 0 ? 1.1 : -Math.sign(startLaneX) * 1.0);
         cx = THREE.MathUtils.clamp(cx, -PLAYABLE_HALF_W + 0.35, PLAYABLE_HALF_W - 0.35);
 
         let blocked = false;
@@ -2102,11 +2047,8 @@
         if (blocked) continue;
 
         const coin = chunk.coins[cIdx++];
-        coin.active = true;
-        coin.localX = cx;
-        coin.localZ = cz;
-        coin.group.position.set(cx, 0.58, cz);
-        coin.group.visible = true;
+        coin.active = true; coin.localX = cx; coin.localZ = cz;
+        coin.group.position.set(cx, 0.58, cz); coin.group.visible = true;
       }
     }
 
@@ -2116,8 +2058,7 @@
       for (let i = 0; i < NUM_CHUNKS; i++) {
         const seq = baseSeq + i;
         const chunk = chunkPool[i];
-        chunk.zStart = nextSpawnZ;
-        chunk.zEnd = nextSpawnZ - CHUNK_LEN;
+        chunk.zStart = nextSpawnZ; chunk.zEnd = nextSpawnZ - CHUNK_LEN;
         chunk.group.position.z = chunk.zStart;
         populateChunk(chunk, seq <= 1, seq);
         nextSpawnZ -= CHUNK_LEN;
@@ -2140,8 +2081,7 @@
         const chunk = chunkPool[i];
         if (chunk.zEnd > focusZ + 22) {
           const seq = Math.round((24 - nextSpawnZ) / CHUNK_LEN);
-          chunk.zStart = nextSpawnZ;
-          chunk.zEnd = nextSpawnZ - CHUNK_LEN;
+          chunk.zStart = nextSpawnZ; chunk.zEnd = nextSpawnZ - CHUNK_LEN;
           chunk.group.position.z = chunk.zStart;
           populateChunk(chunk, seq <= 1, seq);
           nextSpawnZ -= CHUNK_LEN;
@@ -2150,7 +2090,7 @@
     }
 
     // =========================================================================
-    // GAME STATE & MULTIPLAYER 2–4 PLAYER ROSTER + SPECTATOR STATE
+    // GAME STATE & MULTIPLAYER + PAUSE STATE
     // =========================================================================
     let gameState = STATE_MENU;
     let bestScore = parseInt(localStorage.getItem(BEST_SCORE_KEY) || '0', 10) || 0;
@@ -2225,6 +2165,92 @@
     let pullStartY = 0;
     let pullStartTime = 0;
 
+    // Stationary Double-Tap Detection State (Conflict-guarded against steering swipes)
+    let tapCandidateId = null;
+    let tapStartX = 0;
+    let tapStartY = 0;
+    let tapStartTime = 0;
+    let tapMoved = false;
+    let lastValidTapTime = 0;
+
+    // =========================================================================
+    // SOLO PAUSE CONTROLS & LOGIC (Strictly Single-Player Only)
+    // =========================================================================
+    function updatePauseButtonVisibility() {
+      const show = !isMultiplayer && (gameState === STATE_PLAYING || gameState === STATE_PAUSED);
+      pauseBtn.style.display = show ? 'flex' : 'none';
+      hud.classList.toggle('has-pause', show);
+    }
+
+    function pauseSoloGame() {
+      if (isMultiplayer || gameState !== STATE_PLAYING) return;
+      gameState = STATE_PAUSED;
+      activeDragId = null;
+      tapCandidateId = null;
+      keys.left = false;
+      keys.right = false;
+
+      const distInt = Math.floor(distanceMeters);
+      const scoreNow = distInt * 10 + goldCount * 50;
+      pauseScore.textContent = scoreNow.toLocaleString();
+      pauseDist.textContent = `${distInt.toLocaleString()} m`;
+      pauseGold.textContent = goldCount.toLocaleString();
+
+      pauseOverlay.classList.add('visible');
+      updatePauseButtonVisibility();
+    }
+
+    function resumeSoloGame() {
+      if (isMultiplayer || gameState !== STATE_PAUSED) return;
+      pauseOverlay.classList.remove('visible');
+      activeDragId = null;
+      tapCandidateId = null;
+      keys.left = false;
+      keys.right = false;
+      lastTime = performance.now(); // Reset frame clock so resume never jumps
+      gameState = STATE_PLAYING;
+      updatePauseButtonVisibility();
+    }
+
+    function toggleSoloPause() {
+      if (isMultiplayer) return;
+      if (gameState === STATE_PLAYING) pauseSoloGame();
+      else if (gameState === STATE_PAUSED) resumeSoloGame();
+    }
+
+    pauseBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      sfx.unlock();
+      sfx.playClick();
+      toggleSoloPause();
+    });
+
+    resumeBtn.addEventListener('click', () => {
+      sfx.unlock();
+      sfx.playClick();
+      resumeSoloGame();
+    });
+
+    pauseRestartBtn.addEventListener('click', () => {
+      sfx.unlock();
+      sfx.playClick();
+      pauseOverlay.classList.remove('visible');
+      enterLaunchState(false);
+    });
+
+    pauseHomeBtn.addEventListener('click', () => {
+      sfx.unlock();
+      sfx.playClick();
+      pauseOverlay.classList.remove('visible');
+      showHomeScreen();
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && !isMultiplayer && gameState === STATE_PLAYING) {
+        pauseSoloGame();
+      }
+    });
+
     // =========================================================================
     // PLAYER NAME SETUP & HOME BADGES
     // =========================================================================
@@ -2244,8 +2270,7 @@
     }
 
     saveNameBtn.addEventListener('click', () => {
-      sfx.unlock();
-      sfx.playClick();
+      sfx.unlock(); sfx.playClick();
       const cleaned = sanitizeName(nameInput.value);
       if (!cleaned) {
         nameStatus.textContent = 'Please enter at least 1 letter or number.';
@@ -2259,21 +2284,9 @@
       nameModal.classList.remove('visible');
     });
 
-    cancelNameBtn.addEventListener('click', () => {
-      sfx.unlock();
-      sfx.playClick();
-      nameModal.classList.remove('visible');
-    });
-
-    editNameBtn.addEventListener('click', () => {
-      sfx.unlock();
-      sfx.playClick();
-      openNameModal(false);
-    });
-
-    nameInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') saveNameBtn.click();
-    });
+    cancelNameBtn.addEventListener('click', () => { sfx.unlock(); sfx.playClick(); nameModal.classList.remove('visible'); });
+    editNameBtn.addEventListener('click', () => { sfx.unlock(); sfx.playClick(); openNameModal(false); });
+    nameInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') saveNameBtn.click(); });
 
     // =========================================================================
     // HELPERS: CONNECTION DOT, STEER HINT, WORLD RESET
@@ -2291,49 +2304,29 @@
     }
 
     function hideAllGhostCars() {
-      for (let s = 1; s <= 4; s++) {
-        ghostPool[s].root.visible = false;
-      }
+      for (let s = 1; s <= 4; s++) ghostPool[s].root.visible = false;
     }
 
     function setupWorldForStart(customSeed = null) {
       if (crashRetryTimerId) { clearInterval(crashRetryTimerId); crashRetryTimerId = null; }
       crashAckReceived = false;
-
       trackSeed = customSeed !== null ? customSeed : Math.floor(Math.random() * 2147483647);
 
-      carX = 0;
-      targetX = 0;
-      prevCarX = 0;
-      visualSteerVel = 0;
-      carZ = 0;
-      currentSpeedKmh = BASE_SPEED_KMH;
-      topSpeedKmh = BASE_SPEED_KMH;
-      milestoneTimer = 0;
-      distanceMeters = 0;
-      goldCount = 0;
-      pullPower = 0;
-      isPulling = false;
-      autoLaunching = false;
-      autoLaunchTimer = 0;
-      activeDragId = null;
-      shakeTimer = 0;
-      crashBounceY = 0;
-      crashSpinY = 0;
-      launchFovPunch = 0;
+      carX = 0; targetX = 0; prevCarX = 0; visualSteerVel = 0; carZ = 0;
+      currentSpeedKmh = BASE_SPEED_KMH; topSpeedKmh = BASE_SPEED_KMH;
+      milestoneTimer = 0; distanceMeters = 0; goldCount = 0;
+      pullPower = 0; isPulling = false; autoLaunching = false; autoLaunchTimer = 0;
+      activeDragId = null; tapCandidateId = null; lastValidTapTime = 0;
+      shakeTimer = 0; crashBounceY = 0; crashSpinY = 0; launchFovPunch = 0;
 
       updateCameraProjection();
 
-      carRoot.visible = true;
-      carRoot.position.set(0, 0, 0);
-      carRoot.rotation.set(0, 0, 0);
-      carChassis.rotation.set(0, 0, 0);
-      antennaGroup.rotation.set(0, 0, 0);
+      carRoot.visible = true; carRoot.position.set(0, 0, 0); carRoot.rotation.set(0, 0, 0);
+      carChassis.rotation.set(0, 0, 0); antennaGroup.rotation.set(0, 0, 0);
 
       hideAllGhostCars();
       slingshotGroup.visible = !isMultiplayer;
       updateSlingshotBands(0);
-
       alignChunksAroundZ(0);
 
       for (let i = 0; i < PARTICLE_POOL_SIZE; i++) {
@@ -2356,6 +2349,7 @@
       mpPotPill.classList.remove('visible');
       spectatorBanner.classList.remove('visible');
       spectatorControls.classList.remove('visible');
+      pauseOverlay.classList.remove('visible');
       hud.classList.add('hidden');
       launchUI.classList.add('hidden');
       steerHint.classList.remove('visible');
@@ -2365,6 +2359,7 @@
       mpDisconnectModal.classList.remove('visible');
       countdownOverlay.classList.remove('visible');
       homeScreen.classList.remove('hidden');
+      updatePauseButtonVisibility();
     }
 
     function enterLaunchState(fromMenu = false) {
@@ -2373,6 +2368,7 @@
       mpPotPill.classList.remove('visible');
       spectatorBanner.classList.remove('visible');
       spectatorControls.classList.remove('visible');
+      pauseOverlay.classList.remove('visible');
       if (!fromMenu) setupWorldForStart();
       gameState = STATE_LAUNCH;
 
@@ -2381,21 +2377,20 @@
       hud.classList.remove('hidden');
       launchUI.classList.remove('hidden');
       if (!hasDismissedSteerHint) steerHint.classList.add('visible');
+      updatePauseButtonVisibility();
     }
 
     function launchCar(power) {
       if (gameState !== STATE_LAUNCH) return;
       gameState = STATE_PLAYING;
-      isPulling = false;
-      autoLaunching = false;
-      activeDragId = null;
-      currentSpeedKmh = BASE_SPEED_KMH;
-      milestoneTimer = 0;
+      isPulling = false; autoLaunching = false; activeDragId = null; tapCandidateId = null;
+      currentSpeedKmh = BASE_SPEED_KMH; milestoneTimer = 0;
       launchFovPunch = 6.5 + power * 4.0;
 
       sfx.playLaunch(power);
       spawnParticles(carX, 0.25, carZ + 0.9, 14, MAT.dust, 1.1);
       launchUI.classList.add('hidden');
+      updatePauseButtonVisibility();
     }
 
     function triggerMilestoneFlash() {
@@ -2412,26 +2407,14 @@
       countBadgeEl.textContent = `${playersArr.length}/${maxP}`;
       listEl.innerHTML = '';
       playersArr.forEach((p) => {
-        const row = document.createElement('div');
-        row.className = 'roster-item';
-
-        const left = document.createElement('div');
-        left.className = 'roster-item-left';
-
-        const dot = document.createElement('span');
-        dot.className = 'player-color-dot';
-        dot.style.background = SLOT_COLORS[p.slot].hex;
-
-        const nameSpan = document.createElement('span');
-        nameSpan.textContent = p.name + (p.id === myPlayerId ? ' (YOU)' : '');
+        const row = document.createElement('div'); row.className = 'roster-item';
+        const left = document.createElement('div'); left.className = 'roster-item-left';
+        const dot = document.createElement('span'); dot.className = 'player-color-dot'; dot.style.background = SLOT_COLORS[p.slot].hex;
+        const nameSpan = document.createElement('span'); nameSpan.textContent = p.name + (p.id === myPlayerId ? ' (YOU)' : '');
         left.append(dot, nameSpan);
-
-        const tag = document.createElement('span');
-        tag.className = 'roster-tag';
+        const tag = document.createElement('span'); tag.className = 'roster-tag';
         tag.textContent = p.id === currentHostId ? 'HOST' : SLOT_COLORS[p.slot].name;
-
-        row.append(left, tag);
-        listEl.appendChild(row);
+        row.append(left, tag); listEl.appendChild(row);
       });
     }
 
@@ -2470,42 +2453,22 @@
     function renderOpenRooms() {
       const rooms = Array.from(openRoomsMap.values()).sort((a, b) => b.lastSeen - a.lastSeen);
       roomsCountEl.textContent = `${rooms.length} active`;
-
       if (rooms.length === 0) {
         roomsListEl.innerHTML = '<div class="rooms-empty">No open rooms right now — ask a friend to Host or enter a code</div>';
         return;
       }
-
       roomsListEl.innerHTML = '';
       rooms.forEach((room) => {
-        const row = document.createElement('div');
-        row.className = 'room-item';
-
-        const left = document.createElement('div');
-        left.className = 'room-item-left';
-
-        const title = document.createElement('div');
-        title.className = 'room-item-title';
+        const row = document.createElement('div'); row.className = 'room-item';
+        const left = document.createElement('div'); left.className = 'room-item-left';
+        const title = document.createElement('div'); title.className = 'room-item-title';
         title.innerHTML = `<span class="rooms-live-dot"></span>${escapeHtml(room.hostName)}'s Room • ${escapeHtml(room.code)}`;
-
-        const meta = document.createElement('div');
-        meta.className = 'room-item-meta';
+        const meta = document.createElement('div'); meta.className = 'room-item-meta';
         meta.textContent = `Players: ${room.playersCount}/${room.maxPlayers}`;
-
         left.append(title, meta);
-
-        const btn = document.createElement('button');
-        btn.className = 'room-join-btn';
-        btn.textContent = 'JOIN';
-        btn.addEventListener('click', () => {
-          sfx.unlock();
-          sfx.playClick();
-          joinCodeInput.value = room.code;
-          startJoining();
-        });
-
-        row.append(left, btn);
-        roomsListEl.appendChild(row);
+        const btn = document.createElement('button'); btn.className = 'room-join-btn'; btn.textContent = 'JOIN';
+        btn.addEventListener('click', () => { sfx.unlock(); sfx.playClick(); joinCodeInput.value = room.code; startJoining(); });
+        row.append(left, btn); roomsListEl.appendChild(row);
       });
     }
 
@@ -2517,20 +2480,14 @@
       if (lobbySubscribed && mqttClient && mqttClient.connected) {
         try { mqttClient.unsubscribe(LOBBY_ROOMS_TOPIC); } catch (e) {}
       }
-      lobbySubscribed = false;
-      openRoomsMap.clear();
-      renderOpenRooms();
+      lobbySubscribed = false; openRoomsMap.clear(); renderOpenRooms();
     }
 
     function stopHostAnnouncement(sendClose = true) {
       if (lobbyAnnounceTimerId) { clearInterval(lobbyAnnounceTimerId); lobbyAnnounceTimerId = null; }
       if (sendClose && currentRoomCode && mqttClient && mqttClient.connected) {
         try {
-          mqttClient.publish(
-            LOBBY_ROOMS_TOPIC,
-            JSON.stringify({ type: 'CLOSE_ROOM', code: currentRoomCode, hostId: myPlayerId }),
-            { qos: 0 }
-          );
+          mqttClient.publish(LOBBY_ROOMS_TOPIC, JSON.stringify({ type: 'CLOSE_ROOM', code: currentRoomCode, hostId: myPlayerId }), { qos: 0 });
         } catch (e) {}
       }
     }
@@ -2546,24 +2503,19 @@
       if (sendSignals && mpRole === 'host') {
         stopHostAnnouncement(true);
         if (mqttClient && mqttClient.connected && topicEvents) {
-          try {
-            mqttClient.publish(topicEvents, JSON.stringify({ type: 'ROOM_CLOSED', senderId: myPlayerId }), { qos: 0 });
-          } catch (e) {}
+          try { mqttClient.publish(topicEvents, JSON.stringify({ type: 'ROOM_CLOSED', senderId: myPlayerId }), { qos: 0 }); } catch (e) {}
         }
       } else {
         stopHostAnnouncement(false);
         if (sendSignals && mqttClient && mqttClient.connected && topicEvents) {
-          try {
-            mqttClient.publish(topicEvents, JSON.stringify({ type: 'LEAVE', senderId: myPlayerId, name: playerName }), { qos: 0 });
-          } catch (e) {}
+          try { mqttClient.publish(topicEvents, JSON.stringify({ type: 'LEAVE', senderId: myPlayerId, name: playerName }), { qos: 0 }); } catch (e) {}
         }
       }
 
       stopLobbyDiscovery();
 
       if (mqttClient) {
-        const clientRef = mqttClient;
-        mqttClient = null;
+        const clientRef = mqttClient; mqttClient = null;
         try {
           if (topicState) clientRef.unsubscribe(topicState);
           if (topicEvents) clientRef.unsubscribe(topicEvents);
@@ -2571,59 +2523,37 @@
         } catch (e) {}
       }
 
-      mpConnected = false;
-      mpDuelStarted = false;
-      crashAckReceived = false;
-      currentRoomCode = '';
-      topicState = '';
-      topicEvents = '';
-      roomPlayers = [];
-      matchPlayers.clear();
-      connectBtn.disabled = false;
+      mpConnected = false; mpDuelStarted = false; crashAckReceived = false;
+      currentRoomCode = ''; topicState = ''; topicEvents = '';
+      roomPlayers = []; matchPlayers.clear(); connectBtn.disabled = false;
       setConnStatusDot('disconnected');
     }
 
     function showLobbyChoiceView() {
-      lobbyChoiceView.style.display = 'flex';
-      lobbyHostView.style.display = 'none';
-      lobbyJoinView.style.display = 'none';
-      lobbyWaitView.style.display = 'none';
-      hostStatus.classList.remove('error');
-      joinStatus.classList.remove('error');
-      waitStatus.classList.remove('error');
+      lobbyChoiceView.style.display = 'flex'; lobbyHostView.style.display = 'none';
+      lobbyJoinView.style.display = 'none'; lobbyWaitView.style.display = 'none';
+      hostStatus.classList.remove('error'); joinStatus.classList.remove('error'); waitStatus.classList.remove('error');
       connectBtn.disabled = false;
     }
 
     function openLobbyModal() {
-      cleanupMqtt(true);
-      showLobbyChoiceView();
-      mpModeModal.classList.remove('visible');
-      mpDisconnectModal.classList.remove('visible');
-      mpLobbyModal.classList.add('visible');
+      cleanupMqtt(true); showLobbyChoiceView();
+      mpModeModal.classList.remove('visible'); mpDisconnectModal.classList.remove('visible'); mpLobbyModal.classList.add('visible');
     }
 
     function showDisconnectScreen(reason = 'Disconnected from the room.') {
       if (countdownTimerId) { clearInterval(countdownTimerId); countdownTimerId = null; }
-      countdownOverlay.classList.remove('visible');
-      steerHint.classList.remove('visible');
-      spectatorBanner.classList.remove('visible');
-      spectatorControls.classList.remove('visible');
+      countdownOverlay.classList.remove('visible'); steerHint.classList.remove('visible');
+      spectatorBanner.classList.remove('visible'); spectatorControls.classList.remove('visible');
       gameOverOverlay.classList.remove('visible');
-      gameState = STATE_MENU;
-      disconnectMsg.textContent = reason;
-      mpDisconnectModal.classList.add('visible');
+      gameState = STATE_MENU; disconnectMsg.textContent = reason; mpDisconnectModal.classList.add('visible');
+      updatePauseButtonVisibility();
       cleanupMqtt(false);
     }
 
     function publishEvent(payload, qos = 1) {
       if (mqttClient && mqttClient.connected && topicEvents) {
-        try {
-          mqttClient.publish(
-            topicEvents,
-            JSON.stringify({ ...payload, senderId: myPlayerId, name: playerName }),
-            { qos, retain: false }
-          );
-        } catch (e) {}
+        try { mqttClient.publish(topicEvents, JSON.stringify({ ...payload, senderId: myPlayerId, name: playerName }), { qos, retain: false }); } catch (e) {}
       }
     }
 
@@ -2632,13 +2562,7 @@
         try {
           mqttClient.publish(
             topicState,
-            JSON.stringify({
-              type: 'POS',
-              senderId: myPlayerId,
-              name: playerName,
-              slot: mySlot,
-              x, z, tilt, speed, alive, distance, gold, score
-            }),
+            JSON.stringify({ type: 'POS', senderId: myPlayerId, name: playerName, slot: mySlot, x, z, tilt, speed, alive, distance, gold, score }),
             { qos: 0, retain: false }
           );
         } catch (e) {}
@@ -2650,9 +2574,7 @@
       if (topicState) topics.push(topicState);
       if (topicEvents) topics.push(topicEvents);
       if (lobbySubscribed && !mpDuelStarted) topics.push(LOBBY_ROOMS_TOPIC);
-      if (topics.length > 0) {
-        try { client.subscribe(topics, { qos: 1 }); } catch (e) {}
-      }
+      if (topics.length > 0) { try { client.subscribe(topics, { qos: 1 }); } catch (e) {} }
     }
 
     function startHeartbeat() {
@@ -2660,7 +2582,6 @@
       heartbeatTimerId = setInterval(() => {
         if (!mqttClient || !mqttClient.connected) return;
         const now = Date.now();
-
         if (gameState === STATE_PLAYING || gameState === STATE_SPECTATING) {
           publishEvent({ type: 'PING' }, 0);
           for (const [id, p] of matchPlayers.entries()) {
@@ -2674,8 +2595,7 @@
             let changed = false;
             for (let i = roomPlayers.length - 1; i >= 0; i--) {
               if (roomPlayers[i].id !== myPlayerId && now - roomPlayers[i].lastSeen > 9000) {
-                roomPlayers.splice(i, 1);
-                changed = true;
+                roomPlayers.splice(i, 1); changed = true;
               }
             }
             if (changed) reassignSlotsAndBroadcast();
@@ -2687,12 +2607,9 @@
     function connectMqttWithFallback(brokerIdx, statusEl, extraOpts, onFirstReady) {
       if (typeof window.mqtt === 'undefined') {
         statusEl.textContent = 'MQTT library failed to load. Check internet connection.';
-        statusEl.classList.add('error');
-        connectBtn.disabled = false;
-        setConnStatusDot('disconnected');
+        statusEl.classList.add('error'); connectBtn.disabled = false; setConnStatusDot('disconnected');
         return;
       }
-
       const brokerUrl = MQTT_BROKERS[brokerIdx];
       statusEl.classList.remove('error');
       statusEl.textContent = brokerIdx === 0 ? 'Connecting to relay...' : 'Switching to backup relay...';
@@ -2700,13 +2617,8 @@
 
       const connectOpts = {
         clientId: `${myPlayerId}_${Math.random().toString(36).slice(2, 6)}`,
-        clean: true,
-        connectTimeout: 6000,
-        reconnectPeriod: 1500,
-        keepalive: 30,
-        ...extraOpts
+        clean: true, connectTimeout: 6000, reconnectPeriod: 1500, keepalive: 30, ...extraOpts
       };
-
       const client = window.mqtt.connect(brokerUrl, connectOpts);
       mqttClient = client;
       let hasConnectedOnce = false;
@@ -2714,143 +2626,82 @@
       const failInitialAndTryNext = (reason) => {
         if (hasConnectedOnce || mpIntentionalClose || mqttClient !== client) return;
         try { client.end(true); } catch (e) {}
-        if (brokerIdx + 1 < MQTT_BROKERS.length) {
-          connectMqttWithFallback(brokerIdx + 1, statusEl, extraOpts, onFirstReady);
-        } else {
-          connectBtn.disabled = false;
-          setConnStatusDot('disconnected');
+        if (brokerIdx + 1 < MQTT_BROKERS.length) connectMqttWithFallback(brokerIdx + 1, statusEl, extraOpts, onFirstReady);
+        else {
+          connectBtn.disabled = false; setConnStatusDot('disconnected');
           statusEl.textContent = reason || 'Could not reach relay server. Check internet & retry.';
           statusEl.classList.add('error');
         }
       };
 
-      const initialGuard = setTimeout(() => {
-        if (!hasConnectedOnce) failInitialAndTryNext('Relay timed out. Please try again.');
-      }, 6500);
+      const initialGuard = setTimeout(() => { if (!hasConnectedOnce) failInitialAndTryNext('Relay timed out. Please try again.'); }, 6500);
 
       client.on('connect', () => {
         if (mpIntentionalClose || mqttClient !== client) return;
-        clearTimeout(initialGuard);
-        setConnStatusDot('connected');
-
-        if (!hasConnectedOnce) {
-          hasConnectedOnce = true;
-          onFirstReady(client);
-        } else {
-          resubscribeActiveTopics(client);
-        }
+        clearTimeout(initialGuard); setConnStatusDot('connected');
+        if (!hasConnectedOnce) { hasConnectedOnce = true; onFirstReady(client); }
+        else resubscribeActiveTopics(client);
       });
-
-      client.on('reconnect', () => {
-        if (mpIntentionalClose || mqttClient !== client) return;
-        setConnStatusDot('reconnecting');
-        if (hasConnectedOnce) resubscribeActiveTopics(client);
-      });
-
-      client.on('offline', () => {
-        if (mpIntentionalClose || mqttClient !== client) return;
-        setConnStatusDot('reconnecting');
-      });
-
+      client.on('reconnect', () => { if (!mpIntentionalClose && mqttClient === client) { setConnStatusDot('reconnecting'); if (hasConnectedOnce) resubscribeActiveTopics(client); } });
+      client.on('offline', () => { if (!mpIntentionalClose && mqttClient === client) setConnStatusDot('reconnecting'); });
       client.on('message', (topic, messageBuffer) => {
         if (mqttClient !== client || mpIntentionalClose) return;
         let data;
-        try {
-          data = JSON.parse(messageBuffer.toString());
-        } catch (e) {
-          return;
-        }
+        try { data = JSON.parse(messageBuffer.toString()); } catch (e) { return; }
         if (!data || !data.type) return;
-
-        if (topic === LOBBY_ROOMS_TOPIC) {
-          handleLobbyAnnouncement(data);
-          return;
-        }
-
+        if (topic === LOBBY_ROOMS_TOPIC) { handleLobbyAnnouncement(data); return; }
         if (data.senderId === myPlayerId) return;
         setConnStatusDot('connected');
         handleMqttMessage(data);
       });
-
       client.on('error', () => {
-        if (!hasConnectedOnce) {
-          clearTimeout(initialGuard);
-          failInitialAndTryNext('Relay connection error.');
-        } else {
-          setConnStatusDot('reconnecting');
-        }
+        if (!hasConnectedOnce) { clearTimeout(initialGuard); failInitialAndTryNext('Relay connection error.'); }
+        else setConnStatusDot('reconnecting');
       });
-
       client.on('close', () => {
         if (mpIntentionalClose || mqttClient !== client) return;
-        if (!hasConnectedOnce) {
-          clearTimeout(initialGuard);
-          failInitialAndTryNext('Relay connection closed.');
-        } else {
-          setConnStatusDot('reconnecting');
-        }
+        if (!hasConnectedOnce) { clearTimeout(initialGuard); failInitialAndTryNext('Relay connection closed.'); }
+        else setConnStatusDot('reconnecting');
       });
     }
 
     function handleLobbyAnnouncement(data) {
       if (data.type === 'OPEN_ROOM' && data.code) {
         if (data.hostId === myPlayerId) return;
-        if (data.playersCount >= data.maxPlayers) {
-          if (openRoomsMap.delete(data.code)) renderOpenRooms();
-          return;
-        }
+        if (data.playersCount >= data.maxPlayers) { if (openRoomsMap.delete(data.code)) renderOpenRooms(); return; }
         openRoomsMap.set(data.code, {
-          code: data.code,
-          hostId: data.hostId,
-          hostName: data.hostName || 'HOST',
-          playersCount: data.playersCount || 1,
-          maxPlayers: data.maxPlayers || 2,
-          lastSeen: Date.now()
+          code: data.code, hostId: data.hostId, hostName: data.hostName || 'HOST',
+          playersCount: data.playersCount || 1, maxPlayers: data.maxPlayers || 2, lastSeen: Date.now()
         });
         renderOpenRooms();
       } else if (data.type === 'CLOSE_ROOM' && data.code) {
-        if (openRoomsMap.delete(data.code)) {
-          renderOpenRooms();
-        }
+        if (openRoomsMap.delete(data.code)) renderOpenRooms();
       }
     }
 
     function broadcastRoomState() {
       if (mpRole !== 'host') return;
       publishEvent({
-        type: 'ROOM_STATE',
-        hostId: myPlayerId,
-        hostName: playerName,
-        code: currentRoomCode,
-        maxPlayers: hostMaxPlayers,
-        players: roomPlayers.map((p) => ({ id: p.id, name: p.name, slot: p.slot }))
+        type: 'ROOM_STATE', hostId: myPlayerId, hostName: playerName, code: currentRoomCode,
+        maxPlayers: hostMaxPlayers, players: roomPlayers.map((p) => ({ id: p.id, name: p.name, slot: p.slot }))
       }, 1);
       updateHostLobbyUI();
     }
 
     function reassignSlotsAndBroadcast() {
       roomPlayers.forEach((p, idx) => { p.slot = idx + 1; });
-      broadcastRoomState();
-      announceRoomNow();
+      broadcastRoomState(); announceRoomNow();
     }
 
     function announceRoomNow() {
       if (mpRole !== 'host' || !mqttClient || !mqttClient.connected || mpDuelStarted || mpIntentionalClose) return;
-      if (roomPlayers.length >= hostMaxPlayers) {
-        stopHostAnnouncement(true);
-        return;
-      }
+      if (roomPlayers.length >= hostMaxPlayers) { stopHostAnnouncement(true); return; }
       try {
         mqttClient.publish(
           LOBBY_ROOMS_TOPIC,
           JSON.stringify({
-            type: 'OPEN_ROOM',
-            code: currentRoomCode,
-            hostId: myPlayerId,
-            hostName: playerName,
-            playersCount: roomPlayers.length,
-            maxPlayers: hostMaxPlayers,
-            ts: Date.now()
+            type: 'OPEN_ROOM', code: currentRoomCode, hostId: myPlayerId, hostName: playerName,
+            playersCount: roomPlayers.length, maxPlayers: hostMaxPlayers, ts: Date.now()
           }),
           { qos: 0 }
         );
@@ -2859,11 +2710,8 @@
 
     function hostTriggerMatchStart() {
       if (mpRole !== 'host' || mpDuelStarted || roomPlayers.length < 2) return;
-      mpDuelStarted = true;
-      mpConnected = true;
-      stopHostAnnouncement(true);
-      hostStatus.classList.remove('error');
-      hostStatus.textContent = 'Starting match!';
+      mpDuelStarted = true; mpConnected = true; stopHostAnnouncement(true);
+      hostStatus.classList.remove('error'); hostStatus.textContent = 'Starting match!';
       const seed = Math.floor(Math.random() * 2147483647);
       const rosterSnapshot = roomPlayers.map((p) => ({ id: p.id, name: p.name, slot: p.slot }));
       publishEvent({ type: 'START', seed, players: rosterSnapshot, maxPlayers: hostMaxPlayers }, 1);
@@ -2882,70 +2730,36 @@
         return;
       }
       if (data.type === 'PONG') return;
-
-      if (data.type === 'ROOM_CLOSED') {
-        if (mpRole === 'guest' && !mpDuelStarted) {
-          showDisconnectScreen('Host closed the room.');
-        }
-        return;
-      }
+      if (data.type === 'ROOM_CLOSED') { if (mpRole === 'guest' && !mpDuelStarted) showDisconnectScreen('Host closed the room.'); return; }
 
       if (data.type === 'LEAVE') {
         if (!mpDuelStarted) {
           if (mpRole === 'host') {
             const idx = roomPlayers.findIndex((p) => p.id === data.senderId);
-            if (idx !== -1) {
-              roomPlayers.splice(idx, 1);
-              reassignSlotsAndBroadcast();
-            }
+            if (idx !== -1) { roomPlayers.splice(idx, 1); reassignSlotsAndBroadcast(); }
           }
         } else if (gameState === STATE_PLAYING || gameState === STATE_SPECTATING) {
           const leaver = matchPlayers.get(data.senderId);
-          if (leaver && leaver.alive) {
-            markPlayerEliminated(data.senderId, { distance: leaver.distance, gold: leaver.gold, score: leaver.score });
-          }
+          if (leaver && leaver.alive) markPlayerEliminated(data.senderId, { distance: leaver.distance, gold: leaver.gold, score: leaver.score });
         }
         return;
       }
 
       if (data.type === 'JOIN') {
         if (mpRole !== 'host') return;
-        if (mpDuelStarted) {
-          publishEvent({ type: 'ROOM_FULL', targetId: data.senderId, reason: 'Match already started!' }, 1);
-          return;
-        }
+        if (mpDuelStarted) { publishEvent({ type: 'ROOM_FULL', targetId: data.senderId, reason: 'Match already started!' }, 1); return; }
         const existing = roomPlayers.find((p) => p.id === data.senderId);
-        if (existing) {
-          existing.name = sanitizeName(data.name) || existing.name;
-          existing.lastSeen = now;
-          broadcastRoomState();
-          return;
-        }
-        if (roomPlayers.length >= hostMaxPlayers) {
-          publishEvent({ type: 'ROOM_FULL', targetId: data.senderId, reason: 'Room is full!' }, 1);
-          return;
-        }
+        if (existing) { existing.name = sanitizeName(data.name) || existing.name; existing.lastSeen = now; broadcastRoomState(); return; }
+        if (roomPlayers.length >= hostMaxPlayers) { publishEvent({ type: 'ROOM_FULL', targetId: data.senderId, reason: 'Room is full!' }, 1); return; }
 
         const nextSlot = roomPlayers.length + 1;
-        roomPlayers.push({
-          id: data.senderId,
-          name: sanitizeName(data.name) || `P${nextSlot}`,
-          slot: nextSlot,
-          lastSeen: now
-        });
-
-        hostStatus.classList.remove('error');
-        hostStatus.textContent = `${roomPlayers[roomPlayers.length - 1].name} joined!`;
-        broadcastRoomState();
-        announceRoomNow();
+        roomPlayers.push({ id: data.senderId, name: sanitizeName(data.name) || `P${nextSlot}`, slot: nextSlot, lastSeen: now });
+        hostStatus.classList.remove('error'); hostStatus.textContent = `${roomPlayers[roomPlayers.length - 1].name} joined!`;
+        broadcastRoomState(); announceRoomNow();
 
         if (roomPlayers.length >= hostMaxPlayers) {
           hostStatus.textContent = 'Room full! Starting duel...';
-          setTimeout(() => {
-            if (!mpIntentionalClose && !mpDuelStarted && roomPlayers.length >= 2) {
-              hostTriggerMatchStart();
-            }
-          }, 450);
+          setTimeout(() => { if (!mpIntentionalClose && !mpDuelStarted && roomPlayers.length >= 2) hostTriggerMatchStart(); }, 450);
         }
         return;
       }
@@ -2954,16 +2768,9 @@
         if (mpRole === 'guest' && data.targetId === myPlayerId && !mpDuelStarted) {
           if (joinRetryTimerId) { clearInterval(joinRetryTimerId); joinRetryTimerId = null; }
           if (joinTimeoutId) { clearTimeout(joinTimeoutId); joinTimeoutId = null; }
-          try {
-            if (topicState) mqttClient.unsubscribe(topicState);
-            if (topicEvents) mqttClient.unsubscribe(topicEvents);
-          } catch (e) {}
-          topicState = '';
-          topicEvents = '';
-          currentRoomCode = '';
-          connectBtn.disabled = false;
-          joinStatus.textContent = data.reason || 'Room is full!';
-          joinStatus.classList.add('error');
+          try { if (topicState) mqttClient.unsubscribe(topicState); if (topicEvents) mqttClient.unsubscribe(topicEvents); } catch (e) {}
+          topicState = ''; topicEvents = ''; currentRoomCode = ''; connectBtn.disabled = false;
+          joinStatus.textContent = data.reason || 'Room is full!'; joinStatus.classList.add('error');
         }
         return;
       }
@@ -2972,20 +2779,12 @@
         if (mpRole === 'guest' && !mpDuelStarted) {
           if (joinRetryTimerId) { clearInterval(joinRetryTimerId); joinRetryTimerId = null; }
           if (joinTimeoutId) { clearTimeout(joinTimeoutId); joinTimeoutId = null; }
-          stopLobbyDiscovery();
-          mpConnected = true;
-          currentHostId = data.hostId;
-          currentHostName = data.hostName || 'HOST';
+          stopLobbyDiscovery(); mpConnected = true; currentHostId = data.hostId; currentHostName = data.hostName || 'HOST';
           hostMaxPlayers = data.maxPlayers || 2;
           roomPlayers = (data.players || []).map((p) => ({ ...p, lastSeen: now }));
-
-          const me = roomPlayers.find((p) => p.id === myPlayerId);
-          if (me) mySlot = me.slot;
-
-          lobbyJoinView.style.display = 'none';
-          lobbyWaitView.style.display = 'block';
-          waitStatus.classList.remove('error');
-          waitStatus.textContent = `Waiting for ${currentHostName} to start...`;
+          const me = roomPlayers.find((p) => p.id === myPlayerId); if (me) mySlot = me.slot;
+          lobbyJoinView.style.display = 'none'; lobbyWaitView.style.display = 'block';
+          waitStatus.classList.remove('error'); waitStatus.textContent = `Waiting for ${currentHostName} to start...`;
           updateGuestWaitingUI();
         }
         return;
@@ -2994,9 +2793,7 @@
       if (data.type === 'START') {
         if (joinRetryTimerId) { clearInterval(joinRetryTimerId); joinRetryTimerId = null; }
         if (joinTimeoutId) { clearTimeout(joinTimeoutId); joinTimeoutId = null; }
-        stopLobbyDiscovery();
-        mpConnected = true;
-        mpDuelStarted = true;
+        stopLobbyDiscovery(); mpConnected = true; mpDuelStarted = true;
         startMultiplayerCountdown(data.seed, data.players || roomPlayers);
         return;
       }
@@ -3004,19 +2801,15 @@
       if (data.type === 'POS') {
         const player = matchPlayers.get(data.senderId);
         if (!player) return;
-
         if (Number.isFinite(data.x) && Number.isFinite(data.z)) {
           player.ghostTargetX = THREE.MathUtils.clamp(data.x, -PLAYABLE_HALF_W - 0.5, PLAYABLE_HALF_W + 0.5);
           player.ghostTargetZ = data.z;
           player.ghostTargetTilt = Number.isFinite(data.tilt) ? data.tilt : 0;
-          player.ghostSpeed = (Number.isFinite(data.speed) && data.speed >= 0 && data.speed < 300)
-            ? data.speed
-            : BASE_SPEED_KMH;
+          player.ghostSpeed = (Number.isFinite(data.speed) && data.speed >= 0 && data.speed < 300) ? data.speed : BASE_SPEED_KMH;
         }
         if (Number.isFinite(data.distance)) player.distance = data.distance;
         if (Number.isFinite(data.gold)) player.gold = data.gold;
         if (Number.isFinite(data.score)) player.score = data.score;
-
         if (data.alive === false && player.alive) {
           publishEvent({ type: 'CRASH_ACK', targetId: data.senderId }, 1);
           markPlayerEliminated(data.senderId, data);
@@ -3033,90 +2826,58 @@
       if (data.type === 'CRASH_ACK') {
         if (!data.targetId || data.targetId === myPlayerId) {
           crashAckReceived = true;
-          if (crashRetryTimerId) {
-            clearInterval(crashRetryTimerId);
-            crashRetryTimerId = null;
-          }
+          if (crashRetryTimerId) { clearInterval(crashRetryTimerId); crashRetryTimerId = null; }
         }
       }
     }
 
     function startHosting() {
-      cleanupMqtt(false);
-      mpIntentionalClose = false;
-      mpRole = 'host';
-      hostMaxPlayers = 2;
-      mySlot = 1;
-      currentHostId = myPlayerId;
-      currentHostName = playerName;
+      cleanupMqtt(false); mpIntentionalClose = false; mpRole = 'host';
+      hostMaxPlayers = 2; mySlot = 1; currentHostId = myPlayerId; currentHostName = playerName;
       currentRoomCode = generateRoomCode();
       topicState = `tinydash/room/${currentRoomCode}/state`;
       topicEvents = `tinydash/room/${currentRoomCode}/events`;
       roomPlayers = [{ id: myPlayerId, name: playerName, slot: 1, lastSeen: Date.now() }];
 
-      lobbyChoiceView.style.display = 'none';
-      lobbyHostView.style.display = 'block';
-      hostCodeDisplay.textContent = currentRoomCode;
-      updateHostLobbyUI();
+      lobbyChoiceView.style.display = 'none'; lobbyHostView.style.display = 'block';
+      hostCodeDisplay.textContent = currentRoomCode; updateHostLobbyUI();
 
       const lwt = {
         will: {
           topic: LOBBY_ROOMS_TOPIC,
           payload: JSON.stringify({ type: 'CLOSE_ROOM', code: currentRoomCode, hostId: myPlayerId }),
-          qos: 0,
-          retain: false
+          qos: 0, retain: false
         }
       };
 
       connectMqttWithFallback(0, hostStatus, lwt, (client) => {
         client.subscribe([topicState, topicEvents], { qos: 1 }, (err) => {
-          if (err) {
-            hostStatus.textContent = 'Failed to subscribe to room topics.';
-            hostStatus.classList.add('error');
-            return;
-          }
-          hostStatus.classList.remove('error');
-          hostStatus.textContent = `Room ready! Code: ${currentRoomCode}`;
-          startHeartbeat();
-          announceRoomNow();
+          if (err) { hostStatus.textContent = 'Failed to subscribe to room topics.'; hostStatus.classList.add('error'); return; }
+          hostStatus.classList.remove('error'); hostStatus.textContent = `Room ready! Code: ${currentRoomCode}`;
+          startHeartbeat(); announceRoomNow();
           lobbyAnnounceTimerId = setInterval(announceRoomNow, ROOM_ANNOUNCE_INTERVAL_MS);
         });
       });
     }
 
     function openJoinBrowser() {
-      cleanupMqtt(false);
-      mpIntentionalClose = false;
-      mpRole = 'guest';
-
-      lobbyChoiceView.style.display = 'none';
-      lobbyJoinView.style.display = 'block';
-      joinCodeInput.value = '';
-      connectBtn.disabled = false;
-      openRoomsMap.clear();
-      renderOpenRooms();
+      cleanupMqtt(false); mpIntentionalClose = false; mpRole = 'guest';
+      lobbyChoiceView.style.display = 'none'; lobbyJoinView.style.display = 'block';
+      joinCodeInput.value = ''; connectBtn.disabled = false;
+      openRoomsMap.clear(); renderOpenRooms();
 
       lobbyPruneTimerId = setInterval(() => {
-        const now = Date.now();
-        let removed = false;
+        const now = Date.now(); let removed = false;
         for (const [code, info] of openRoomsMap.entries()) {
-          if (now - info.lastSeen > ROOM_STALE_MS) {
-            openRoomsMap.delete(code);
-            removed = true;
-          }
+          if (now - info.lastSeen > ROOM_STALE_MS) { openRoomsMap.delete(code); removed = true; }
         }
         if (removed) renderOpenRooms();
       }, 2000);
 
       connectMqttWithFallback(0, joinStatus, {}, (client) => {
         client.subscribe(LOBBY_ROOMS_TOPIC, { qos: 0 }, (err) => {
-          if (err) {
-            joinStatus.textContent = 'Failed to load open rooms. Enter code manually.';
-            joinStatus.classList.add('error');
-            return;
-          }
-          lobbySubscribed = true;
-          joinStatus.classList.remove('error');
+          if (err) { joinStatus.textContent = 'Failed to load open rooms. Enter code manually.'; joinStatus.classList.add('error'); return; }
+          lobbySubscribed = true; joinStatus.classList.remove('error');
           joinStatus.textContent = 'Connected! Tap a room below or enter a code';
         });
       });
@@ -3125,45 +2886,25 @@
     function sendJoinHandshake(client, code) {
       if (joinRetryTimerId) { clearInterval(joinRetryTimerId); joinRetryTimerId = null; }
       if (joinTimeoutId) { clearTimeout(joinTimeoutId); joinTimeoutId = null; }
-
       currentRoomCode = code;
       topicState = `tinydash/room/${currentRoomCode}/state`;
       topicEvents = `tinydash/room/${currentRoomCode}/events`;
 
       client.subscribe([topicState, topicEvents], { qos: 1 }, (err) => {
-        if (err) {
-          connectBtn.disabled = false;
-          joinStatus.textContent = 'Failed to subscribe to room.';
-          joinStatus.classList.add('error');
-          return;
-        }
-        joinStatus.classList.remove('error');
-        joinStatus.textContent = `Connected! Joining room ${currentRoomCode}...`;
-
-        startHeartbeat();
-        publishEvent({ type: 'JOIN' }, 1);
+        if (err) { connectBtn.disabled = false; joinStatus.textContent = 'Failed to subscribe to room.'; joinStatus.classList.add('error'); return; }
+        joinStatus.classList.remove('error'); joinStatus.textContent = `Connected! Joining room ${currentRoomCode}...`;
+        startHeartbeat(); publishEvent({ type: 'JOIN' }, 1);
         joinRetryTimerId = setInterval(() => {
-          if (!mpConnected && !mpDuelStarted && !mpIntentionalClose) {
-            publishEvent({ type: 'JOIN' }, 1);
-          } else if (joinRetryTimerId) {
-            clearInterval(joinRetryTimerId);
-            joinRetryTimerId = null;
-          }
+          if (!mpConnected && !mpDuelStarted && !mpIntentionalClose) publishEvent({ type: 'JOIN' }, 1);
+          else if (joinRetryTimerId) { clearInterval(joinRetryTimerId); joinRetryTimerId = null; }
         }, 1200);
 
         joinTimeoutId = setTimeout(() => {
           if (!mpConnected && !mpDuelStarted && !mpIntentionalClose) {
             if (joinRetryTimerId) { clearInterval(joinRetryTimerId); joinRetryTimerId = null; }
-            try {
-              client.unsubscribe(topicState);
-              client.unsubscribe(topicEvents);
-            } catch (e) {}
-            topicState = '';
-            topicEvents = '';
-            currentRoomCode = '';
-            connectBtn.disabled = false;
-            joinStatus.textContent = `No host found for room ${code}. Pick another or retry.`;
-            joinStatus.classList.add('error');
+            try { client.unsubscribe(topicState); client.unsubscribe(topicEvents); } catch (e) {}
+            topicState = ''; topicEvents = ''; currentRoomCode = ''; connectBtn.disabled = false;
+            joinStatus.textContent = `No host found for room ${code}. Pick another or retry.`; joinStatus.classList.add('error');
           }
         }, 10000);
       });
@@ -3171,29 +2912,11 @@
 
     function startJoining() {
       const code = joinCodeInput.value.trim().toUpperCase().replace(/[^A-Z]/g, '');
-      if (code.length !== 4) {
-        joinStatus.textContent = 'Please enter a 4-letter room code.';
-        joinStatus.classList.add('error');
-        return;
-      }
-
-      mpIntentionalClose = false;
-      mpRole = 'guest';
-      connectBtn.disabled = true;
-
-      if (mqttClient && mqttClient.connected) {
-        sendJoinHandshake(mqttClient, code);
-        return;
-      }
-
-      cleanupMqtt(false);
-      mpIntentionalClose = false;
-      mpRole = 'guest';
-      connectBtn.disabled = true;
-
-      connectMqttWithFallback(0, joinStatus, {}, (client) => {
-        sendJoinHandshake(client, code);
-      });
+      if (code.length !== 4) { joinStatus.textContent = 'Please enter a 4-letter room code.'; joinStatus.classList.add('error'); return; }
+      mpIntentionalClose = false; mpRole = 'guest'; connectBtn.disabled = true;
+      if (mqttClient && mqttClient.connected) { sendJoinHandshake(mqttClient, code); return; }
+      cleanupMqtt(false); mpIntentionalClose = false; mpRole = 'guest'; connectBtn.disabled = true;
+      connectMqttWithFallback(0, joinStatus, {}, (client) => { sendJoinHandshake(client, code); });
     }
 
     // =========================================================================
@@ -3201,12 +2924,7 @@
     // =========================================================================
     function startMultiplayerCountdown(seed, roster) {
       if (countdownTimerId) { clearInterval(countdownTimerId); countdownTimerId = null; }
-
-      isMultiplayer = true;
-      mpDuelStarted = true;
-      mpMatchEnded = false;
-      elimCounter = 0;
-      spectateTargetId = null;
+      isMultiplayer = true; mpDuelStarted = true; mpMatchEnded = false; elimCounter = 0; spectateTargetId = null;
 
       roomPlayers = (roster || roomPlayers).map((p) => ({ ...p, lastSeen: Date.now() }));
       matchPlayers.clear();
@@ -3221,14 +2939,11 @@
         });
       });
 
-      homeScreen.classList.add('hidden');
-      mpModeModal.classList.remove('visible');
-      mpLobbyModal.classList.remove('visible');
-      mpDisconnectModal.classList.remove('visible');
-      gameOverOverlay.classList.remove('visible');
-      launchUI.classList.add('hidden');
-      spectatorBanner.classList.remove('visible');
-      spectatorControls.classList.remove('visible');
+      homeScreen.classList.add('hidden'); mpModeModal.classList.remove('visible');
+      mpLobbyModal.classList.remove('visible'); mpDisconnectModal.classList.remove('visible');
+      gameOverOverlay.classList.remove('visible'); launchUI.classList.add('hidden');
+      pauseOverlay.classList.remove('visible');
+      spectatorBanner.classList.remove('visible'); spectatorControls.classList.remove('visible');
 
       setupWorldForStart(seed);
 
@@ -3237,24 +2952,21 @@
         const gc = ghostPool[p.slot];
         if (gc) {
           drawNameTagCanvas(gc.tagObj.canvas, gc.tagObj.tex, p.name, SLOT_COLORS[p.slot].tagBg);
-          gc.root.position.set(0, 0, 0);
-          gc.root.visible = true;
+          gc.root.position.set(0, 0, 0); gc.root.visible = true;
         }
       }
 
       gameState = STATE_COUNTDOWN;
+      updatePauseButtonVisibility();
       hud.classList.remove('hidden');
-      mpAlivePill.classList.add('visible');
-      mpPotPill.classList.add('visible');
+      mpAlivePill.classList.add('visible'); mpPotPill.classList.add('visible');
       setConnStatusDot(mqttClient && mqttClient.connected ? 'connected' : 'reconnecting');
       countdownSub.textContent = `${matchPlayers.size}-Player Elimination • Gold Pot`;
 
       let step = 3;
       const showStep = (label, isGo = false) => {
         countdownNum.textContent = label;
-        countdownNum.style.animation = 'none';
-        void countdownNum.offsetWidth;
-        countdownNum.style.animation = '';
+        countdownNum.style.animation = 'none'; void countdownNum.offsetWidth; countdownNum.style.animation = '';
         sfx.playCountdownBeep(isGo);
       };
 
@@ -3263,40 +2975,30 @@
 
       countdownTimerId = setInterval(() => {
         step--;
-        if (step > 0) {
-          showStep(String(step), false);
-        } else if (step === 0) {
+        if (step > 0) showStep(String(step), false);
+        else if (step === 0) {
           showStep('GO!', true);
-          gameState = STATE_PLAYING;
-          launchFovPunch = 6.5;
-          sfx.playLaunch(0.8);
+          gameState = STATE_PLAYING; launchFovPunch = 6.5; sfx.playLaunch(0.8);
           spawnParticles(carX, 0.25, carZ + 0.9, 14, MAT.dust, 1.1);
           if (!hasDismissedSteerHint) steerHint.classList.add('visible');
+          updatePauseButtonVisibility();
         } else {
-          clearInterval(countdownTimerId);
-          countdownTimerId = null;
-          countdownOverlay.classList.remove('visible');
+          clearInterval(countdownTimerId); countdownTimerId = null; countdownOverlay.classList.remove('visible');
         }
       }, 850);
     }
 
     function getAliveMatchPlayers() {
       const alive = [];
-      for (const p of matchPlayers.values()) {
-        if (p.alive) alive.push(p);
-      }
+      for (const p of matchPlayers.values()) { if (p.alive) alive.push(p); }
       return alive;
     }
 
     function chooseNextSpectateTarget(dir = 1) {
       const alive = getAliveMatchPlayers().filter((p) => p.id !== myPlayerId);
-      if (alive.length === 0) {
-        spectateTargetId = null;
-        return;
-      }
+      if (alive.length === 0) { spectateTargetId = null; return; }
       let idx = alive.findIndex((p) => p.id === spectateTargetId);
-      if (idx === -1) idx = 0;
-      else idx = (idx + dir + alive.length) % alive.length;
+      idx = idx === -1 ? 0 : (idx + dir + alive.length) % alive.length;
       spectateTargetId = alive[idx].id;
       const target = alive[idx];
       specColorDot.style.background = SLOT_COLORS[target.slot].hex;
@@ -3309,10 +3011,7 @@
       const player = matchPlayers.get(playerId);
       if (!player || !player.alive) return;
 
-      player.alive = false;
-      elimCounter++;
-      player.elimOrder = elimCounter;
-
+      player.alive = false; elimCounter++; player.elimOrder = elimCounter;
       if (finalStats) {
         if (Number.isFinite(finalStats.distance)) player.distance = finalStats.distance;
         if (Number.isFinite(finalStats.gold)) player.gold = finalStats.gold;
@@ -3321,32 +3020,20 @@
 
       const aliveList = getAliveMatchPlayers();
       player.rank = aliveList.length + 1;
-
-      if (playerId !== myPlayerId) {
-        spawnParticles(player.ghostX, 0.6, player.ghostZ, 16, MAT.dust, 1.2);
-      }
+      if (playerId !== myPlayerId) spawnParticles(player.ghostX, 0.6, player.ghostZ, 16, MAT.dust, 1.2);
 
       updateHUD();
 
-      if (aliveList.length <= 1) {
-        finishMultiplayerMatch(aliveList[0] || null);
-        return;
-      }
-
-      if (gameState === STATE_SPECTATING && spectateTargetId === playerId) {
-        chooseNextSpectateTarget(1);
-      }
+      if (aliveList.length <= 1) { finishMultiplayerMatch(aliveList[0] || null); return; }
+      if (gameState === STATE_SPECTATING && spectateTargetId === playerId) chooseNextSpectateTarget(1);
     }
 
     function finishMultiplayerMatch(survivor) {
       if (mpMatchEnded) return;
-      mpMatchEnded = true;
-      gameState = STATE_GAMEOVER;
-      activeDragId = null;
-      steerHint.classList.remove('visible');
-      spectatorBanner.classList.remove('visible');
-      spectatorControls.classList.remove('visible');
-      countdownOverlay.classList.remove('visible');
+      mpMatchEnded = true; gameState = STATE_GAMEOVER; activeDragId = null;
+      steerHint.classList.remove('visible'); spectatorBanner.classList.remove('visible');
+      spectatorControls.classList.remove('visible'); countdownOverlay.classList.remove('visible');
+      updatePauseButtonVisibility();
 
       if (crashRetryTimerId) { clearInterval(crashRetryTimerId); crashRetryTimerId = null; }
 
@@ -3364,27 +3051,19 @@
       const localWon = winner && winner.id === myPlayerId;
 
       if (localWon) {
-        sfx.playWin();
-        spawnParticles(carX, 0.85, carZ - 1.0, 24, MAT.sparkle, 1.25);
-        totalGold += totalPot;
-        localStorage.setItem(TOTAL_GOLD_KEY, String(totalGold));
+        sfx.playWin(); spawnParticles(carX, 0.85, carZ - 1.0, 24, MAT.sparkle, 1.25);
+        totalGold += totalPot; localStorage.setItem(TOTAL_GOLD_KEY, String(totalGold));
       }
 
       const me = matchPlayers.get(myPlayerId);
-      if (me && me.score > bestScore) {
-        bestScore = me.score;
-        localStorage.setItem(BEST_SCORE_KEY, String(bestScore));
-      }
+      if (me && me.score > bestScore) { bestScore = me.score; localStorage.setItem(BEST_SCORE_KEY, String(bestScore)); }
       updateHomeBadges();
 
-      soloStatsWrap.style.display = 'none';
-      standingsList.classList.add('visible');
-      goBadge.classList.remove('new-best', 'win');
-      goFriendStatus.style.display = 'block';
+      soloStatsWrap.style.display = 'none'; standingsList.classList.add('visible');
+      goBadge.classList.remove('new-best', 'win'); goFriendStatus.style.display = 'block';
 
       if (localWon) {
-        goBadge.textContent = `🏆 YOU WIN +${totalPot} GOLD!`;
-        goBadge.classList.add('win');
+        goBadge.textContent = `🏆 YOU WIN +${totalPot} GOLD!`; goBadge.classList.add('win');
         goFriendStatus.textContent = `Last Car Standing • Winner Takes All (${totalPot} Gold Pot)`;
       } else {
         goBadge.textContent = `🏆 ${winner ? winner.name : 'WINNER'} WINS +${totalPot} GOLD!`;
@@ -3394,44 +3073,25 @@
       standingsList.innerHTML = '';
       const rankLabels = ['1st', '2nd', '3rd', '4th'];
       ranked.forEach((p, idx) => {
-        const row = document.createElement('div');
-        row.className = 'standing-row' + (idx === 0 ? ' winner' : '');
-
-        const left = document.createElement('div');
-        left.className = 'standing-left';
-        const rSpan = document.createElement('span');
-        rSpan.className = 'standing-rank';
+        const row = document.createElement('div'); row.className = 'standing-row' + (idx === 0 ? ' winner' : '');
+        const left = document.createElement('div'); left.className = 'standing-left';
+        const rSpan = document.createElement('span'); rSpan.className = 'standing-rank';
         rSpan.textContent = idx === 0 ? '🏆 1st' : (rankLabels[idx] || `${idx + 1}th`);
-        const dot = document.createElement('span');
-        dot.className = 'player-color-dot';
-        dot.style.background = SLOT_COLORS[p.slot].hex;
-        const nameEl = document.createElement('span');
-        nameEl.className = 'standing-name';
+        const dot = document.createElement('span'); dot.className = 'player-color-dot'; dot.style.background = SLOT_COLORS[p.slot].hex;
+        const nameEl = document.createElement('span'); nameEl.className = 'standing-name';
         nameEl.textContent = p.name + (p.id === myPlayerId ? ' (YOU)' : '');
         left.append(rSpan, dot, nameEl);
 
-        const right = document.createElement('div');
-        right.className = 'standing-right';
-        const scoreEl = document.createElement('span');
-        scoreEl.className = 'standing-score';
-        scoreEl.textContent = `${(p.score || 0).toLocaleString()} pts`;
-        const metaEl = document.createElement('span');
-        metaEl.className = 'standing-meta';
-        metaEl.textContent = idx === 0
-          ? `${p.distance}m • WON +${totalPot} 🪙`
-          : `${p.distance}m • Contributed ${p.gold} 🪙`;
+        const right = document.createElement('div'); right.className = 'standing-right';
+        const scoreEl = document.createElement('span'); scoreEl.className = 'standing-score'; scoreEl.textContent = `${(p.score || 0).toLocaleString()} pts`;
+        const metaEl = document.createElement('span'); metaEl.className = 'standing-meta';
+        metaEl.textContent = idx === 0 ? `${p.distance}m • WON +${totalPot} 🪙` : `${p.distance}m • Contributed ${p.gold} 🪙`;
         right.append(scoreEl, metaEl);
-
-        row.append(left, right);
-        standingsList.appendChild(row);
+        row.append(left, right); standingsList.appendChild(row);
       });
 
-      playAgainBtn.disabled = false;
-      playAgainBtn.textContent = 'PLAY AGAIN';
-
-      setTimeout(() => {
-        if (gameState === STATE_GAMEOVER) gameOverOverlay.classList.add('visible');
-      }, localWon ? 240 : 320);
+      playAgainBtn.disabled = false; playAgainBtn.textContent = 'PLAY AGAIN';
+      setTimeout(() => { if (gameState === STATE_GAMEOVER) gameOverOverlay.classList.add('visible'); }, localWon ? 240 : 320);
     }
 
     function triggerGameOver() {
@@ -3440,22 +3100,14 @@
         const me = matchPlayers.get(myPlayerId);
         if (me && !me.alive) return;
 
-        shakeTimer = 0.42;
-        crashBounceY = 0.65;
-        crashSpinY = (Math.random() < 0.5 ? 1 : -1) * 0.42;
-        activeDragId = null;
-        steerHint.classList.remove('visible');
+        shakeTimer = 0.42; crashBounceY = 0.65; crashSpinY = (Math.random() < 0.5 ? 1 : -1) * 0.42;
+        activeDragId = null; steerHint.classList.remove('visible');
 
-        sfx.playCrash();
-        spawnParticles(carX, 0.55, carZ - 0.6, 18, MAT.dust, 1.35);
+        sfx.playCrash(); spawnParticles(carX, 0.55, carZ - 0.6, 18, MAT.dust, 1.35);
 
         const distInt = Math.floor(distanceMeters);
         const totalScore = distInt * 10 + goldCount * 50;
-        if (me) {
-          me.distance = distInt;
-          me.gold = goldCount;
-          me.score = totalScore;
-        }
+        if (me) { me.distance = distInt; me.gold = goldCount; me.score = totalScore; }
 
         const crashPayload = { type: 'CRASHED', slot: mySlot, distance: distInt, gold: goldCount, score: totalScore };
         crashAckReceived = false;
@@ -3468,9 +3120,7 @@
         crashRetryTimerId = setInterval(() => {
           retries++;
           if (crashAckReceived || mpMatchEnded || !mpConnected || mpIntentionalClose || retries >= CRASH_MAX_RETRIES) {
-            clearInterval(crashRetryTimerId);
-            crashRetryTimerId = null;
-            return;
+            clearInterval(crashRetryTimerId); crashRetryTimerId = null; return;
           }
           publishEvent(crashPayload, 1);
           publishPos(Number(carX.toFixed(3)), Number(carZ.toFixed(3)), 0, 0, false, distInt, goldCount, totalScore);
@@ -3482,39 +3132,28 @@
         if (!mpMatchEnded && remainingAlive.length >= 2) {
           gameState = STATE_SPECTATING;
           spectatorBanner.textContent = `ELIMINATED — #${me ? me.rank : remainingAlive.length + 1} PLACE`;
-          spectatorBanner.classList.add('visible');
-          spectatorControls.classList.add('visible');
+          spectatorBanner.classList.add('visible'); spectatorControls.classList.add('visible');
           chooseNextSpectateTarget(1);
         }
         return;
       }
 
       gameState = STATE_GAMEOVER;
-      shakeTimer = 0.42;
-      crashBounceY = 0.65;
-      crashSpinY = (Math.random() < 0.5 ? 1 : -1) * 0.42;
-      activeDragId = null;
-      steerHint.classList.remove('visible');
+      updatePauseButtonVisibility();
+      shakeTimer = 0.42; crashBounceY = 0.65; crashSpinY = (Math.random() < 0.5 ? 1 : -1) * 0.42;
+      activeDragId = null; tapCandidateId = null; steerHint.classList.remove('visible');
 
-      sfx.playCrash();
-      spawnParticles(carX, 0.55, carZ - 0.6, 18, MAT.dust, 1.35);
+      sfx.playCrash(); spawnParticles(carX, 0.55, carZ - 0.6, 18, MAT.dust, 1.35);
 
       const distInt = Math.floor(distanceMeters);
       const totalScore = distInt * 10 + goldCount * 50;
       const isNewBest = totalScore > bestScore;
-      if (isNewBest) {
-        bestScore = totalScore;
-        localStorage.setItem(BEST_SCORE_KEY, String(bestScore));
-      }
-      totalGold += goldCount;
-      localStorage.setItem(TOTAL_GOLD_KEY, String(totalGold));
+      if (isNewBest) { bestScore = totalScore; localStorage.setItem(BEST_SCORE_KEY, String(bestScore)); }
+      totalGold += goldCount; localStorage.setItem(TOTAL_GOLD_KEY, String(totalGold));
       updateHomeBadges();
 
-      soloStatsWrap.style.display = 'block';
-      standingsList.classList.remove('visible');
-      goFriendStatus.style.display = 'none';
-      goBadge.classList.remove('new-best', 'win');
-      goScore.classList.remove('win');
+      soloStatsWrap.style.display = 'block'; standingsList.classList.remove('visible');
+      goFriendStatus.style.display = 'none'; goBadge.classList.remove('new-best', 'win'); goScore.classList.remove('win');
       goBadge.textContent = isNewBest ? '★ NEW BEST SCORE! ★' : 'CRASHED!';
       goBadge.classList.toggle('new-best', isNewBest);
       goScore.textContent = totalScore.toLocaleString();
@@ -3522,48 +3161,31 @@
       goGold.textContent = goldCount.toLocaleString();
       goSpeed.textContent = `${topSpeedKmh.toFixed(1)} km/h`;
       goBest.textContent = bestScore.toLocaleString();
-      playAgainBtn.disabled = false;
-      playAgainBtn.textContent = 'PLAY AGAIN';
+      playAgainBtn.disabled = false; playAgainBtn.textContent = 'PLAY AGAIN';
 
-      setTimeout(() => {
-        if (gameState === STATE_GAMEOVER) gameOverOverlay.classList.add('visible');
-      }, 280);
+      setTimeout(() => { if (gameState === STATE_GAMEOVER) gameOverOverlay.classList.add('visible'); }, 280);
     }
 
     function returnToSameRoomLobby() {
       if (crashRetryTimerId) { clearInterval(crashRetryTimerId); crashRetryTimerId = null; }
       if (countdownTimerId) { clearInterval(countdownTimerId); countdownTimerId = null; }
-      mpDuelStarted = false;
-      mpMatchEnded = false;
-      gameState = STATE_MENU;
+      mpDuelStarted = false; mpMatchEnded = false; gameState = STATE_MENU;
+      updatePauseButtonVisibility();
+      setupWorldForStart(); hud.classList.add('hidden');
+      mpAlivePill.classList.remove('visible'); mpPotPill.classList.remove('visible');
+      spectatorBanner.classList.remove('visible'); spectatorControls.classList.remove('visible');
+      gameOverOverlay.classList.remove('visible'); homeScreen.classList.remove('hidden');
 
-      setupWorldForStart();
-      hud.classList.add('hidden');
-      mpAlivePill.classList.remove('visible');
-      mpPotPill.classList.remove('visible');
-      spectatorBanner.classList.remove('visible');
-      spectatorControls.classList.remove('visible');
-      gameOverOverlay.classList.remove('visible');
-      homeScreen.classList.remove('hidden');
-
-      mpLobbyModal.classList.add('visible');
-      lobbyChoiceView.style.display = 'none';
-      lobbyJoinView.style.display = 'none';
-
+      mpLobbyModal.classList.add('visible'); lobbyChoiceView.style.display = 'none'; lobbyJoinView.style.display = 'none';
       if (mpRole === 'host') {
-        lobbyHostView.style.display = 'block';
-        lobbyWaitView.style.display = 'none';
-        hostStatus.classList.remove('error');
-        hostStatus.textContent = `Room ready! Code: ${currentRoomCode}`;
-        updateHostLobbyUI();
-        announceRoomNow();
+        lobbyHostView.style.display = 'block'; lobbyWaitView.style.display = 'none';
+        hostStatus.classList.remove('error'); hostStatus.textContent = `Room ready! Code: ${currentRoomCode}`;
+        updateHostLobbyUI(); announceRoomNow();
         if (lobbyAnnounceTimerId) clearInterval(lobbyAnnounceTimerId);
         lobbyAnnounceTimerId = setInterval(announceRoomNow, ROOM_ANNOUNCE_INTERVAL_MS);
       } else {
-        lobbyHostView.style.display = 'none';
-        lobbyWaitView.style.display = 'block';
-        waitStatus.classList.remove('error');
-        waitStatus.textContent = `Waiting for ${currentHostName} to start...`;
+        lobbyHostView.style.display = 'none'; lobbyWaitView.style.display = 'block';
+        waitStatus.classList.remove('error'); waitStatus.textContent = `Waiting for ${currentHostName} to start...`;
         updateGuestWaitingUI();
       }
     }
@@ -3574,12 +3196,8 @@
       hudGold.textContent = goldCount;
 
       if (isMultiplayer) {
-        let aliveCount = 0;
-        let potSum = 0;
-        for (const p of matchPlayers.values()) {
-          if (p.alive) aliveCount++;
-          potSum += (p.gold || 0);
-        }
+        let aliveCount = 0; let potSum = 0;
+        for (const p of matchPlayers.values()) { if (p.alive) aliveCount++; potSum += (p.gold || 0); }
         hudAlive.textContent = `${aliveCount}/${matchPlayers.size}`;
         hudPot.textContent = potSum;
       }
@@ -3592,7 +3210,7 @@
     }
 
     // =========================================================================
-    // UI BUTTONS & TOUCH-DRAG STEERING HANDLERS
+    // UI BUTTONS, DOUBLE-TAP PAUSE GUARD & TOUCH-DRAG STEERING HANDLERS
     // =========================================================================
     function isInteractiveControl(target) {
       return target && target.closest && target.closest('button, input, .modal-card');
@@ -3629,13 +3247,8 @@
       sfx.unlock(); sfx.playClick();
       const code = hostCodeDisplay.textContent;
       if (!code || code === '----') return;
-      try {
-        await navigator.clipboard.writeText(code);
-        copyCodeBtn.textContent = 'COPIED!';
-        setTimeout(() => { copyCodeBtn.textContent = 'COPY'; }, 1500);
-      } catch (e) {
-        copyCodeBtn.textContent = code;
-      }
+      try { await navigator.clipboard.writeText(code); copyCodeBtn.textContent = 'COPIED!'; setTimeout(() => { copyCodeBtn.textContent = 'COPY'; }, 1500); }
+      catch (e) { copyCodeBtn.textContent = code; }
     });
 
     hostCancelBtn.addEventListener('click', () => { sfx.unlock(); sfx.playClick(); cleanupMqtt(true); showLobbyChoiceView(); });
@@ -3656,9 +3269,8 @@
     playAgainBtn.addEventListener('click', () => {
       sfx.unlock(); sfx.playClick();
       if (isMultiplayer) {
-        if (mqttClient && mqttClient.connected) {
-          returnToSameRoomLobby();
-        } else {
+        if (mqttClient && mqttClient.connected) returnToSameRoomLobby();
+        else {
           isMultiplayer = false; setupWorldForStart(); gameOverOverlay.classList.remove('visible');
           hud.classList.add('hidden'); homeScreen.classList.remove('hidden'); openLobbyModal();
         }
@@ -3673,15 +3285,33 @@
     document.addEventListener('pointerdown', (e) => {
       if (isInteractiveControl(e.target)) return;
       sfx.unlock();
+
       if (gameState === STATE_LAUNCH && !autoLaunching) {
         isPulling = true; activeDragId = e.pointerId; pullStartY = e.clientY;
         pullStartTime = performance.now(); pullPower = 0.05; powerFill.style.width = '5%';
-      } else if (gameState === STATE_PLAYING) {
-        activeDragId = e.pointerId; lastDragX = e.clientX;
+      } else if (gameState === STATE_PLAYING || gameState === STATE_PAUSED) {
+        if (gameState === STATE_PLAYING) {
+          activeDragId = e.pointerId;
+          lastDragX = e.clientX;
+        }
+        // Track potential stationary tap for Single-Player Double-Tap Pause
+        if (!isMultiplayer && tapCandidateId === null) {
+          tapCandidateId = e.pointerId;
+          tapStartX = e.clientX;
+          tapStartY = e.clientY;
+          tapStartTime = performance.now();
+          tapMoved = false;
+        }
       }
     });
 
     window.addEventListener('pointermove', (e) => {
+      // Disqualify tap if finger moves >= 12px (steering swipe)
+      if (e.pointerId === tapCandidateId && !tapMoved) {
+        const dist = Math.hypot(e.clientX - tapStartX, e.clientY - tapStartY);
+        if (dist >= 12) tapMoved = true;
+      }
+
       if (e.pointerId !== activeDragId) return;
       if (gameState === STATE_LAUNCH && isPulling) {
         const dy = Math.max(0, e.clientY - pullStartY);
@@ -3702,6 +3332,24 @@
     });
 
     function handlePointerUp(e) {
+      // Check valid stationary quick tap for Single-Player Double-Tap Pause
+      if (e.pointerId === tapCandidateId) {
+        const now = performance.now();
+        const totalMove = Math.hypot(e.clientX - tapStartX, e.clientY - tapStartY);
+        const holdDuration = now - tapStartTime;
+        tapCandidateId = null;
+
+        if (!isMultiplayer && (gameState === STATE_PLAYING || gameState === STATE_PAUSED) && !tapMoved && totalMove < 12 && holdDuration < 260) {
+          if (now - lastValidTapTime <= 300) {
+            lastValidTapTime = 0;
+            sfx.playClick();
+            toggleSoloPause();
+          } else {
+            lastValidTapTime = now;
+          }
+        }
+      }
+
       if (e.pointerId !== activeDragId) return;
       activeDragId = null;
       if (gameState === STATE_LAUNCH && isPulling) {
@@ -3719,6 +3367,16 @@
 
     window.addEventListener('keydown', (e) => {
       sfx.unlock();
+      // Escape or P toggles Pause exclusively in Single-Player active gameplay
+      if ((e.code === 'Escape' || e.code === 'KeyP') && !isMultiplayer && (gameState === STATE_PLAYING || gameState === STATE_PAUSED)) {
+        if (document.activeElement !== nameInput && document.activeElement !== joinCodeInput) {
+          e.preventDefault();
+          sfx.playClick();
+          toggleSoloPause();
+          return;
+        }
+      }
+
       if (e.code === 'ArrowLeft' || e.code === 'KeyA') { keys.left = true; if (gameState === STATE_PLAYING) dismissSteerHint(); }
       if (e.code === 'ArrowRight' || e.code === 'KeyD') { keys.right = true; if (gameState === STATE_PLAYING) dismissSteerHint(); }
       if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'Enter') {
@@ -3778,7 +3436,7 @@
     }
 
     // =========================================================================
-    // MAIN GAME LOOP (60fps Clamped deltaTime <= 0.05s)
+    // MAIN GAME LOOP (Clean Freeze when STATE_PAUSED)
     // =========================================================================
     let lastTime = performance.now();
     let totalTime = 0;
@@ -3788,6 +3446,13 @@
       requestAnimationFrame(animate);
       const rawDt = (now - lastTime) * 0.001;
       lastTime = now;
+
+      // Freeze entire simulation & time accumulation cleanly while paused
+      if (gameState === STATE_PAUSED) {
+        renderer.render(scene, camera);
+        return;
+      }
+
       const dt = Math.min(Math.max(rawDt, 0), 0.05);
       totalTime += dt;
 
