@@ -28,121 +28,58 @@
       --shadow: 0 8px 24px rgba(74, 46, 28, 0.16);
     }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-      -webkit-user-select: none;
-    }
-
-    input {
-      user-select: text;
-      -webkit-user-select: text;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+    input { user-select: text; -webkit-user-select: text; }
 
     html, body, #game-container {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100vh;
-      height: 100dvh;
-      overflow: hidden;
-      overscroll-behavior: none;
-      background: #fdebd3;
+      margin: 0; padding: 0; width: 100%; height: 100vh; height: 100dvh;
+      overflow: hidden; overscroll-behavior: none; background: #fdebd3;
       font-family: ui-rounded, 'SF Pro Rounded', 'Nunito', 'Segoe UI', system-ui, -apple-system, sans-serif;
-      color: var(--ink);
-      touch-action: none;
-      user-select: none;
-      -webkit-user-select: none;
+      color: var(--ink); touch-action: none; user-select: none; -webkit-user-select: none;
     }
 
     #game-container { position: relative; }
+    #game-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 
-    #game-canvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      display: block;
-      touch-action: none;
-    }
-
-    /* Top-Right Pause, Fullscreen & Sound Controls */
+    /* Top-Right Controls */
     .top-right-controls {
-      position: fixed;
-      top: max(12px, env(safe-area-inset-top));
-      right: max(12px, env(safe-area-inset-right));
-      z-index: 70;
-      display: flex;
-      align-items: center;
-      gap: 8px;
+      position: fixed; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right));
+      z-index: 70; display: flex; align-items: center; gap: 8px;
     }
 
     .icon-btn {
-      background: var(--glass);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border: 2px solid rgba(255, 255, 255, 0.85);
-      border-radius: 16px;
-      width: 42px;
-      height: 42px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 18px;
-      font-weight: 900;
-      cursor: pointer;
-      box-shadow: var(--shadow);
-      color: var(--ink);
-      padding: 0;
-      line-height: 1;
+      background: var(--glass); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      border: 2px solid rgba(255, 255, 255, 0.85); border-radius: 16px; width: 42px; height: 42px;
+      display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 900;
+      cursor: pointer; box-shadow: var(--shadow); color: var(--ink); padding: 0; line-height: 1;
       transition: transform 0.1s ease, background 0.15s ease;
     }
     .icon-btn:active { transform: scale(0.92); }
     .icon-btn.is-active { background: rgba(255, 247, 235, 0.96); color: var(--coral); border-color: var(--coral); }
     #pause-btn { font-size: 14px; letter-spacing: -1px; }
 
-    /* Gameplay HUD */
+    /* HUD */
     #hud {
-      position: fixed;
-      top: max(12px, env(safe-area-inset-top));
-      left: max(12px, env(safe-area-inset-left));
+      position: fixed; top: max(12px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left));
       right: calc(max(12px, env(safe-area-inset-right)) + 52px);
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-      pointer-events: none;
-      z-index: 12;
-      transition: opacity 0.25s ease, visibility 0.25s ease;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
+      pointer-events: none; z-index: 12; transition: opacity 0.25s ease, visibility 0.25s ease;
     }
     #hud.has-fs, #hud.has-pause { right: calc(max(12px, env(safe-area-inset-right)) + 102px); }
     #hud.has-fs.has-pause { right: calc(max(12px, env(safe-area-inset-right)) + 152px); }
     #hud.hidden { opacity: 0; visibility: hidden; }
 
     .hud-group { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
-
     .pill {
-      background: var(--cream-soft);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border: 2px solid rgba(255, 255, 255, 0.82);
-      border-radius: 18px;
-      padding: 6px 11px;
-      box-shadow: var(--shadow);
-      display: flex;
-      align-items: center;
-      gap: 7px;
+      background: var(--cream-soft); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      border: 2px solid rgba(255, 255, 255, 0.82); border-radius: 18px; padding: 6px 11px;
+      box-shadow: var(--shadow); display: flex; align-items: center; gap: 7px;
     }
-
     .speed-pill { padding: 5px 11px 5px 7px; }
     .ring-wrap { position: relative; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .ring-svg { width: 36px; height: 36px; transform: rotate(-90deg); }
     .ring-bg { fill: none; stroke: rgba(61, 44, 36, 0.12); stroke-width: 4.5; }
-    .ring-fg {
-      fill: none; stroke: var(--coral); stroke-width: 4.5; stroke-linecap: round;
-      stroke-dasharray: 100.53; stroke-dashoffset: 100.53; transition: stroke 0.2s ease;
-    }
+    .ring-fg { fill: none; stroke: var(--coral); stroke-width: 4.5; stroke-linecap: round; stroke-dasharray: 100.53; stroke-dashoffset: 100.53; transition: stroke 0.2s ease; }
     .ring-text { position: absolute; font-size: 9.5px; font-weight: 800; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 
     .stat-col { display: flex; flex-direction: column; line-height: 1.05; }
@@ -161,77 +98,53 @@
     .mp-alive-pill { background: rgba(217, 252, 248, 0.92); border-color: rgba(46, 196, 182, 0.65); }
     .mp-pot-pill { background: rgba(255, 245, 209, 0.94); border-color: rgba(245, 180, 0, 0.55); }
 
-    .conn-dot {
-      width: 10px; height: 10px; border-radius: 50%; border: 2px solid #fff;
-      background: #22c55e; box-shadow: 0 0 8px rgba(34, 197, 94, 0.7); flex-shrink: 0;
-    }
+    .conn-dot { width: 10px; height: 10px; border-radius: 50%; border: 2px solid #fff; background: #22c55e; box-shadow: 0 0 8px rgba(34, 197, 94, 0.7); flex-shrink: 0; }
     .conn-dot.reconnecting { background: #f59e0b; box-shadow: 0 0 8px rgba(245, 158, 11, 0.8); }
     .conn-dot.disconnected { background: #ef4444; box-shadow: 0 0 8px rgba(239, 68, 68, 0.8); }
 
-    /* Spectator Mode UI */
+    /* Spectator UI */
     #spectator-banner {
-      position: fixed;
-      top: calc(max(12px, env(safe-area-inset-top)) + 58px);
-      left: 50%; transform: translateX(-50%);
-      z-index: 18; pointer-events: none;
-      background: rgba(61, 44, 36, 0.86); color: #fff;
-      border: 2px solid rgba(255, 255, 255, 0.85); border-radius: 999px;
-      padding: 6px 18px; font-size: 12px; font-weight: 900; letter-spacing: 0.08em;
-      text-transform: uppercase; white-space: nowrap; box-shadow: var(--shadow);
-      opacity: 0; visibility: hidden; transition: opacity 0.22s ease;
+      position: fixed; top: calc(max(12px, env(safe-area-inset-top)) + 58px); left: 50%; transform: translateX(-50%);
+      z-index: 18; pointer-events: none; background: rgba(61, 44, 36, 0.86); color: #fff;
+      border: 2px solid rgba(255, 255, 255, 0.85); border-radius: 999px; padding: 6px 18px;
+      font-size: 12px; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap;
+      box-shadow: var(--shadow); opacity: 0; visibility: hidden; transition: opacity 0.22s ease;
     }
     #spectator-banner.visible { opacity: 1; visibility: visible; }
 
     #spectator-controls {
-      position: fixed;
-      left: max(14px, env(safe-area-inset-left));
-      right: max(14px, env(safe-area-inset-right));
-      bottom: max(18px, env(safe-area-inset-bottom) + 14px);
-      z-index: 18; display: flex; align-items: center; justify-content: space-between;
-      gap: 10px; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity 0.22s ease;
+      position: fixed; left: max(14px, env(safe-area-inset-left)); right: max(14px, env(safe-area-inset-right));
+      bottom: max(18px, env(safe-area-inset-bottom) + 14px); z-index: 18; display: flex; align-items: center;
+      justify-content: space-between; gap: 10px; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity 0.22s ease;
     }
     #spectator-controls.visible { opacity: 1; visibility: visible; }
 
     .spec-nav-btn {
-      pointer-events: auto;
-      border: 2.5px solid rgba(255, 255, 255, 0.9); border-radius: 18px;
+      pointer-events: auto; border: 2.5px solid rgba(255, 255, 255, 0.9); border-radius: 18px;
       background: rgba(255, 247, 235, 0.88); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-      color: var(--ink); font-family: inherit; font-size: 13px; font-weight: 900;
-      padding: 12px 16px; cursor: pointer; box-shadow: var(--shadow);
+      color: var(--ink); font-family: inherit; font-size: 13px; font-weight: 900; padding: 12px 16px; cursor: pointer; box-shadow: var(--shadow);
     }
     .spec-nav-btn:active { transform: scale(0.94); }
 
     .spec-label {
       background: rgba(255, 247, 235, 0.9); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-      border: 2px solid #fff; border-radius: 999px; padding: 8px 16px;
-      font-size: 12px; font-weight: 900; letter-spacing: 0.04em; color: var(--ink);
-      text-transform: uppercase; box-shadow: var(--shadow);
+      border: 2px solid #fff; border-radius: 999px; padding: 8px 16px; font-size: 12px; font-weight: 900;
+      letter-spacing: 0.04em; color: var(--ink); text-transform: uppercase; box-shadow: var(--shadow);
       display: flex; align-items: center; gap: 7px; white-space: nowrap;
     }
 
-    .player-color-dot {
-      width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid #fff;
-      flex-shrink: 0; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
-    }
+    .player-color-dot { width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid #fff; flex-shrink: 0; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2); }
 
     /* Home Screen */
     #home-screen {
-      position: fixed;
-      inset: 0;
-      z-index: 25;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      align-items: center;
+      position: fixed; inset: 0; z-index: 25; display: flex; flex-direction: column; justify-content: space-between; align-items: center;
       padding: max(18px, env(safe-area-inset-top) + 10px) max(16px, env(safe-area-inset-right) + 6px) max(22px, env(safe-area-inset-bottom) + 14px) max(16px, env(safe-area-inset-left) + 6px);
       background: radial-gradient(circle at 50% 45%, rgba(255, 247, 235, 0.04) 0%, rgba(253, 235, 211, 0.24) 100%);
-      pointer-events: auto; opacity: 1; visibility: visible;
-      transition: opacity 0.35s ease, visibility 0.35s ease;
+      pointer-events: auto; opacity: 1; visibility: visible; transition: opacity 0.35s ease, visibility 0.35s ease;
     }
     #home-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
 
     .home-top { display: flex; flex-direction: column; align-items: center; gap: 9px; margin-top: min(1.5vh, 12px); }
-
     .logo-card {
       text-align: center; background: var(--glass); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
       padding: 11px 26px; border-radius: 26px; border: 2.5px solid rgba(255, 255, 255, 0.85);
@@ -239,10 +152,7 @@
     }
     @keyframes titleFloat { 0%, 100% { transform: translateY(0px) rotate(-0.6deg); } 50% { transform: translateY(-5px) rotate(0.6deg); } }
 
-    .logo-title {
-      margin: 0; font-size: clamp(30px, 7.5vw, 50px); font-weight: 900; line-height: 1;
-      letter-spacing: -0.03em; color: var(--coral); text-shadow: 0 3px 0 #fff, 0 6px 14px rgba(217, 74, 56, 0.22);
-    }
+    .logo-title { margin: 0; font-size: clamp(30px, 7.5vw, 50px); font-weight: 900; line-height: 1; letter-spacing: -0.03em; color: var(--coral); text-shadow: 0 3px 0 #fff, 0 6px 14px rgba(217, 74, 56, 0.22); }
     .logo-sub { margin: 4px 0 0; font-size: 11px; font-weight: 800; color: var(--ink-soft); letter-spacing: 0.12em; text-transform: uppercase; }
 
     .home-badges { display: flex; align-items: center; justify-content: center; gap: 7px; flex-wrap: wrap; }
@@ -257,107 +167,36 @@
     .name-badge-btn { cursor: pointer; font-family: inherit; transition: transform 0.1s ease; }
     .name-badge-btn:active { transform: scale(0.95); }
 
-    /* Home Bottom Container: TOP 3 Card + Main Buttons */
-    .home-bottom-area {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 11px;
-      width: 100%;
-      max-width: 320px;
-    }
+    .home-bottom-area { display: flex; flex-direction: column; align-items: center; gap: 11px; width: 100%; max-width: 320px; }
 
     /* Compact Frosted-Glass TOP 3 Leaderboard Card */
     .top3-card {
-      width: 100%;
-      background: var(--glass);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 2px solid rgba(255, 255, 255, 0.85);
-      border-radius: 22px;
-      padding: 9px 12px;
+      width: 100%; background: var(--glass); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border: 2px solid rgba(255, 255, 255, 0.85); border-radius: 22px; padding: 9px 12px;
       box-shadow: 0 10px 26px rgba(74, 46, 28, 0.14);
     }
-
     .top3-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 11px;
-      font-weight: 900;
-      color: var(--ink-soft);
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      margin-bottom: 6px;
-      padding: 0 2px;
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 11px; font-weight: 900; color: var(--ink-soft); letter-spacing: 0.08em; text-transform: uppercase;
+      margin-bottom: 6px; padding: 0 2px;
     }
+    .top3-sync-pill { display: flex; align-items: center; gap: 5px; font-size: 9.5px; font-weight: 900; color: var(--ink-soft); }
+    .top3-sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #9ca3af; transition: background 0.25s ease, box-shadow 0.25s ease; }
+    .top3-sync-dot.live { background: #22c55e; box-shadow: 0 0 7px rgba(34, 197, 94, 0.8); }
 
-    .top3-sync-pill {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 9.5px;
-      font-weight: 800;
-      color: var(--ink-soft);
-    }
-    .top3-sync-dot {
-      width: 7px; height: 7px; border-radius: 50%; background: #f59e0b;
-    }
-    .top3-sync-dot.live { background: #22c55e; box-shadow: 0 0 6px rgba(34, 197, 94, 0.7); }
-
-    .top3-rows {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
+    .top3-rows { display: flex; flex-direction: column; gap: 4px; }
     .top3-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: rgba(255, 255, 255, 0.72);
-      border: 1.5px solid rgba(255, 255, 255, 0.9);
-      border-radius: 12px;
-      padding: 4px 10px;
-      font-size: 12.5px;
-      font-weight: 900;
-      color: var(--ink);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: rgba(255, 255, 255, 0.72); border: 1.5px solid rgba(255, 255, 255, 0.9);
+      border-radius: 12px; padding: 4px 10px; font-size: 12.5px; font-weight: 900; color: var(--ink);
     }
-
-    .top3-row.is-me {
-      background: rgba(255, 240, 189, 0.92);
-      border-color: rgba(245, 180, 0, 0.65);
-    }
-
-    .top3-left {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      min-width: 0;
-    }
-
+    .top3-row.is-me { background: rgba(255, 240, 189, 0.92); border-color: rgba(245, 180, 0, 0.65); }
+    .top3-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
     .top3-medal { flex-shrink: 0; font-size: 13px; }
+    .top3-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 155px; }
+    .top3-score { font-variant-numeric: tabular-nums; color: var(--coral-dark); flex-shrink: 0; }
 
-    .top3-name {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 155px;
-    }
-
-    .top3-score {
-      font-variant-numeric: tabular-nums;
-      color: var(--coral-dark);
-      flex-shrink: 0;
-    }
-
-    .home-btns-col {
-      display: flex;
-      flex-direction: column;
-      gap: 11px;
-      width: 100%;
-    }
+    .home-btns-col { display: flex; flex-direction: column; gap: 11px; width: 100%; }
 
     .play-btn {
       width: 100%; border: 3px solid rgba(255, 255, 255, 0.92); border-radius: 24px;
@@ -380,7 +219,7 @@
     }
     .mp-home-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--teal-dark), 0 5px 12px rgba(36, 180, 167, 0.25); }
 
-    /* Glass Modals & Pause Overlay */
+    /* Modals & Pause Overlay */
     .modal-backdrop {
       position: fixed; inset: 0; z-index: 50; background: rgba(61, 44, 36, 0.38);
       backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px);
@@ -428,10 +267,7 @@
     }
     .name-input:focus { border-color: var(--coral); }
 
-    .seg-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      background: rgba(61, 44, 36, 0.06); padding: 6px; border-radius: 18px; margin-bottom: 10px;
-    }
+    .seg-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: rgba(61, 44, 36, 0.06); padding: 6px; border-radius: 18px; margin-bottom: 10px; }
     .seg-lbl { font-size: 11px; font-weight: 900; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.06em; padding-left: 8px; }
     .seg-btns { display: flex; gap: 5px; }
     .seg-btn { border: none; border-radius: 13px; background: transparent; color: var(--ink-soft); font-family: inherit; font-size: 14px; font-weight: 900; padding: 7px 14px; cursor: pointer; }
@@ -445,7 +281,6 @@
     .room-code-meta { text-align: left; }
     .room-code-title { font-size: 11px; font-weight: 800; color: var(--ink-soft); text-transform: uppercase; }
     .room-code-val { font-size: 30px; font-weight: 900; letter-spacing: 0.16em; color: var(--teal-dark); font-variant-numeric: tabular-nums; line-height: 1.05; }
-
     .copy-btn { border: none; border-radius: 13px; background: #e6fbf9; color: var(--teal-dark); font-family: inherit; font-size: 13px; font-weight: 900; padding: 10px 14px; cursor: pointer; }
     .copy-btn:active { transform: scale(0.94); }
 
@@ -566,19 +401,11 @@
     .go-badge.win { background: var(--win-bg); color: var(--win-ink); }
 
     .top3-record-badge {
-      display: none;
-      margin: 0 auto 8px;
-      width: fit-content;
-      background: linear-gradient(135deg, #ffe066, #ffb703);
-      color: #4a2e10;
-      font-size: 12px;
-      font-weight: 900;
-      padding: 5px 14px;
-      border-radius: 999px;
-      border: 2px solid #fff;
-      box-shadow: 0 6px 16px rgba(245, 180, 0, 0.35);
-      letter-spacing: 0.05em;
-      animation: countPop 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      display: none; margin: 0 auto 8px; width: fit-content;
+      background: linear-gradient(135deg, #ffe066, #ffb703); color: #4a2e10;
+      font-size: 12px; font-weight: 900; padding: 5px 14px; border-radius: 999px;
+      border: 2px solid #fff; box-shadow: 0 6px 16px rgba(245, 180, 0, 0.35);
+      letter-spacing: 0.05em; animation: countPop 0.55s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .top3-record-badge.visible { display: inline-block; }
 
@@ -616,7 +443,6 @@
     }
     .play-again-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--coral-dark); }
 
-    /* Landscape & Short Screen Responsive Polish */
     @media (max-height: 540px) {
       #home-screen { padding-top: max(8px, env(safe-area-inset-top)); padding-bottom: max(12px, env(safe-area-inset-bottom) + 6px); }
       .home-top { margin-top: 0; gap: 5px; }
@@ -624,12 +450,7 @@
       .logo-title { font-size: clamp(22px, 5vw, 32px); }
       .logo-sub { font-size: 9.5px; margin-top: 2px; }
       .glass-badge { padding: 4px 10px; font-size: 11px; }
-      .home-bottom-area {
-        flex-direction: row;
-        align-items: stretch;
-        max-width: 560px;
-        gap: 10px;
-      }
+      .home-bottom-area { flex-direction: row; align-items: stretch; max-width: 560px; gap: 10px; }
       .top3-card { flex: 1.15; padding: 7px 10px; border-radius: 18px; }
       .top3-header { margin-bottom: 4px; font-size: 10px; }
       .top3-row { padding: 3px 8px; font-size: 11.5px; }
@@ -714,18 +535,9 @@
         <h2 class="modal-title">PAUSED</h2>
         <p class="modal-sub">Take a breather — your tiny car is parked safely</p>
         <div class="pause-stats-row">
-          <div class="pause-stat">
-            <div class="pause-stat-val" id="pause-score">0</div>
-            <div class="pause-stat-lbl">Score</div>
-          </div>
-          <div class="pause-stat">
-            <div class="pause-stat-val" id="pause-dist">0 m</div>
-            <div class="pause-stat-lbl">Distance</div>
-          </div>
-          <div class="pause-stat">
-            <div class="pause-stat-val" id="pause-gold">0</div>
-            <div class="pause-stat-lbl">Gold</div>
-          </div>
+          <div class="pause-stat"><div class="pause-stat-val" id="pause-score">0</div><div class="pause-stat-lbl">Score</div></div>
+          <div class="pause-stat"><div class="pause-stat-val" id="pause-dist">0 m</div><div class="pause-stat-lbl">Distance</div></div>
+          <div class="pause-stat"><div class="pause-stat-val" id="pause-gold">0</div><div class="pause-stat-lbl">Gold</div></div>
         </div>
         <div class="modal-stack">
           <button class="ui-btn ui-btn-coral" id="resume-btn">▶ RESUME</button>
@@ -735,7 +547,7 @@
       </div>
     </div>
 
-    <!-- Spectator Mode Banner & Controls -->
+    <!-- Spectator Mode UI -->
     <div id="spectator-banner">ELIMINATED — #2 PLACE</div>
     <div id="spectator-controls">
       <button class="spec-nav-btn" id="spec-prev-btn">◀ PREV</button>
@@ -792,7 +604,7 @@
       </div>
     </div>
 
-    <!-- First-Time / Edit Player Name Modal -->
+    <!-- Player Name Modal -->
     <div class="modal-backdrop" id="name-modal">
       <div class="modal-card">
         <h2 class="modal-title" id="name-modal-title">WELCOME TO TINY DASH!</h2>
@@ -806,7 +618,7 @@
       </div>
     </div>
 
-    <!-- Multiplayer Mode Select Modal -->
+    <!-- Multiplayer Mode Modal -->
     <div class="modal-backdrop" id="mp-mode-modal">
       <div class="modal-card">
         <h2 class="modal-title">MULTIPLAYER</h2>
@@ -853,10 +665,7 @@
           </div>
 
           <div class="roster-box">
-            <div class="roster-head">
-              <span>Players in Room</span>
-              <span id="host-count-badge">1/2</span>
-            </div>
+            <div class="roster-head"><span>Players in Room</span><span id="host-count-badge">1/2</span></div>
             <div class="roster-list" id="host-roster-list"></div>
           </div>
 
@@ -897,10 +706,7 @@
           </div>
 
           <div class="roster-box">
-            <div class="roster-head">
-              <span>Connected Racers</span>
-              <span>Ready</span>
-            </div>
+            <div class="roster-head"><span>Connected Racers</span><span>Ready</span></div>
             <div class="roster-list" id="wait-roster-list"></div>
           </div>
 
@@ -922,7 +728,7 @@
       </div>
     </div>
 
-    <!-- 3 - 2 - 1 - GO! Countdown Overlay -->
+    <!-- Countdown Overlay -->
     <div id="countdown-overlay">
       <div class="countdown-num" id="countdown-num">3</div>
       <div class="countdown-sub" id="countdown-sub">Get Ready!</div>
@@ -933,28 +739,18 @@
     <!-- Solo Launch UI -->
     <div id="launch-ui" class="hidden">
       <div class="launch-prompt">
-        <div class="launch-prompt-title">
-          <span class="pull-arrow">⬇</span>
-          <span>PULL BACK &amp; RELEASE</span>
-          <span class="pull-arrow">⬇</span>
-        </div>
-        <div class="power-bar-track">
-          <div class="power-bar-fill" id="power-fill"></div>
-        </div>
+        <div class="launch-prompt-title"><span class="pull-arrow">⬇</span><span>PULL BACK &amp; RELEASE</span><span class="pull-arrow">⬇</span></div>
+        <div class="power-bar-track"><div class="power-bar-fill" id="power-fill"></div></div>
         <div class="launch-sub">Drag down anywhere to stretch slingshot (or tap to boost!)</div>
       </div>
     </div>
 
     <div id="steer-hint">
-      <div class="steer-hint-icon">
-        <span>◀</span>
-        <span class="swipe-finger">👆</span>
-        <span>▶</span>
-      </div>
+      <div class="steer-hint-icon"><span>◀</span><span class="swipe-finger">👆</span><span>▶</span></div>
       <span class="steer-hint-text">Swipe to Steer</span>
     </div>
 
-    <!-- Game Over / Final Standings Overlay -->
+    <!-- Game Over / Final Standings -->
     <div id="gameover-overlay">
       <div class="gameover-card">
         <div class="go-badge" id="go-badge">CRASHED!</div>
@@ -965,22 +761,10 @@
           <div class="go-score-label">Total Score</div>
           <div class="go-score-value" id="go-score">0</div>
           <div class="go-grid">
-            <div class="go-stat">
-              <div class="go-stat-val" id="go-dist">0 m</div>
-              <div class="go-stat-lbl">Distance</div>
-            </div>
-            <div class="go-stat">
-              <div class="go-stat-val" id="go-gold">0</div>
-              <div class="go-stat-lbl">Gold Collected</div>
-            </div>
-            <div class="go-stat">
-              <div class="go-stat-val" id="go-speed">30.0 km/h</div>
-              <div class="go-stat-lbl">Top Speed</div>
-            </div>
-            <div class="go-stat">
-              <div class="go-stat-val" id="go-best">0</div>
-              <div class="go-stat-lbl">Best Score</div>
-            </div>
+            <div class="go-stat"><div class="go-stat-val" id="go-dist">0 m</div><div class="go-stat-lbl">Distance</div></div>
+            <div class="go-stat"><div class="go-stat-val" id="go-gold">0</div><div class="go-stat-lbl">Gold Collected</div></div>
+            <div class="go-stat"><div class="go-stat-val" id="go-speed">30.0 km/h</div><div class="go-stat-lbl">Top Speed</div></div>
+            <div class="go-stat"><div class="go-stat-val" id="go-best">0</div><div class="go-stat-lbl">Best Score</div></div>
           </div>
         </div>
 
@@ -1014,6 +798,7 @@
     const PLAYER_NAME_KEY = 'tiny_dash_player_name_v1';
     const TOP3_STORAGE_KEY = 'tinydash_top3';
     const LEADERBOARD_TOPIC = 'tinydash/leaderboard/top3';
+    const LEADERBOARD_PING_TOPIC = 'tinydash/leaderboard/ping';
 
     const SLOT_COLORS = {
       1: { name: 'Cyan',    hex: '#2ec4b6', tagBg: 'rgba(29, 154, 142, 0.92)',  body: 0x4ef0e3, emissive: 0x2ec4b6, accent: 0xd9fffb },
@@ -1059,8 +844,7 @@
     function mulberry32(seed) {
       let a = seed >>> 0;
       return function () {
-        a |= 0;
-        a = (a + 0x6d2b79f5) | 0;
+        a |= 0; a = (a + 0x6d2b79f5) | 0;
         let t = Math.imul(a ^ (a >>> 15), 1 | a);
         t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
         return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
@@ -1070,9 +854,7 @@
     function generateRoomCode() {
       const letters = 'ABCDEFGHJKMNPQRSTUVWXYZ';
       let code = '';
-      for (let i = 0; i < 4; i++) {
-        code += letters[Math.floor(Math.random() * letters.length)];
-      }
+      for (let i = 0; i < 4; i++) code += letters[Math.floor(Math.random() * letters.length)];
       return code;
     }
 
@@ -1208,9 +990,7 @@
       (rootEl.requestFullscreen || rootEl.webkitRequestFullscreen)
     );
 
-    function getFullscreenElement() {
-      return document.fullscreenElement || document.webkitFullscreenElement || null;
-    }
+    function getFullscreenElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
 
     function syncFullscreenUI() {
       if (!isFullscreenSupported) return;
@@ -1222,10 +1002,8 @@
     if (isFullscreenSupported) {
       fsBtn.style.display = 'flex';
       hud.classList.add('has-fs');
-
       fsBtn.addEventListener('click', async (e) => {
-        e.stopPropagation();
-        sfx.unlock(); sfx.playClick();
+        e.stopPropagation(); sfx.unlock(); sfx.playClick();
         try {
           if (!getFullscreenElement()) {
             if (rootEl.requestFullscreen) await rootEl.requestFullscreen({ navigationUI: 'hide' });
@@ -1236,7 +1014,6 @@
           }
         } catch (err) {}
       });
-
       document.addEventListener('fullscreenchange', () => { syncFullscreenUI(); updateCameraProjection(); });
       document.addEventListener('webkitfullscreenchange', () => { syncFullscreenUI(); updateCameraProjection(); });
     } else {
@@ -1249,100 +1026,54 @@
     // =========================================================================
     class SoundEngine {
       constructor() {
-        this.ctx = null;
-        this.muted = localStorage.getItem(MUTE_KEY) === 'true';
-        this.coinCombo = 0;
-        this.lastCoinTime = 0;
-        this.lastTickTime = 0;
-        this.syncMuteUI();
+        this.ctx = null; this.muted = localStorage.getItem(MUTE_KEY) === 'true';
+        this.coinCombo = 0; this.lastCoinTime = 0; this.lastTickTime = 0; this.syncMuteUI();
       }
-
       syncMuteUI() { muteBtn.textContent = this.muted ? '🔇' : '🔊'; }
-
       unlock() {
         try {
-          if (!this.ctx) {
-            const AudioCtx = window.AudioContext || window.webkitAudioContext;
-            if (AudioCtx) this.ctx = new AudioCtx();
-          }
+          if (!this.ctx) { const AudioCtx = window.AudioContext || window.webkitAudioContext; if (AudioCtx) this.ctx = new AudioCtx(); }
           if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
         } catch (e) {}
       }
-
-      toggleMute() {
-        this.muted = !this.muted;
-        localStorage.setItem(MUTE_KEY, String(this.muted));
-        this.syncMuteUI();
-        if (!this.muted) this.unlock();
-      }
-
+      toggleMute() { this.muted = !this.muted; localStorage.setItem(MUTE_KEY, String(this.muted)); this.syncMuteUI(); if (!this.muted) this.unlock(); }
       playClick() {
         if (this.muted || !this.ctx) return;
-        const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(620, now);
-        osc.frequency.exponentialRampToValueAtTime(840, now + 0.06);
-        gain.gain.setValueAtTime(0.08, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
-        osc.connect(gain); gain.connect(this.ctx.destination);
-        osc.start(now); osc.stop(now + 0.075);
+        const now = this.ctx.currentTime; const osc = this.ctx.createOscillator(); const gain = this.ctx.createGain();
+        osc.type = 'sine'; osc.frequency.setValueAtTime(620, now); osc.frequency.exponentialRampToValueAtTime(840, now + 0.06);
+        gain.gain.setValueAtTime(0.08, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+        osc.connect(gain); gain.connect(this.ctx.destination); osc.start(now); osc.stop(now + 0.075);
       }
-
       playCountdownBeep(isGo = false) {
         if (this.muted || !this.ctx) return;
-        const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(isGo ? 880 : 440, now);
-        gain.gain.setValueAtTime(0.12, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + (isGo ? 0.25 : 0.14));
-        osc.connect(gain); gain.connect(this.ctx.destination);
-        osc.start(now); osc.stop(now + 0.26);
+        const now = this.ctx.currentTime; const osc = this.ctx.createOscillator(); const gain = this.ctx.createGain();
+        osc.type = 'triangle'; osc.frequency.setValueAtTime(isGo ? 880 : 440, now);
+        gain.gain.setValueAtTime(0.12, now); gain.gain.exponentialRampToValueAtTime(0.001, now + (isGo ? 0.25 : 0.14));
+        osc.connect(gain); gain.connect(this.ctx.destination); osc.start(now); osc.stop(now + 0.26);
       }
-
       playPullTick(power) {
         if (this.muted || !this.ctx) return;
-        const now = this.ctx.currentTime;
-        if (now - this.lastTickTime < 0.08) return;
-        this.lastTickTime = now;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(170 + power * 240, now);
-        gain.gain.setValueAtTime(0.06, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
-        osc.connect(gain); gain.connect(this.ctx.destination);
-        osc.start(now); osc.stop(now + 0.05);
+        const now = this.ctx.currentTime; if (now - this.lastTickTime < 0.08) return; this.lastTickTime = now;
+        const osc = this.ctx.createOscillator(); const gain = this.ctx.createGain();
+        osc.type = 'triangle'; osc.frequency.setValueAtTime(170 + power * 240, now);
+        gain.gain.setValueAtTime(0.06, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+        osc.connect(gain); gain.connect(this.ctx.destination); osc.start(now); osc.stop(now + 0.05);
       }
-
       playLaunch(power = 0.7) {
         if (this.muted || !this.ctx) return;
-        const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(130, now);
-        osc.frequency.exponentialRampToValueAtTime(420 + power * 180, now + 0.22);
-        osc.frequency.exponentialRampToValueAtTime(220, now + 0.42);
-        const filter = this.ctx.createBiquadFilter();
-        filter.type = 'lowpass'; filter.frequency.setValueAtTime(1200, now);
-        gain.gain.setValueAtTime(0.14, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.44);
-        osc.connect(filter); filter.connect(gain); gain.connect(this.ctx.destination);
-        osc.start(now); osc.stop(now + 0.45);
+        const now = this.ctx.currentTime; const osc = this.ctx.createOscillator(); const gain = this.ctx.createGain();
+        osc.type = 'sawtooth'; osc.frequency.setValueAtTime(130, now);
+        osc.frequency.exponentialRampToValueAtTime(420 + power * 180, now + 0.22); osc.frequency.exponentialRampToValueAtTime(220, now + 0.42);
+        const filter = this.ctx.createBiquadFilter(); filter.type = 'lowpass'; filter.frequency.setValueAtTime(1200, now);
+        gain.gain.setValueAtTime(0.14, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.44);
+        osc.connect(filter); filter.connect(gain); gain.connect(this.ctx.destination); osc.start(now); osc.stop(now + 0.45);
       }
-
       playCoin() {
         if (this.muted || !this.ctx) return;
         const now = this.ctx.currentTime;
-        this.coinCombo = (now - this.lastCoinTime < 0.45) ? Math.min(this.coinCombo + 1, 7) : 0;
-        this.lastCoinTime = now;
+        this.coinCombo = (now - this.lastCoinTime < 0.45) ? Math.min(this.coinCombo + 1, 7) : 0; this.lastCoinTime = now;
         const baseFreq = 880 * Math.pow(1.06, this.coinCombo);
-        const osc1 = this.ctx.createOscillator(); const osc2 = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
+        const osc1 = this.ctx.createOscillator(); const osc2 = this.ctx.createOscillator(); const gain = this.ctx.createGain();
         osc1.type = 'sine'; osc2.type = 'triangle';
         osc1.frequency.setValueAtTime(baseFreq, now); osc1.frequency.setValueAtTime(baseFreq * 1.33, now + 0.055);
         osc2.frequency.setValueAtTime(baseFreq * 2, now); osc2.frequency.setValueAtTime(baseFreq * 2.66, now + 0.055);
@@ -1350,7 +1081,6 @@
         osc1.connect(gain); osc2.connect(gain); gain.connect(this.ctx.destination);
         osc1.start(now); osc2.start(now); osc1.stop(now + 0.25); osc2.stop(now + 0.25);
       }
-
       playMilestone() {
         if (this.muted || !this.ctx) return;
         const now = this.ctx.currentTime;
@@ -1361,7 +1091,6 @@
           osc.connect(gain); gain.connect(this.ctx.destination); osc.start(t); osc.stop(t + 0.17);
         });
       }
-
       playWin() {
         if (this.muted || !this.ctx) return;
         const now = this.ctx.currentTime;
@@ -1372,17 +1101,13 @@
           osc.connect(gain); gain.connect(this.ctx.destination); osc.start(t); osc.stop(t + 0.3);
         });
       }
-
       playCrash() {
         if (this.muted || !this.ctx) return;
-        const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator(); const gain = this.ctx.createGain();
+        const now = this.ctx.currentTime; const osc = this.ctx.createOscillator(); const gain = this.ctx.createGain();
         osc.type = 'square'; osc.frequency.setValueAtTime(140, now); osc.frequency.exponentialRampToValueAtTime(36, now + 0.28);
         gain.gain.setValueAtTime(0.22, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
         osc.connect(gain); gain.connect(this.ctx.destination); osc.start(now); osc.stop(now + 0.31);
-
-        const bufSize = Math.floor(this.ctx.sampleRate * 0.22);
-        const buf = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
+        const bufSize = Math.floor(this.ctx.sampleRate * 0.22); const buf = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
         const data = buf.getChannelData(0);
         for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.32));
         const noise = this.ctx.createBufferSource(); noise.buffer = buf;
@@ -1413,23 +1138,17 @@
     scene.fog = new THREE.Fog(FOG_COLOR, 54, 112);
 
     const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.2, 140);
-
-    const hemiLight = new THREE.HemisphereLight(0xfffaf0, 0xd4a373, 1.38);
-    scene.add(hemiLight);
+    scene.add(new THREE.HemisphereLight(0xfffaf0, 0xd4a373, 1.38));
 
     const dirLight = new THREE.DirectionalLight(0xfff3dc, 1.65);
     dirLight.position.set(14, 24, 10);
     dirLight.castShadow = true;
     dirLight.shadow.mapSize.set(512, 512);
-    dirLight.shadow.camera.near = 2;
-    dirLight.shadow.camera.far = 68;
-    dirLight.shadow.camera.left = -16;
-    dirLight.shadow.camera.right = 16;
-    dirLight.shadow.camera.top = 26;
-    dirLight.shadow.camera.bottom = -18;
+    dirLight.shadow.camera.near = 2; dirLight.shadow.camera.far = 68;
+    dirLight.shadow.camera.left = -16; dirLight.shadow.camera.right = 16;
+    dirLight.shadow.camera.top = 26; dirLight.shadow.camera.bottom = -18;
     dirLight.shadow.bias = -0.0012;
-    scene.add(dirLight);
-    scene.add(dirLight.target);
+    scene.add(dirLight); scene.add(dirLight.target);
 
     function getBaseFov() {
       const aspect = window.innerWidth / Math.max(1, window.innerHeight);
@@ -1437,11 +1156,8 @@
     }
 
     function updateCameraProjection() {
-      const w = window.innerWidth;
-      const h = Math.max(1, window.innerHeight);
-      camera.aspect = w / h;
-      camera.fov = getBaseFov();
-      camera.updateProjectionMatrix();
+      const w = window.innerWidth; const h = Math.max(1, window.innerHeight);
+      camera.aspect = w / h; camera.fov = getBaseFov(); camera.updateProjectionMatrix();
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
       renderer.setSize(w, h);
     }
@@ -1687,10 +1403,8 @@
     }
 
     const playerCar = createRCCar(0);
-    const carRoot = playerCar.root;
-    const carChassis = playerCar.chassis;
-    const antennaGroup = playerCar.antennaGroup;
-    const wheels = playerCar.wheels;
+    const carRoot = playerCar.root; const carChassis = playerCar.chassis;
+    const antennaGroup = playerCar.antennaGroup; const wheels = playerCar.wheels;
     const frontWheelPivots = playerCar.frontWheelPivots;
     scene.add(carRoot);
 
@@ -1700,7 +1414,7 @@
     }
 
     // =========================================================================
-    // SLINGSHOT LAUNCH PROPS
+    // SLINGSHOT LAUNCH PROPS & POOLED PARTICLES
     // =========================================================================
     const slingshotGroup = new THREE.Group(); scene.add(slingshotGroup);
     const pegGeo = new THREE.CylinderGeometry(0.24, 0.28, 1.3, 10);
@@ -1728,9 +1442,6 @@
       updateOne(rightBand, 2.3, -0.5, 0.45);
     }
 
-    // =========================================================================
-    // POOLED PARTICLES
-    // =========================================================================
     const PARTICLE_POOL_SIZE = 70;
     const particles = [];
     for (let i = 0; i < PARTICLE_POOL_SIZE; i++) {
@@ -1995,11 +1706,14 @@
     let crashRetryTimerId = null; let lobbySubscribed = false;
     const openRoomsMap = new Map();
 
-    // Dedicated lightweight Leaderboard MQTT Client
+    // Persistent Global Leaderboard MQTT Client (NEVER closed on Home or Solo)
     let lbClient = null;
     let lbConnected = false;
     let top3List = [];
+    let lastRemoteTop3 = [];
     let pendingLeaderboardPublish = false;
+    let pendingPingReplyTimerId = null;
+    let lastPingRequestSentAt = 0;
 
     const camPos = new THREE.Vector3(6.5, 4.2, 7.2);
     const camLook = new THREE.Vector3(0, 0.7, -1.5);
@@ -2008,19 +1722,17 @@
 
     const keys = { left: false, right: false };
     let activeDragId = null; let lastDragX = 0; let pullStartY = 0; let pullStartTime = 0;
-
     let tapCandidateId = null; let tapStartX = 0; let tapStartY = 0; let tapStartTime = 0;
     let tapMoved = false; let lastValidTapTime = 0;
 
     // =========================================================================
-    // GLOBAL TOP 3 LEADERBOARD (MQTT Retained Message + localStorage Cache)
+    // MERGE-BEFORE-PUBLISH GLOBAL TOP 3 LEADERBOARD + FALLBACK BROADCAST
     // =========================================================================
-    function sanitizeLeaderboardArray(raw) {
-      if (!Array.isArray(raw)) return [];
-      const seen = new Set();
-      const cleaned = [];
-      for (let i = 0; i < raw.length; i++) {
-        const item = raw[i];
+    function sanitizeTop3Entries(arr) {
+      if (!Array.isArray(arr)) return [];
+      const out = [];
+      for (let i = 0; i < arr.length; i++) {
+        const item = arr[i];
         if (!item || typeof item !== 'object') continue;
         if (typeof item.name !== 'string') continue;
         const scoreNum = Number(item.score);
@@ -2028,31 +1740,58 @@
         const cleanName = sanitizeName(item.name) || 'RACER';
         const finalScore = Math.floor(scoreNum);
         const ts = Number.isFinite(Number(item.ts)) ? Math.floor(Number(item.ts)) : 0;
-        const dedupKey = `${cleanName}|${finalScore}|${ts}`;
-        if (seen.has(dedupKey)) continue;
-        seen.add(dedupKey);
-        cleaned.push({ name: cleanName, score: finalScore, ts });
+        out.push({ name: cleanName, score: finalScore, ts });
       }
-      cleaned.sort((a, b) => (b.score - a.score) || (a.ts - b.ts));
-      return cleaned.slice(0, 3);
+      return out;
+    }
+
+    function mergeTop3(listA, listB) {
+      const combined = [...sanitizeTop3Entries(listA), ...sanitizeTop3Entries(listB)];
+      const byKey = new Map();
+      for (let i = 0; i < combined.length; i++) {
+        const entry = combined[i];
+        // Deduplicate identical entries (same name + score)
+        const key = `${entry.name}|${entry.score}`;
+        const prev = byKey.get(key);
+        if (!prev || (entry.ts > 0 && (prev.ts === 0 || entry.ts < prev.ts))) {
+          byKey.set(key, entry);
+        }
+      }
+      const unique = Array.from(byKey.values());
+      unique.sort((a, b) => (b.score - a.score) || (a.ts - b.ts));
+      return unique.slice(0, 3);
+    }
+
+    function top3ListsEqual(a, b) {
+      if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+      for (let i = 0; i < a.length; i++) {
+        if (a[i].name !== b[i].name || a[i].score !== b[i].score) return false;
+      }
+      return true;
     }
 
     function loadLocalLeaderboard() {
       try {
         const raw = localStorage.getItem(TOP3_STORAGE_KEY);
         if (!raw) return [];
-        return sanitizeLeaderboardArray(JSON.parse(raw));
+        return mergeTop3(JSON.parse(raw), []);
       } catch (e) {
         return [];
       }
     }
 
     function saveLocalLeaderboard(list) {
-      top3List = sanitizeLeaderboardArray(list);
+      top3List = mergeTop3(list, []);
       try {
         localStorage.setItem(TOP3_STORAGE_KEY, JSON.stringify(top3List));
       } catch (e) {}
       renderTop3Leaderboard();
+    }
+
+    function setLeaderboardSyncUI(isLive) {
+      lbConnected = isLive;
+      top3SyncDot.classList.toggle('live', isLive);
+      top3SyncLbl.textContent = isLive ? 'LIVE' : 'LOCAL';
     }
 
     function renderTop3Leaderboard() {
@@ -2087,12 +1826,12 @@
     }
 
     function publishRetainedTop3(list) {
-      const payload = JSON.stringify(sanitizeLeaderboardArray(list));
-      const activeClient = (lbClient && lbClient.connected) ? lbClient
-        : (mqttClient && mqttClient.connected) ? mqttClient : null;
-      if (activeClient) {
+      const sanitized = mergeTop3(list, []);
+      if (sanitized.length === 0) return false;
+      const payload = JSON.stringify(sanitized);
+      if (lbClient && lbClient.connected) {
         try {
-          activeClient.publish(LEADERBOARD_TOPIC, payload, { retain: true, qos: 1 });
+          lbClient.publish(LEADERBOARD_TOPIC, payload, { retain: true, qos: 1 });
           pendingLeaderboardPublish = false;
           return true;
         } catch (e) {}
@@ -2101,20 +1840,37 @@
       return false;
     }
 
+    function requestGlobalTop3FromPeers() {
+      if (!lbClient || !lbClient.connected) return;
+      const now = Date.now();
+      if (now - lastPingRequestSentAt < 3000) return;
+      lastPingRequestSentAt = now;
+      try {
+        lbClient.publish(
+          LEADERBOARD_PING_TOPIC,
+          JSON.stringify({ type: 'REQUEST_TOP3', senderId: myPlayerId }),
+          { qos: 0, retain: false }
+        );
+      } catch (e) {}
+    }
+
     function submitScoreToLeaderboard(nameStr, finalScore) {
       const cleanScore = Math.floor(Number(finalScore) || 0);
       const cleanName = sanitizeName(nameStr) || 'RACER';
       if (cleanScore <= 0) return false;
 
-      const qualifies = top3List.length < 3 || cleanScore > top3List[top3List.length - 1].score;
+      // Always merge with the latest combined global + local Top 3 list
+      const currentBase = mergeTop3(top3List, lastRemoteTop3);
+      const qualifies = currentBase.length < 3 || cleanScore > currentBase[currentBase.length - 1].score;
       if (!qualifies) return false;
 
-      const ts = Date.now();
-      const merged = sanitizeLeaderboardArray([...top3List, { name: cleanName, score: cleanScore, ts }]);
-      const brokeIntoTop3 = merged.some((e) => e.name === cleanName && e.score === cleanScore && e.ts === ts);
+      const newEntry = { name: cleanName, score: cleanScore, ts: Date.now() };
+      const merged = mergeTop3(currentBase, [newEntry]);
+      const brokeIntoTop3 = merged.some((e) => e.name === cleanName && e.score === cleanScore);
+
       if (brokeIntoTop3) {
         saveLocalLeaderboard(merged);
-        publishRetainedTop3(top3List);
+        publishRetainedTop3(merged);
       }
       return brokeIntoTop3;
     }
@@ -2124,6 +1880,8 @@
       if (lbClient) { try { lbClient.end(true); } catch (e) {} lbClient = null; }
 
       const brokerUrl = MQTT_BROKERS[brokerIdx];
+      setLeaderboardSyncUI(false);
+
       const client = window.mqtt.connect(brokerUrl, {
         clientId: `td_lb_${myPlayerId}_${Math.random().toString(36).slice(2, 5)}`,
         clean: true,
@@ -2142,46 +1900,66 @@
 
       const guard = setTimeout(() => { if (!connectedOnce) tryFallback(); }, 6500);
 
+      const subscribeAndSync = () => {
+        client.subscribe([LEADERBOARD_TOPIC, LEADERBOARD_PING_TOPIC], { qos: 1 }, (err) => {
+          if (err || lbClient !== client) return;
+          setLeaderboardSyncUI(true);
+          if (pendingLeaderboardPublish && top3List.length > 0) {
+            publishRetainedTop3(top3List);
+          }
+          // Ask online peers in case broker cleared retained cache
+          requestGlobalTop3FromPeers();
+        });
+      };
+
       client.on('connect', () => {
         if (lbClient !== client) return;
         clearTimeout(guard);
         connectedOnce = true;
-        lbConnected = true;
-        top3SyncDot.classList.add('live');
-        top3SyncLbl.textContent = 'GLOBAL';
-        client.subscribe(LEADERBOARD_TOPIC, { qos: 1 });
-        if (pendingLeaderboardPublish && top3List.length > 0) {
-          publishRetainedTop3(top3List);
-        }
+        subscribeAndSync();
+      });
+
+      client.on('reconnect', () => {
+        if (lbClient !== client) return;
+        setLeaderboardSyncUI(false);
+        if (connectedOnce) subscribeAndSync();
       });
 
       client.on('message', (topic, buf) => {
-        if (topic !== LEADERBOARD_TOPIC || lbClient !== client) return;
+        if (lbClient !== client) return;
         let parsed;
         try { parsed = JSON.parse(buf.toString()); } catch (e) { return; }
-        const validRemote = sanitizeLeaderboardArray(parsed);
-        if (validRemote.length === 0) return;
 
-        // Merge local + remote so newer offline highs aren't lost, and re-publish if local had a higher entry
-        const prevTop = top3List;
-        const merged = sanitizeLeaderboardArray([...prevTop, ...validRemote]);
-        saveLocalLeaderboard(merged);
+        if (topic === LEADERBOARD_TOPIC) {
+          // Cancel any pending peer fallback reply if broker just received an update
+          if (pendingPingReplyTimerId) { clearTimeout(pendingPingReplyTimerId); pendingPingReplyTimerId = null; }
 
-        const remoteTopStr = JSON.stringify(validRemote);
-        const mergedStr = JSON.stringify(merged);
-        if (mergedStr !== remoteTopStr) {
-          publishRetainedTop3(merged);
+          const incoming = sanitizeTop3Entries(parsed);
+          lastRemoteTop3 = mergeTop3(incoming, []);
+          const merged = mergeTop3(top3List, incoming);
+          saveLocalLeaderboard(merged);
+
+          // If local merged list is strictly better than what's currently on the broker, publish it!
+          if (merged.length > 0 && !top3ListsEqual(merged, lastRemoteTop3)) {
+            publishRetainedTop3(merged);
+          }
+        } else if (topic === LEADERBOARD_PING_TOPIC) {
+          if (!parsed || parsed.type !== 'REQUEST_TOP3' || parsed.senderId === myPlayerId) return;
+          if (top3List.length === 0) return;
+
+          // Reply with a tiny random jitter (150-600ms) so multiple online clients don't collide
+          if (pendingPingReplyTimerId) clearTimeout(pendingPingReplyTimerId);
+          pendingPingReplyTimerId = setTimeout(() => {
+            pendingPingReplyTimerId = null;
+            if (lbClient === client && client.connected && top3List.length > 0) {
+              publishRetainedTop3(top3List);
+            }
+          }, 150 + Math.random() * 450);
         }
       });
 
-      client.on('offline', () => {
-        if (lbClient === client) {
-          lbConnected = false;
-          top3SyncDot.classList.remove('live');
-          top3SyncLbl.textContent = 'SYNCING';
-        }
-      });
-
+      client.on('offline', () => { if (lbClient === client) setLeaderboardSyncUI(false); });
+      client.on('close', () => { if (lbClient === client && connectedOnce) setLeaderboardSyncUI(false); });
       client.on('error', () => { if (!connectedOnce) { clearTimeout(guard); tryFallback(); } });
     }
 
@@ -2202,13 +1980,10 @@
       if (isMultiplayer || gameState !== STATE_PLAYING) return;
       gameState = STATE_PAUSED;
       activeDragId = null; tapCandidateId = null; keys.left = false; keys.right = false;
-
       const distInt = Math.floor(distanceMeters);
-      const scoreNow = distInt * 10 + goldCount * 50;
-      pauseScore.textContent = scoreNow.toLocaleString();
+      pauseScore.textContent = (distInt * 10 + goldCount * 50).toLocaleString();
       pauseDist.textContent = `${distInt.toLocaleString()} m`;
       pauseGold.textContent = goldCount.toLocaleString();
-
       pauseOverlay.classList.add('visible');
       updatePauseButtonVisibility();
     }
@@ -2232,10 +2007,7 @@
     resumeBtn.addEventListener('click', () => { sfx.unlock(); sfx.playClick(); resumeSoloGame(); });
     pauseRestartBtn.addEventListener('click', () => { sfx.unlock(); sfx.playClick(); pauseOverlay.classList.remove('visible'); enterLaunchState(false); });
     pauseHomeBtn.addEventListener('click', () => { sfx.unlock(); sfx.playClick(); pauseOverlay.classList.remove('visible'); showHomeScreen(); });
-
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden && !isMultiplayer && gameState === STATE_PLAYING) pauseSoloGame();
-    });
+    document.addEventListener('visibilitychange', () => { if (document.hidden && !isMultiplayer && gameState === STATE_PLAYING) pauseSoloGame(); });
 
     // =========================================================================
     // PLAYER NAME SETUP & HOME BADGES
@@ -2280,14 +2052,8 @@
       else if (status === 'disconnected') mpConnDot.classList.add('disconnected');
     }
 
-    function dismissSteerHint() {
-      if (hasDismissedSteerHint) return;
-      hasDismissedSteerHint = true; steerHint.classList.remove('visible');
-    }
-
-    function hideAllGhostCars() {
-      for (let s = 1; s <= 4; s++) ghostPool[s].root.visible = false;
-    }
+    function dismissSteerHint() { if (!hasDismissedSteerHint) { hasDismissedSteerHint = true; steerHint.classList.remove('visible'); } }
+    function hideAllGhostCars() { for (let s = 1; s <= 4; s++) ghostPool[s].root.visible = false; }
 
     function setupWorldForStart(customSeed = null) {
       if (crashRetryTimerId) { clearInterval(crashRetryTimerId); crashRetryTimerId = null; }
@@ -2302,7 +2068,6 @@
       shakeTimer = 0; crashBounceY = 0; crashSpinY = 0; launchFovPunch = 0;
 
       updateCameraProjection();
-
       carRoot.visible = true; carRoot.position.set(0, 0, 0); carRoot.rotation.set(0, 0, 0);
       carChassis.rotation.set(0, 0, 0); antennaGroup.rotation.set(0, 0, 0);
       hideAllGhostCars(); slingshotGroup.visible = !isMultiplayer; updateSlingshotBands(0);
@@ -2314,7 +2079,7 @@
     }
 
     function showHomeScreen() {
-      cleanupMqtt(true);
+      cleanupMqtt(true); // Note: only cleans up room mqttClient, NEVER lbClient!
       isMultiplayer = false; gameState = STATE_MENU;
       setupWorldForStart(); updateHomeBadges();
 
@@ -2326,6 +2091,7 @@
       mpLobbyModal.classList.remove('visible'); mpDisconnectModal.classList.remove('visible');
       countdownOverlay.classList.remove('visible'); homeScreen.classList.remove('hidden');
       updatePauseButtonVisibility();
+      requestGlobalTop3FromPeers();
     }
 
     function enterLaunchState(fromMenu = false) {
@@ -2991,7 +2757,6 @@
       const myFinalScore = me ? (me.score || 0) : 0;
       if (myFinalScore > bestScore) { bestScore = myFinalScore; localStorage.setItem(BEST_SCORE_KEY, String(bestScore)); }
 
-      // Submit local player's score to Global Top 3 Leaderboard
       const isNewTop3 = submitScoreToLeaderboard(playerName, myFinalScore);
       updateHomeBadges();
 
@@ -3088,7 +2853,6 @@
       if (isNewBest) { bestScore = totalScore; localStorage.setItem(BEST_SCORE_KEY, String(bestScore)); }
       totalGold += goldCount; localStorage.setItem(TOTAL_GOLD_KEY, String(totalGold));
 
-      // Submit solo score to Global Top 3 Leaderboard
       const isNewTop3 = submitScoreToLeaderboard(playerName, totalScore);
       updateHomeBadges();
 
@@ -3603,7 +3367,7 @@
       renderer.render(scene, camera);
     }
 
-    // Boot
+    // Boot: keep global leaderboard MQTT client alive across Home & Solo
     showHomeScreen();
     initGlobalLeaderboardSync(0);
     if (!playerName) openNameModal(true);
