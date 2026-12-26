@@ -12,7 +12,7 @@
     :root {
       --cream: #fff7eb;
       --cream-soft: rgba(255, 247, 235, 0.9);
-      --glass: rgba(255, 248, 238, 0.72);
+      --glass: rgba(255, 248, 238, 0.74);
       --ink: #3d2c24;
       --ink-soft: #7a5f52;
       --coral: #ff6b57;
@@ -99,15 +99,8 @@
       transition: transform 0.1s ease, background 0.15s ease;
     }
     .icon-btn:active { transform: scale(0.92); }
-    .icon-btn.is-active {
-      background: rgba(255, 247, 235, 0.96);
-      color: var(--coral);
-      border-color: var(--coral);
-    }
-    #pause-btn {
-      font-size: 14px;
-      letter-spacing: -1px;
-    }
+    .icon-btn.is-active { background: rgba(255, 247, 235, 0.96); color: var(--coral); border-color: var(--coral); }
+    #pause-btn { font-size: 14px; letter-spacing: -1px; }
 
     /* Gameplay HUD */
     #hud {
@@ -123,8 +116,7 @@
       z-index: 12;
       transition: opacity 0.25s ease, visibility 0.25s ease;
     }
-    #hud.has-fs { right: calc(max(12px, env(safe-area-inset-right)) + 102px); }
-    #hud.has-pause { right: calc(max(12px, env(safe-area-inset-right)) + 102px); }
+    #hud.has-fs, #hud.has-pause { right: calc(max(12px, env(safe-area-inset-right)) + 102px); }
     #hud.has-fs.has-pause { right: calc(max(12px, env(safe-area-inset-right)) + 152px); }
     #hud.hidden { opacity: 0; visibility: hidden; }
 
@@ -231,47 +223,147 @@
       flex-direction: column;
       justify-content: space-between;
       align-items: center;
-      padding: max(22px, env(safe-area-inset-top) + 12px) max(18px, env(safe-area-inset-right) + 8px) max(28px, env(safe-area-inset-bottom) + 18px) max(18px, env(safe-area-inset-left) + 8px);
+      padding: max(18px, env(safe-area-inset-top) + 10px) max(16px, env(safe-area-inset-right) + 6px) max(22px, env(safe-area-inset-bottom) + 14px) max(16px, env(safe-area-inset-left) + 6px);
       background: radial-gradient(circle at 50% 45%, rgba(255, 247, 235, 0.04) 0%, rgba(253, 235, 211, 0.24) 100%);
       pointer-events: auto; opacity: 1; visibility: visible;
       transition: opacity 0.35s ease, visibility 0.35s ease;
     }
     #home-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
 
-    .home-top { display: flex; flex-direction: column; align-items: center; gap: 11px; margin-top: min(2.5vh, 18px); }
+    .home-top { display: flex; flex-direction: column; align-items: center; gap: 9px; margin-top: min(1.5vh, 12px); }
 
     .logo-card {
       text-align: center; background: var(--glass); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-      padding: 13px 28px; border-radius: 28px; border: 2.5px solid rgba(255, 255, 255, 0.85);
+      padding: 11px 26px; border-radius: 26px; border: 2.5px solid rgba(255, 255, 255, 0.85);
       box-shadow: 0 14px 32px rgba(74, 46, 28, 0.16); animation: titleFloat 3.4s ease-in-out infinite;
     }
-    @keyframes titleFloat { 0%, 100% { transform: translateY(0px) rotate(-0.6deg); } 50% { transform: translateY(-6px) rotate(0.6deg); } }
+    @keyframes titleFloat { 0%, 100% { transform: translateY(0px) rotate(-0.6deg); } 50% { transform: translateY(-5px) rotate(0.6deg); } }
 
     .logo-title {
-      margin: 0; font-size: clamp(32px, 8vw, 52px); font-weight: 900; line-height: 1;
+      margin: 0; font-size: clamp(30px, 7.5vw, 50px); font-weight: 900; line-height: 1;
       letter-spacing: -0.03em; color: var(--coral); text-shadow: 0 3px 0 #fff, 0 6px 14px rgba(217, 74, 56, 0.22);
     }
-    .logo-sub { margin: 5px 0 0; font-size: 11.5px; font-weight: 800; color: var(--ink-soft); letter-spacing: 0.12em; text-transform: uppercase; }
+    .logo-sub { margin: 4px 0 0; font-size: 11px; font-weight: 800; color: var(--ink-soft); letter-spacing: 0.12em; text-transform: uppercase; }
 
-    .home-badges { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+    .home-badges { display: flex; align-items: center; justify-content: center; gap: 7px; flex-wrap: wrap; }
     .glass-badge {
       background: var(--glass); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-      border: 2px solid rgba(255, 255, 255, 0.82); border-radius: 999px; padding: 6px 13px;
+      border: 2px solid rgba(255, 255, 255, 0.82); border-radius: 999px; padding: 5px 12px;
       box-shadow: 0 6px 18px rgba(74, 46, 28, 0.12); display: flex; align-items: center;
-      gap: 6px; font-size: 13px; font-weight: 800; color: var(--ink);
+      gap: 6px; font-size: 12.5px; font-weight: 800; color: var(--ink);
     }
-    .glass-badge .badge-lbl { color: var(--ink-soft); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .glass-badge .badge-lbl { color: var(--ink-soft); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.04em; }
     .glass-badge .badge-val { font-weight: 900; font-variant-numeric: tabular-nums; }
     .name-badge-btn { cursor: pointer; font-family: inherit; transition: transform 0.1s ease; }
     .name-badge-btn:active { transform: scale(0.95); }
 
-    .home-bottom { display: flex; flex-direction: column; align-items: center; gap: 13px; width: 100%; max-width: 310px; }
+    /* Home Bottom Container: TOP 3 Card + Main Buttons */
+    .home-bottom-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 11px;
+      width: 100%;
+      max-width: 320px;
+    }
+
+    /* Compact Frosted-Glass TOP 3 Leaderboard Card */
+    .top3-card {
+      width: 100%;
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      border-radius: 22px;
+      padding: 9px 12px;
+      box-shadow: 0 10px 26px rgba(74, 46, 28, 0.14);
+    }
+
+    .top3-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 900;
+      color: var(--ink-soft);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      padding: 0 2px;
+    }
+
+    .top3-sync-pill {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 9.5px;
+      font-weight: 800;
+      color: var(--ink-soft);
+    }
+    .top3-sync-dot {
+      width: 7px; height: 7px; border-radius: 50%; background: #f59e0b;
+    }
+    .top3-sync-dot.live { background: #22c55e; box-shadow: 0 0 6px rgba(34, 197, 94, 0.7); }
+
+    .top3-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .top3-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      border-radius: 12px;
+      padding: 4px 10px;
+      font-size: 12.5px;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    .top3-row.is-me {
+      background: rgba(255, 240, 189, 0.92);
+      border-color: rgba(245, 180, 0, 0.65);
+    }
+
+    .top3-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .top3-medal { flex-shrink: 0; font-size: 13px; }
+
+    .top3-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 155px;
+    }
+
+    .top3-score {
+      font-variant-numeric: tabular-nums;
+      color: var(--coral-dark);
+      flex-shrink: 0;
+    }
+
+    .home-btns-col {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      width: 100%;
+    }
 
     .play-btn {
-      width: 100%; border: 3px solid rgba(255, 255, 255, 0.92); border-radius: 26px;
+      width: 100%; border: 3px solid rgba(255, 255, 255, 0.92); border-radius: 24px;
       background: linear-gradient(180deg, #ff7e6a 0%, #ff5a43 100%); color: #fff;
-      font-family: inherit; font-size: clamp(21px, 5vw, 25px); font-weight: 900; letter-spacing: 0.06em;
-      padding: 15px 32px; cursor: pointer; animation: playIdle 2.1s ease-in-out infinite;
+      font-family: inherit; font-size: clamp(20px, 5vw, 24px); font-weight: 900; letter-spacing: 0.06em;
+      padding: 14px 28px; cursor: pointer; animation: playIdle 2.1s ease-in-out infinite;
     }
     @keyframes playIdle {
       0%, 100% { transform: translateY(0) scale(1); box-shadow: 0 7px 0 var(--coral-dark), 0 14px 28px rgba(255, 90, 67, 0.38), 0 0 18px rgba(255, 126, 106, 0.35); }
@@ -280,10 +372,10 @@
     .play-btn:active { animation: none; transform: translateY(4px) scale(0.98); box-shadow: 0 2px 0 var(--coral-dark), 0 6px 14px rgba(255, 90, 67, 0.3); }
 
     .mp-home-btn {
-      width: 100%; border: 2.5px solid rgba(255, 255, 255, 0.9); border-radius: 22px;
+      width: 100%; border: 2.5px solid rgba(255, 255, 255, 0.9); border-radius: 21px;
       background: linear-gradient(180deg, #43d9cb 0%, #24b4a7 100%); color: #fff;
-      font-family: inherit; font-size: clamp(16px, 4vw, 18px); font-weight: 900; letter-spacing: 0.05em;
-      padding: 13px 24px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 9px;
+      font-family: inherit; font-size: clamp(15.5px, 4vw, 17.5px); font-weight: 900; letter-spacing: 0.05em;
+      padding: 12px 22px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 9px;
       box-shadow: 0 6px 0 var(--teal-dark), 0 12px 24px rgba(36, 180, 167, 0.32);
     }
     .mp-home-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--teal-dark), 0 5px 12px rgba(36, 180, 167, 0.25); }
@@ -310,13 +402,8 @@
     .modal-sub { margin: 0 0 14px; font-size: 13px; font-weight: 700; color: var(--ink-soft); }
     .modal-stack { display: flex; flex-direction: column; gap: 11px; }
 
-    .pause-stats-row {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px;
-    }
-    .pause-stat {
-      background: #fff; border-radius: 16px; padding: 9px 6px;
-      box-shadow: 0 3px 10px rgba(74, 46, 28, 0.06); border: 1.5px solid rgba(61, 44, 36, 0.06);
-    }
+    .pause-stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+    .pause-stat { background: #fff; border-radius: 16px; padding: 9px 6px; box-shadow: 0 3px 10px rgba(74, 46, 28, 0.06); border: 1.5px solid rgba(61, 44, 36, 0.06); }
     .pause-stat-val { font-size: 17px; font-weight: 900; color: var(--ink); font-variant-numeric: tabular-nums; }
     .pause-stat-lbl { font-size: 10px; font-weight: 800; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.04em; margin-top: 2px; }
 
@@ -400,7 +487,7 @@
     .room-join-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--teal-dark); }
     .rooms-empty { margin: auto; padding: 12px 10px; text-align: center; font-size: 12px; font-weight: 700; color: var(--ink-soft); line-height: 1.4; }
 
-    /* Countdown Overlay */
+    /* Countdown & Boost */
     #countdown-overlay {
       position: fixed; inset: 0; z-index: 45; display: flex; flex-direction: column; align-items: center; justify-content: center;
       pointer-events: none; opacity: 0; visibility: hidden; transition: opacity 0.2s ease, visibility 0.2s ease;
@@ -410,7 +497,6 @@
     .countdown-sub { background: var(--cream-soft); padding: 6px 18px; border-radius: 999px; border: 2px solid #fff; font-size: 13px; font-weight: 900; color: var(--ink); letter-spacing: 0.08em; text-transform: uppercase; box-shadow: var(--shadow); }
     @keyframes countPop { 0% { transform: scale(0.45); opacity: 0; } 40% { transform: scale(1.16); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
 
-    /* Milestone Toast */
     #boost-toast {
       position: fixed; top: 20%; left: 50%; transform: translate(-50%, -50%) scale(0.5);
       background: linear-gradient(135deg, #ff7e5f, #feb47b); color: #fff;
@@ -478,6 +564,24 @@
     .go-badge { display: inline-block; background: #ffe0db; color: var(--coral-dark); font-size: 13px; font-weight: 900; padding: 6px 16px; border-radius: 999px; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 6px; }
     .go-badge.new-best { background: #fff0bd; color: var(--gold-dark); }
     .go-badge.win { background: var(--win-bg); color: var(--win-ink); }
+
+    .top3-record-badge {
+      display: none;
+      margin: 0 auto 8px;
+      width: fit-content;
+      background: linear-gradient(135deg, #ffe066, #ffb703);
+      color: #4a2e10;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 5px 14px;
+      border-radius: 999px;
+      border: 2px solid #fff;
+      box-shadow: 0 6px 16px rgba(245, 180, 0, 0.35);
+      letter-spacing: 0.05em;
+      animation: countPop 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .top3-record-badge.visible { display: inline-block; }
+
     .go-friend-status { font-size: 13px; font-weight: 800; color: var(--ink-soft); margin-bottom: 8px; }
     .go-score-label { font-size: 12px; font-weight: 800; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 2px; }
     .go-score-value { font-size: 44px; font-weight: 900; color: var(--coral); line-height: 1.05; margin: 2px 0 14px; font-variant-numeric: tabular-nums; }
@@ -512,15 +616,25 @@
     }
     .play-again-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--coral-dark); }
 
+    /* Landscape & Short Screen Responsive Polish */
     @media (max-height: 540px) {
-      #home-screen { padding-top: max(10px, env(safe-area-inset-top)); padding-bottom: max(14px, env(safe-area-inset-bottom) + 8px); }
-      .home-top { margin-top: 0; gap: 6px; }
-      .logo-card { padding: 7px 20px; border-radius: 20px; }
-      .logo-title { font-size: clamp(24px, 5.5vw, 34px); }
-      .logo-sub { font-size: 10px; margin-top: 2px; }
+      #home-screen { padding-top: max(8px, env(safe-area-inset-top)); padding-bottom: max(12px, env(safe-area-inset-bottom) + 6px); }
+      .home-top { margin-top: 0; gap: 5px; }
+      .logo-card { padding: 6px 18px; border-radius: 18px; }
+      .logo-title { font-size: clamp(22px, 5vw, 32px); }
+      .logo-sub { font-size: 9.5px; margin-top: 2px; }
       .glass-badge { padding: 4px 10px; font-size: 11px; }
-      .home-bottom { flex-direction: row; max-width: 440px; gap: 10px; }
-      .play-btn, .mp-home-btn { padding: 11px 16px; font-size: 16px; }
+      .home-bottom-area {
+        flex-direction: row;
+        align-items: stretch;
+        max-width: 560px;
+        gap: 10px;
+      }
+      .top3-card { flex: 1.15; padding: 7px 10px; border-radius: 18px; }
+      .top3-header { margin-bottom: 4px; font-size: 10px; }
+      .top3-row { padding: 3px 8px; font-size: 11.5px; }
+      .home-btns-col { flex: 1; justify-content: center; gap: 8px; }
+      .play-btn, .mp-home-btn { padding: 10px 14px; font-size: 15.5px; }
       #launch-ui { padding-bottom: 58px; }
       .launch-prompt { padding: 9px 18px; gap: 5px; }
       .modal-card { padding: 14px 16px; }
@@ -658,9 +772,23 @@
         </div>
       </div>
 
-      <div class="home-bottom">
-        <button class="play-btn" id="play-btn">PLAY</button>
-        <button class="mp-home-btn" id="mp-btn">👥 MULTIPLAYER</button>
+      <div class="home-bottom-area">
+        <!-- Global TOP 3 Leaderboard Card -->
+        <div class="top3-card">
+          <div class="top3-header">
+            <span>🏆 TOP 3 GLOBAL</span>
+            <span class="top3-sync-pill">
+              <span class="top3-sync-dot" id="top3-sync-dot"></span>
+              <span id="top3-sync-lbl">LOCAL</span>
+            </span>
+          </div>
+          <div class="top3-rows" id="top3-rows"></div>
+        </div>
+
+        <div class="home-btns-col">
+          <button class="play-btn" id="play-btn">PLAY</button>
+          <button class="mp-home-btn" id="mp-btn">👥 MULTIPLAYER</button>
+        </div>
       </div>
     </div>
 
@@ -830,6 +958,7 @@
     <div id="gameover-overlay">
       <div class="gameover-card">
         <div class="go-badge" id="go-badge">CRASHED!</div>
+        <div class="top3-record-badge" id="top3-record-badge">🏆 NEW TOP 3 RECORD!</div>
         <div class="go-friend-status" id="go-friend-status" style="display:none;"></div>
 
         <div id="solo-stats-wrap">
@@ -883,6 +1012,8 @@
     const TOTAL_GOLD_KEY = 'tiny_dash_total_gold_v1';
     const MUTE_KEY = 'tiny_dash_muted_v1';
     const PLAYER_NAME_KEY = 'tiny_dash_player_name_v1';
+    const TOP3_STORAGE_KEY = 'tinydash_top3';
+    const LEADERBOARD_TOPIC = 'tinydash/leaderboard/top3';
 
     const SLOT_COLORS = {
       1: { name: 'Cyan',    hex: '#2ec4b6', tagBg: 'rgba(29, 154, 142, 0.92)',  body: 0x4ef0e3, emissive: 0x2ec4b6, accent: 0xd9fffb },
@@ -990,6 +1121,9 @@
     const homeName = document.getElementById('home-name');
     const homeBest = document.getElementById('home-best');
     const homeGold = document.getElementById('home-gold');
+    const top3RowsEl = document.getElementById('top3-rows');
+    const top3SyncDot = document.getElementById('top3-sync-dot');
+    const top3SyncLbl = document.getElementById('top3-sync-lbl');
     const playBtn = document.getElementById('play-btn');
     const mpBtn = document.getElementById('mp-btn');
 
@@ -1053,6 +1187,7 @@
 
     const gameOverOverlay = document.getElementById('gameover-overlay');
     const goBadge = document.getElementById('go-badge');
+    const top3RecordBadge = document.getElementById('top3-record-badge');
     const goFriendStatus = document.getElementById('go-friend-status');
     const soloStatsWrap = document.getElementById('solo-stats-wrap');
     const standingsList = document.getElementById('standings-list');
@@ -1090,8 +1225,7 @@
 
       fsBtn.addEventListener('click', async (e) => {
         e.stopPropagation();
-        sfx.unlock();
-        sfx.playClick();
+        sfx.unlock(); sfx.playClick();
         try {
           if (!getFullscreenElement()) {
             if (rootEl.requestFullscreen) await rootEl.requestFullscreen({ navigationUI: 'hide' });
@@ -1152,10 +1286,8 @@
         osc.frequency.exponentialRampToValueAtTime(840, now + 0.06);
         gain.gain.setValueAtTime(0.08, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.075);
+        osc.connect(gain); gain.connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + 0.075);
       }
 
       playCountdownBeep(isGo = false) {
@@ -1167,10 +1299,8 @@
         osc.frequency.setValueAtTime(isGo ? 880 : 440, now);
         gain.gain.setValueAtTime(0.12, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + (isGo ? 0.25 : 0.14));
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.26);
+        osc.connect(gain); gain.connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + 0.26);
       }
 
       playPullTick(power) {
@@ -1184,10 +1314,8 @@
         osc.frequency.setValueAtTime(170 + power * 240, now);
         gain.gain.setValueAtTime(0.06, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.05);
+        osc.connect(gain); gain.connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + 0.05);
       }
 
       playLaunch(power = 0.7) {
@@ -1200,15 +1328,11 @@
         osc.frequency.exponentialRampToValueAtTime(420 + power * 180, now + 0.22);
         osc.frequency.exponentialRampToValueAtTime(220, now + 0.42);
         const filter = this.ctx.createBiquadFilter();
-        filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(1200, now);
+        filter.type = 'lowpass'; filter.frequency.setValueAtTime(1200, now);
         gain.gain.setValueAtTime(0.14, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.44);
-        osc.connect(filter);
-        filter.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.45);
+        osc.connect(filter); filter.connect(gain); gain.connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + 0.45);
       }
 
       playCoin() {
@@ -1217,41 +1341,24 @@
         this.coinCombo = (now - this.lastCoinTime < 0.45) ? Math.min(this.coinCombo + 1, 7) : 0;
         this.lastCoinTime = now;
         const baseFreq = 880 * Math.pow(1.06, this.coinCombo);
-        const osc1 = this.ctx.createOscillator();
-        const osc2 = this.ctx.createOscillator();
+        const osc1 = this.ctx.createOscillator(); const osc2 = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
-        osc1.type = 'sine';
-        osc2.type = 'triangle';
-        osc1.frequency.setValueAtTime(baseFreq, now);
-        osc1.frequency.setValueAtTime(baseFreq * 1.33, now + 0.055);
-        osc2.frequency.setValueAtTime(baseFreq * 2, now);
-        osc2.frequency.setValueAtTime(baseFreq * 2.66, now + 0.055);
-        gain.gain.setValueAtTime(0.11, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
-        osc1.connect(gain);
-        osc2.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc1.start(now);
-        osc2.start(now);
-        osc1.stop(now + 0.25);
-        osc2.stop(now + 0.25);
+        osc1.type = 'sine'; osc2.type = 'triangle';
+        osc1.frequency.setValueAtTime(baseFreq, now); osc1.frequency.setValueAtTime(baseFreq * 1.33, now + 0.055);
+        osc2.frequency.setValueAtTime(baseFreq * 2, now); osc2.frequency.setValueAtTime(baseFreq * 2.66, now + 0.055);
+        gain.gain.setValueAtTime(0.11, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        osc1.connect(gain); osc2.connect(gain); gain.connect(this.ctx.destination);
+        osc1.start(now); osc2.start(now); osc1.stop(now + 0.25); osc2.stop(now + 0.25);
       }
 
       playMilestone() {
         if (this.muted || !this.ctx) return;
         const now = this.ctx.currentTime;
         [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = 'triangle';
-          const t = now + i * 0.055;
-          osc.frequency.setValueAtTime(freq, t);
-          gain.gain.setValueAtTime(0.08, t);
-          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
-          osc.connect(gain);
-          gain.connect(this.ctx.destination);
-          osc.start(t);
-          osc.stop(t + 0.17);
+          const osc = this.ctx.createOscillator(); const gain = this.ctx.createGain();
+          osc.type = 'triangle'; const t = now + i * 0.055;
+          osc.frequency.setValueAtTime(freq, t); gain.gain.setValueAtTime(0.08, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+          osc.connect(gain); gain.connect(this.ctx.destination); osc.start(t); osc.stop(t + 0.17);
         });
       }
 
@@ -1259,53 +1366,29 @@
         if (this.muted || !this.ctx) return;
         const now = this.ctx.currentTime;
         [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((freq, i) => {
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = 'triangle';
-          const t = now + i * 0.075;
-          osc.frequency.setValueAtTime(freq, t);
-          gain.gain.setValueAtTime(0.11, t);
-          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
-          osc.connect(gain);
-          gain.connect(this.ctx.destination);
-          osc.start(t);
-          osc.stop(t + 0.3);
+          const osc = this.ctx.createOscillator(); const gain = this.ctx.createGain();
+          osc.type = 'triangle'; const t = now + i * 0.075;
+          osc.frequency.setValueAtTime(freq, t); gain.gain.setValueAtTime(0.11, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+          osc.connect(gain); gain.connect(this.ctx.destination); osc.start(t); osc.stop(t + 0.3);
         });
       }
 
       playCrash() {
         if (this.muted || !this.ctx) return;
         const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'square';
-        osc.frequency.setValueAtTime(140, now);
-        osc.frequency.exponentialRampToValueAtTime(36, now + 0.28);
-        gain.gain.setValueAtTime(0.22, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.31);
+        const osc = this.ctx.createOscillator(); const gain = this.ctx.createGain();
+        osc.type = 'square'; osc.frequency.setValueAtTime(140, now); osc.frequency.exponentialRampToValueAtTime(36, now + 0.28);
+        gain.gain.setValueAtTime(0.22, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+        osc.connect(gain); gain.connect(this.ctx.destination); osc.start(now); osc.stop(now + 0.31);
 
         const bufSize = Math.floor(this.ctx.sampleRate * 0.22);
         const buf = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
         const data = buf.getChannelData(0);
-        for (let i = 0; i < bufSize; i++) {
-          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.32));
-        }
-        const noise = this.ctx.createBufferSource();
-        noise.buffer = buf;
-        const filter = this.ctx.createBiquadFilter();
-        filter.type = 'bandpass';
-        filter.frequency.value = 650;
-        const nGain = this.ctx.createGain();
-        nGain.gain.setValueAtTime(0.25, now);
-        nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-        noise.connect(filter);
-        filter.connect(nGain);
-        nGain.connect(this.ctx.destination);
-        noise.start(now);
+        for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.32));
+        const noise = this.ctx.createBufferSource(); noise.buffer = buf;
+        const filter = this.ctx.createBiquadFilter(); filter.type = 'bandpass'; filter.frequency.value = 650;
+        const nGain = this.ctx.createGain(); nGain.gain.setValueAtTime(0.25, now); nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        noise.connect(filter); filter.connect(nGain); nGain.connect(this.ctx.destination); noise.start(now);
       }
     }
 
@@ -1316,11 +1399,7 @@
     // THREE.JS SCENE, CAMERA, RENDERER
     // =========================================================================
     const deviceDPR = window.devicePixelRatio || 1;
-    const renderer = new THREE.WebGLRenderer({
-      canvas,
-      antialias: deviceDPR <= 1.5,
-      powerPreference: 'high-performance'
-    });
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: deviceDPR <= 1.5, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(deviceDPR, 1.5));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.shadowMap.enabled = true;
@@ -1367,119 +1446,68 @@
       renderer.setSize(w, h);
     }
     window.addEventListener('resize', updateCameraProjection);
-    window.addEventListener('orientationchange', () => {
-      updateCameraProjection();
-      setTimeout(updateCameraProjection, 100);
-    });
+    window.addEventListener('orientationchange', () => { updateCameraProjection(); setTimeout(updateCameraProjection, 100); });
     updateCameraProjection();
 
     // =========================================================================
     // PROCEDURAL COZY CANVAS TEXTURES
     // =========================================================================
     function createWoodTexture(baseHex, grainHex, plankLines = true) {
-      const c = document.createElement('canvas');
-      c.width = 256;
-      c.height = 256;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = baseHex;
-      ctx.fillRect(0, 0, 256, 256);
+      const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d'); ctx.fillStyle = baseHex; ctx.fillRect(0, 0, 256, 256);
       ctx.fillStyle = grainHex;
       for (let i = 0; i < 42; i++) {
-        const x = (i * 37) % 256;
-        const w = 2 + (i % 4);
-        ctx.globalAlpha = 0.08 + (i % 3) * 0.04;
-        ctx.fillRect(x, 0, w, 256);
+        const x = (i * 37) % 256; const w = 2 + (i % 4);
+        ctx.globalAlpha = 0.08 + (i % 3) * 0.04; ctx.fillRect(x, 0, w, 256);
       }
       if (plankLines) {
-        ctx.globalAlpha = 0.16;
-        ctx.fillStyle = '#6b4226';
-        ctx.fillRect(62, 0, 2, 256);
-        ctx.fillRect(192, 0, 2, 256);
-        ctx.fillRect(0, 128, 256, 2);
+        ctx.globalAlpha = 0.16; ctx.fillStyle = '#6b4226';
+        ctx.fillRect(62, 0, 2, 256); ctx.fillRect(192, 0, 2, 256); ctx.fillRect(0, 128, 256, 2);
       }
-      const tex = new THREE.CanvasTexture(c);
-      tex.colorSpace = THREE.SRGBColorSpace;
-      tex.wrapS = THREE.RepeatWrapping;
-      tex.wrapT = THREE.RepeatWrapping;
-      return tex;
+      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+      tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping; return tex;
     }
 
     function createBlockTexture(letter, bgColor, fgColor) {
-      const c = document.createElement('canvas');
-      c.width = 128;
-      c.height = 128;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = bgColor;
-      ctx.fillRect(0, 0, 128, 128);
-      ctx.strokeStyle = fgColor;
-      ctx.lineWidth = 10;
-      ctx.strokeRect(10, 10, 108, 108);
-      ctx.fillStyle = fgColor;
-      ctx.font = '900 68px ui-rounded, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(letter, 64, 68);
-      const tex = new THREE.CanvasTexture(c);
-      tex.colorSpace = THREE.SRGBColorSpace;
-      return tex;
+      const c = document.createElement('canvas'); c.width = 128; c.height = 128;
+      const ctx = c.getContext('2d'); ctx.fillStyle = bgColor; ctx.fillRect(0, 0, 128, 128);
+      ctx.strokeStyle = fgColor; ctx.lineWidth = 10; ctx.strokeRect(10, 10, 108, 108);
+      ctx.fillStyle = fgColor; ctx.font = '900 68px ui-rounded, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(letter, 64, 68);
+      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; return tex;
     }
 
     function createLabelTexture(text, bg, stripe, fg) {
-      const c = document.createElement('canvas');
-      c.width = 256;
-      c.height = 128;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, 256, 128);
-      ctx.fillStyle = stripe;
-      ctx.fillRect(0, 18, 256, 14);
-      ctx.fillRect(0, 96, 256, 14);
-      ctx.fillStyle = fg;
-      ctx.font = '900 38px ui-rounded, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(text, 128, 66);
-      const tex = new THREE.CanvasTexture(c);
-      tex.colorSpace = THREE.SRGBColorSpace;
-      return tex;
+      const c = document.createElement('canvas'); c.width = 256; c.height = 128;
+      const ctx = c.getContext('2d'); ctx.fillStyle = bg; ctx.fillRect(0, 0, 256, 128);
+      ctx.fillStyle = stripe; ctx.fillRect(0, 18, 256, 14); ctx.fillRect(0, 96, 256, 14);
+      ctx.fillStyle = fg; ctx.font = '900 38px ui-rounded, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, 128, 66);
+      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; return tex;
     }
 
     function createNameTagCanvas(slot) {
-      const c = document.createElement('canvas');
-      c.width = 256;
-      c.height = 80;
-      const tex = new THREE.CanvasTexture(c);
-      tex.colorSpace = THREE.SRGBColorSpace;
+      const c = document.createElement('canvas'); c.width = 256; c.height = 80;
+      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
       drawNameTagCanvas(c, tex, `P${slot}`, SLOT_COLORS[slot].tagBg);
       return { canvas: c, tex };
     }
 
     function drawNameTagCanvas(c, tex, name, bg) {
-      const ctx = c.getContext('2d');
-      ctx.clearRect(0, 0, 256, 80);
-      ctx.fillStyle = bg;
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.96)';
-      ctx.lineWidth = 6;
+      const ctx = c.getContext('2d'); ctx.clearRect(0, 0, 256, 80);
+      ctx.fillStyle = bg; ctx.strokeStyle = 'rgba(255, 255, 255, 0.96)'; ctx.lineWidth = 6;
       ctx.beginPath();
-      if (ctx.roundRect) ctx.roundRect(10, 10, 236, 60, 30);
-      else ctx.rect(10, 10, 236, 60);
-      ctx.fill();
-      ctx.stroke();
-
+      if (ctx.roundRect) ctx.roundRect(10, 10, 236, 60, 30); else ctx.rect(10, 10, 236, 60);
+      ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#ffffff';
       const label = (name || 'RACER').slice(0, 12);
       ctx.font = label.length > 8 ? '900 26px ui-rounded, sans-serif' : '900 32px ui-rounded, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(label, 128, 42);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(label, 128, 42);
       tex.needsUpdate = true;
     }
 
-    const roadWoodTex = createWoodTexture('#d8a472', '#a87040', true);
-    roadWoodTex.repeat.set(1, 2);
-    const deskWoodTex = createWoodTexture('#ecc79b', '#c99b6b', false);
-    deskWoodTex.repeat.set(4, 2);
-
+    const roadWoodTex = createWoodTexture('#d8a472', '#a87040', true); roadWoodTex.repeat.set(1, 2);
+    const deskWoodTex = createWoodTexture('#ecc79b', '#c99b6b', false); deskWoodTex.repeat.set(4, 2);
     const blockTexA = createBlockTexture('A', '#ffd166', '#d97706');
     const blockTexB = createBlockTexture('B', '#72ddf7', '#0284c7');
     const blockTexStar = createBlockTexture('★', '#ff99c8', '#db2777');
@@ -1543,14 +1571,8 @@
     for (let s = 1; s <= 4; s++) {
       const sc = SLOT_COLORS[s];
       GHOST_SLOT_MATS[s] = {
-        body: new THREE.MeshLambertMaterial({
-          color: sc.body, emissive: sc.emissive, emissiveIntensity: 0.52,
-          transparent: true, opacity: 0.38, depthWrite: false
-        }),
-        accent: new THREE.MeshLambertMaterial({
-          color: sc.accent, emissive: sc.emissive, emissiveIntensity: 0.38,
-          transparent: true, opacity: 0.38, depthWrite: false
-        })
+        body: new THREE.MeshLambertMaterial({ color: sc.body, emissive: sc.emissive, emissiveIntensity: 0.52, transparent: true, opacity: 0.38, depthWrite: false }),
+        accent: new THREE.MeshLambertMaterial({ color: sc.accent, emissive: sc.emissive, emissiveIntensity: 0.38, transparent: true, opacity: 0.38, depthWrite: false })
       };
     }
 
@@ -1604,90 +1626,49 @@
     // =========================================================================
     function createRCCar(ghostSlot = 0) {
       const isGhost = ghostSlot > 0;
-      const root = new THREE.Group();
-      const chassis = new THREE.Group();
-      root.add(chassis);
-
+      const root = new THREE.Group(); const chassis = new THREE.Group(); root.add(chassis);
       const mBody = isGhost ? GHOST_SLOT_MATS[ghostSlot].body : MAT.carBody;
       const mStripe = isGhost ? GHOST_SLOT_MATS[ghostSlot].accent : MAT.carStripe;
       const mWin = isGhost ? GHOST_SLOT_MATS[ghostSlot].accent : MAT.carWindow;
       const mTire = isGhost ? GHOST_SLOT_MATS[ghostSlot].body : MAT.tire;
       const mRim = isGhost ? GHOST_SLOT_MATS[ghostSlot].accent : MAT.rim;
 
-      const lowerBody = new THREE.Mesh(GEO.carLower, mBody);
-      lowerBody.position.y = 0.42;
+      const lowerBody = new THREE.Mesh(GEO.carLower, mBody); lowerBody.position.y = 0.42;
       if (!isGhost) { lowerBody.castShadow = true; lowerBody.receiveShadow = true; }
       chassis.add(lowerBody);
 
-      const stripe = new THREE.Mesh(GEO.carStripe, mStripe);
-      stripe.position.y = 0.425;
-      chassis.add(stripe);
-
-      const cabin = new THREE.Mesh(GEO.carCabin, mBody);
-      cabin.position.set(0, 0.78, 0.08);
-      if (!isGhost) cabin.castShadow = true;
-      chassis.add(cabin);
-
-      const roof = new THREE.Mesh(GEO.carRoof, mStripe);
-      roof.position.set(0, 1.01, 0.08);
-      chassis.add(roof);
-
-      const windshield = new THREE.Mesh(GEO.carWin, mWin);
-      windshield.position.set(0, 0.79, 0.08);
-      chassis.add(windshield);
-
-      const spoiler = new THREE.Mesh(GEO.carSpoiler, mStripe);
-      spoiler.position.set(0, 0.78, 0.92);
-      if (!isGhost) spoiler.castShadow = true;
-      chassis.add(spoiler);
-      const strutL = new THREE.Mesh(GEO.carStrut, mBody);
-      strutL.position.set(-0.38, 0.66, 0.92);
-      const strutR = new THREE.Mesh(GEO.carStrut, mBody);
-      strutR.position.set(0.38, 0.66, 0.92);
+      const stripe = new THREE.Mesh(GEO.carStripe, mStripe); stripe.position.y = 0.425; chassis.add(stripe);
+      const cabin = new THREE.Mesh(GEO.carCabin, mBody); cabin.position.set(0, 0.78, 0.08);
+      if (!isGhost) cabin.castShadow = true; chassis.add(cabin);
+      const roof = new THREE.Mesh(GEO.carRoof, mStripe); roof.position.set(0, 1.01, 0.08); chassis.add(roof);
+      const windshield = new THREE.Mesh(GEO.carWin, mWin); windshield.position.set(0, 0.79, 0.08); chassis.add(windshield);
+      const spoiler = new THREE.Mesh(GEO.carSpoiler, mStripe); spoiler.position.set(0, 0.78, 0.92);
+      if (!isGhost) spoiler.castShadow = true; chassis.add(spoiler);
+      const strutL = new THREE.Mesh(GEO.carStrut, mBody); strutL.position.set(-0.38, 0.66, 0.92);
+      const strutR = new THREE.Mesh(GEO.carStrut, mBody); strutR.position.set(0.38, 0.66, 0.92);
       chassis.add(strutL, strutR);
 
       if (!isGhost) {
-        const hlL = new THREE.Mesh(GEO.carLight, MAT.headlight);
-        hlL.position.set(-0.4, 0.45, -1.05);
-        const hlR = new THREE.Mesh(GEO.carLight, MAT.headlight);
-        hlR.position.set(0.4, 0.45, -1.05);
-        const tlL = new THREE.Mesh(GEO.carLight, MAT.taillight);
-        tlL.position.set(-0.4, 0.45, 1.05);
-        const tlR = new THREE.Mesh(GEO.carLight, MAT.taillight);
-        tlR.position.set(0.4, 0.45, 1.05);
+        const hlL = new THREE.Mesh(GEO.carLight, MAT.headlight); hlL.position.set(-0.4, 0.45, -1.05);
+        const hlR = new THREE.Mesh(GEO.carLight, MAT.headlight); hlR.position.set(0.4, 0.45, -1.05);
+        const tlL = new THREE.Mesh(GEO.carLight, MAT.taillight); tlL.position.set(-0.4, 0.45, 1.05);
+        const tlR = new THREE.Mesh(GEO.carLight, MAT.taillight); tlR.position.set(0.4, 0.45, 1.05);
         chassis.add(hlL, hlR, tlL, tlR);
       }
 
-      const antennaGroup = new THREE.Group();
-      antennaGroup.position.set(0.36, 1.02, 0.44);
-      const antennaPole = new THREE.Mesh(GEO.antPole, isGhost ? mStripe : MAT.sodaRim);
-      antennaPole.position.y = 0.32;
-      const antennaTip = new THREE.Mesh(GEO.antTip, mRim);
-      antennaTip.position.y = 0.66;
-      antennaGroup.add(antennaPole, antennaTip);
-      chassis.add(antennaGroup);
+      const antennaGroup = new THREE.Group(); antennaGroup.position.set(0.36, 1.02, 0.44);
+      const antennaPole = new THREE.Mesh(GEO.antPole, isGhost ? mStripe : MAT.sodaRim); antennaPole.position.y = 0.32;
+      const antennaTip = new THREE.Mesh(GEO.antTip, mRim); antennaTip.position.y = 0.66;
+      antennaGroup.add(antennaPole, antennaTip); chassis.add(antennaGroup);
 
-      const wheels = [];
-      const frontWheelPivots = [];
-      const wheelPositions = [
-        [-0.68, wheelRadius, -0.66, true],
-        [0.68, wheelRadius, -0.66, true],
-        [-0.68, wheelRadius, 0.66, false],
-        [0.68, wheelRadius, 0.66, false]
-      ];
-
-      wheelPositions.forEach(([wx, wy, wz, isFront]) => {
-        const pivot = new THREE.Group();
-        pivot.position.set(wx, wy, wz);
+      const wheels = []; const frontWheelPivots = [];
+      [[-0.68, wheelRadius, -0.66, true], [0.68, wheelRadius, -0.66, true], [-0.68, wheelRadius, 0.66, false], [0.68, wheelRadius, 0.66, false]].forEach(([wx, wy, wz, isFront]) => {
+        const pivot = new THREE.Group(); pivot.position.set(wx, wy, wz);
         const wheelMesh = new THREE.Group();
-        const tire = new THREE.Mesh(GEO.tire, mTire);
-        if (!isGhost) tire.castShadow = true;
-        const rim = new THREE.Mesh(GEO.rim, mRim);
-        wheelMesh.add(tire, rim);
-        pivot.add(wheelMesh);
-        root.add(pivot);
-        wheels.push(wheelMesh);
-        if (isFront) frontWheelPivots.push(pivot);
+        const tire = new THREE.Mesh(GEO.tire, mTire); if (!isGhost) tire.castShadow = true;
+        wheelMesh.add(tire, new THREE.Mesh(GEO.rim, mRim));
+        pivot.add(wheelMesh); root.add(pivot);
+        wheels.push(wheelMesh); if (isFront) frontWheelPivots.push(pivot);
       });
 
       let tagObj = null;
@@ -1695,17 +1676,11 @@
         tagObj = createNameTagCanvas(ghostSlot);
         const tagMat = new THREE.SpriteMaterial({ map: tagObj.tex, transparent: true, depthTest: true, depthWrite: false });
         const tagSprite = new THREE.Sprite(tagMat);
-        tagSprite.scale.set(1.75, 0.54, 1);
-        tagSprite.position.set(0, 1.98, 0);
-        tagSprite.renderOrder = 4;
-        tagSprite.frustumCulled = false;
+        tagSprite.scale.set(1.75, 0.54, 1); tagSprite.position.set(0, 1.98, 0);
+        tagSprite.renderOrder = 4; tagSprite.frustumCulled = false;
         root.add(tagSprite);
-
         root.frustumCulled = false;
-        root.traverse((obj) => {
-          obj.frustumCulled = false;
-          if (obj.isMesh) obj.renderOrder = 3;
-        });
+        root.traverse((obj) => { obj.frustumCulled = false; if (obj.isMesh) obj.renderOrder = 3; });
       }
 
       return { root, chassis, antennaGroup, wheels, frontWheelPivots, tagObj };
@@ -1721,48 +1696,32 @@
 
     const ghostPool = {};
     for (let s = 1; s <= 4; s++) {
-      const gc = createRCCar(s);
-      gc.root.visible = false;
-      scene.add(gc.root);
-      ghostPool[s] = gc;
+      const gc = createRCCar(s); gc.root.visible = false; scene.add(gc.root); ghostPool[s] = gc;
     }
 
     // =========================================================================
     // SLINGSHOT LAUNCH PROPS
     // =========================================================================
-    const slingshotGroup = new THREE.Group();
-    scene.add(slingshotGroup);
-
+    const slingshotGroup = new THREE.Group(); scene.add(slingshotGroup);
     const pegGeo = new THREE.CylinderGeometry(0.24, 0.28, 1.3, 10);
     const pegCapGeo = new THREE.SphereGeometry(0.32, 10, 10);
-    const leftPeg = new THREE.Mesh(pegGeo, MAT.slingshotPeg);
-    leftPeg.position.set(-2.3, 0.65, -0.5);
-    const leftCap = new THREE.Mesh(pegCapGeo, MAT.carBody);
-    leftCap.position.set(-2.3, 1.32, -0.5);
-    const rightPeg = new THREE.Mesh(pegGeo, MAT.slingshotPeg);
-    rightPeg.position.set(2.3, 0.65, -0.5);
-    const rightCap = new THREE.Mesh(pegCapGeo, MAT.carBody);
-    rightCap.position.set(2.3, 1.32, -0.5);
-
-    const bandGeo = new THREE.CylinderGeometry(0.055, 0.055, 1, 8);
-    bandGeo.rotateX(Math.PI / 2);
+    const leftPeg = new THREE.Mesh(pegGeo, MAT.slingshotPeg); leftPeg.position.set(-2.3, 0.65, -0.5);
+    const leftCap = new THREE.Mesh(pegCapGeo, MAT.carBody); leftCap.position.set(-2.3, 1.32, -0.5);
+    const rightPeg = new THREE.Mesh(pegGeo, MAT.slingshotPeg); rightPeg.position.set(2.3, 0.65, -0.5);
+    const rightCap = new THREE.Mesh(pegCapGeo, MAT.carBody); rightCap.position.set(2.3, 1.32, -0.5);
+    const bandGeo = new THREE.CylinderGeometry(0.055, 0.055, 1, 8); bandGeo.rotateX(Math.PI / 2);
     const leftBand = new THREE.Mesh(bandGeo, MAT.slingshotBand);
     const rightBand = new THREE.Mesh(bandGeo, MAT.slingshotBand);
     const startLine = new THREE.Mesh(new THREE.BoxGeometry(TRACK_WIDTH - 0.6, 0.03, 0.55), MAT.curbWhite);
-    startLine.position.set(0, 0.02, -0.5);
-    startLine.receiveShadow = true;
-
+    startLine.position.set(0, 0.02, -0.5); startLine.receiveShadow = true;
     slingshotGroup.add(leftPeg, leftCap, rightPeg, rightCap, leftBand, rightBand, startLine);
 
     function updateSlingshotBands(zPos) {
-      const anchorY = 0.52;
-      const rearZ = zPos + 0.95;
+      const anchorY = 0.52; const rearZ = zPos + 0.95;
       const updateOne = (band, pegX, pegZ, targetX) => {
-        const dx = targetX - pegX;
-        const dz = rearZ - pegZ;
-        const len = Math.sqrt(dx * dx + dz * dz);
+        const dx = targetX - pegX; const dz = rearZ - pegZ;
         band.position.set((pegX + targetX) * 0.5, anchorY, (pegZ + rearZ) * 0.5);
-        band.scale.set(1, 1, Math.max(0.01, len));
+        band.scale.set(1, 1, Math.max(0.01, Math.sqrt(dx * dx + dz * dz)));
         band.rotation.y = Math.atan2(dx, dz);
       };
       updateOne(leftBand, -2.3, -0.5, -0.45);
@@ -1775,9 +1734,7 @@
     const PARTICLE_POOL_SIZE = 70;
     const particles = [];
     for (let i = 0; i < PARTICLE_POOL_SIZE; i++) {
-      const mesh = new THREE.Mesh(GEO.particle, MAT.sparkle);
-      mesh.visible = false;
-      scene.add(mesh);
+      const mesh = new THREE.Mesh(GEO.particle, MAT.sparkle); mesh.visible = false; scene.add(mesh);
       particles.push({ mesh, active: false, vx: 0, vy: 0, vz: 0, life: 0, maxLife: 0.5 });
     }
 
@@ -1786,75 +1743,54 @@
       for (let i = 0; i < PARTICLE_POOL_SIZE && spawned < count; i++) {
         const p = particles[i];
         if (!p.active) {
-          p.active = true;
-          p.mesh.material = mat;
-          p.mesh.visible = true;
-          p.mesh.position.set(x, y, z);
-          p.mesh.scale.setScalar(1);
+          p.active = true; p.mesh.material = mat; p.mesh.visible = true;
+          p.mesh.position.set(x, y, z); p.mesh.scale.setScalar(1);
           const angle = Math.random() * Math.PI * 2;
           const spd = (1.8 + Math.random() * 3.4) * speedScale;
-          p.vx = Math.cos(angle) * spd;
-          p.vy = (2.2 + Math.random() * 3.5) * speedScale;
-          p.vz = Math.sin(angle) * spd;
-          p.life = 0;
-          p.maxLife = 0.35 + Math.random() * 0.25;
-          spawned++;
+          p.vx = Math.cos(angle) * spd; p.vy = (2.2 + Math.random() * 3.5) * speedScale; p.vz = Math.sin(angle) * spd;
+          p.life = 0; p.maxLife = 0.35 + Math.random() * 0.25; spawned++;
         }
       }
     }
 
     function updateParticles(dt) {
       for (let i = 0; i < PARTICLE_POOL_SIZE; i++) {
-        const p = particles[i];
-        if (!p.active) continue;
+        const p = particles[i]; if (!p.active) continue;
         p.life += dt;
         if (p.life >= p.maxLife) { p.active = false; p.mesh.visible = false; continue; }
         p.vy -= 12 * dt;
-        p.mesh.position.x += p.vx * dt;
-        p.mesh.position.y = Math.max(0.08, p.mesh.position.y + p.vy * dt);
-        p.mesh.position.z += p.vz * dt;
-        p.mesh.rotation.x += 7 * dt;
-        p.mesh.rotation.y += 6 * dt;
+        p.mesh.position.x += p.vx * dt; p.mesh.position.y = Math.max(0.08, p.mesh.position.y + p.vy * dt); p.mesh.position.z += p.vz * dt;
+        p.mesh.rotation.x += 7 * dt; p.mesh.rotation.y += 6 * dt;
         p.mesh.scale.setScalar(Math.max(0.01, 1 - p.life / p.maxLife));
       }
     }
 
     // =========================================================================
-    // OBSTACLE & SIDE PROP FACTORIES
+    // OBSTACLE & SIDE PROP FACTORIES & CHUNK POOL
     // =========================================================================
     function createObstacleMesh(type) {
       const g = new THREE.Group();
       if (type === 'eraser') {
-        const rubber = new THREE.Mesh(GEO.eraserRubber, MAT.eraserPink);
-        rubber.position.y = 0.36; rubber.castShadow = true; rubber.receiveShadow = true;
-        const sleeve = new THREE.Mesh(GEO.eraserSleeve, MAT.eraserSleeve);
-        sleeve.position.set(0.1, 0.38, 0); sleeve.castShadow = true;
-        g.add(rubber, sleeve);
-        return { group: g, type, halfW: 0.85, halfD: 0.48 };
+        const rubber = new THREE.Mesh(GEO.eraserRubber, MAT.eraserPink); rubber.position.y = 0.36; rubber.castShadow = true; rubber.receiveShadow = true;
+        const sleeve = new THREE.Mesh(GEO.eraserSleeve, MAT.eraserSleeve); sleeve.position.set(0.1, 0.38, 0); sleeve.castShadow = true;
+        g.add(rubber, sleeve); return { group: g, type, halfW: 0.85, halfD: 0.48 };
       }
       if (type === 'block') {
         const mats = [MAT.blockA, MAT.blockB, MAT.blockStar];
-        const m = mats[Math.floor(Math.random() * mats.length)];
-        const cube = new THREE.Mesh(GEO.blockCube, m);
+        const cube = new THREE.Mesh(GEO.blockCube, mats[Math.floor(Math.random() * mats.length)]);
         cube.position.y = 0.875; cube.castShadow = true; cube.receiveShadow = true;
-        g.add(cube);
-        return { group: g, type, halfW: 0.82, halfD: 0.82 };
+        g.add(cube); return { group: g, type, halfW: 0.82, halfD: 0.82 };
       }
       if (type === 'soda') {
-        const mat = Math.random() < 0.5 ? MAT.sodaCoral : MAT.sodaTeal;
-        const can = new THREE.Mesh(GEO.sodaCan, mat);
+        const can = new THREE.Mesh(GEO.sodaCan, Math.random() < 0.5 ? MAT.sodaCoral : MAT.sodaTeal);
         can.position.y = 1.125; can.castShadow = true; can.receiveShadow = true;
         const topRim = new THREE.Mesh(GEO.sodaTop, MAT.sodaRim); topRim.position.y = 2.28;
         const botRim = new THREE.Mesh(GEO.sodaBot, MAT.sodaRim); botRim.position.y = 0.05;
-        g.add(can, topRim, botRim);
-        return { group: g, type, halfW: 0.68, halfD: 0.68 };
+        g.add(can, topRim, botRim); return { group: g, type, halfW: 0.68, halfD: 0.68 };
       }
-
-      const shaftMat = Math.random() < 0.5 ? MAT.pencilYellow : MAT.pencilMint;
-      const shaft = new THREE.Mesh(GEO.pencilShaft, shaftMat);
+      const shaft = new THREE.Mesh(GEO.pencilShaft, Math.random() < 0.5 ? MAT.pencilYellow : MAT.pencilMint);
       shaft.position.y = 0.34; shaft.castShadow = true; shaft.receiveShadow = true;
-      const woodCone = new THREE.Mesh(GEO.pencilCone, MAT.pencilWood);
-      woodCone.position.set(1.67, 0.34, 0); woodCone.castShadow = true;
+      const woodCone = new THREE.Mesh(GEO.pencilCone, MAT.pencilWood); woodCone.position.set(1.67, 0.34, 0); woodCone.castShadow = true;
       const lead = new THREE.Mesh(GEO.pencilLead, MAT.pencilLead); lead.position.set(1.98, 0.34, 0);
       const ferrule = new THREE.Mesh(GEO.pencilFerrule, MAT.pencilFerrule); ferrule.position.set(-1.5, 0.34, 0);
       const pEraser = new THREE.Mesh(GEO.pencilEraser, MAT.eraserPink); pEraser.position.set(-1.82, 0.34, 0);
@@ -1865,15 +1801,11 @@
     function createSidePropSet(variant) {
       const g = new THREE.Group();
       const addBookStack = (x, z, rotY) => {
-        const stack = new THREE.Group();
-        stack.position.set(x, 0, z); stack.rotation.y = rotY;
+        const stack = new THREE.Group(); stack.position.set(x, 0, z); stack.rotation.y = rotY;
         const colors = [MAT.bookTeal, MAT.bookCoral, MAT.bookMustard, MAT.bookPlum];
-        let y = 0;
-        const count = 2 + (variant % 2);
+        let y = 0; const count = 2 + (variant % 2);
         for (let i = 0; i < count; i++) {
-          const h = 1.1 + (i % 2) * 0.35;
-          const w = 5.4 - i * 0.55;
-          const d = 7.2 - i * 0.6;
+          const h = 1.1 + (i % 2) * 0.35; const w = 5.4 - i * 0.55; const d = 7.2 - i * 0.6;
           const cover = new THREE.Mesh(GEO.bookCover, colors[(variant + i) % colors.length]);
           cover.scale.set(w, h, d); cover.position.set(0, y + h * 0.5, 0); cover.rotation.y = (i - 0.5) * 0.14;
           const pages = new THREE.Mesh(GEO.bookPages, MAT.pages);
@@ -1882,108 +1814,73 @@
         }
         g.add(stack);
       };
-
       const addMug = (x, z, rotY) => {
-        const mug = new THREE.Group();
-        mug.position.set(x, 0, z); mug.rotation.y = rotY;
+        const mug = new THREE.Group(); mug.position.set(x, 0, z); mug.rotation.y = rotY;
         const mMat = variant % 2 === 0 ? MAT.mugCream : MAT.mugMint;
         const body = new THREE.Mesh(GEO.mugBody, mMat); body.position.y = 2.2;
         const coffee = new THREE.Mesh(GEO.mugCoffee, MAT.coffee); coffee.position.y = 4.28;
         const handle = new THREE.Mesh(GEO.mugHandle, mMat); handle.rotation.z = -Math.PI / 2; handle.position.set(2.05, 2.2, 0);
-        mug.add(body, coffee, handle);
-        g.add(mug);
+        mug.add(body, coffee, handle); g.add(mug);
       };
-
       const addGiantBlocksAndPencil = (x, z, dir) => {
         const b1 = new THREE.Mesh(GEO.sideBlock1, MAT.sideBlockB); b1.position.set(x, 1.55, z - 2); b1.rotation.y = 0.25 * dir;
         const b2 = new THREE.Mesh(GEO.sideBlock2, MAT.sideBlockStar); b2.position.set(x + 0.3 * dir, 4.5, z - 2); b2.rotation.y = -0.3 * dir;
-        const pGroup = new THREE.Group();
-        pGroup.position.set(x - 1.2 * dir, 0, z + 5.5); pGroup.rotation.z = 0.28 * dir; pGroup.rotation.x = 0.15;
+        const pGroup = new THREE.Group(); pGroup.position.set(x - 1.2 * dir, 0, z + 5.5); pGroup.rotation.z = 0.28 * dir; pGroup.rotation.x = 0.15;
         const shaft = new THREE.Mesh(GEO.sidePencilShaft, MAT.sidePencilYellow); shaft.position.y = 4.75;
         const cone = new THREE.Mesh(GEO.sidePencilCone, MAT.sidePencilWood); cone.position.y = 10.1;
-        pGroup.add(shaft, cone);
-        g.add(b1, b2, pGroup);
+        pGroup.add(shaft, cone); g.add(b1, b2, pGroup);
       };
-
-      if (variant === 0) {
-        addBookStack(-9.5, -6, 0.18); addMug(9.4, -14, -0.8); addGiantBlocksAndPencil(-9.6, -17, 1);
-      } else if (variant === 1) {
-        addMug(-9.5, -8, 2.4); addBookStack(9.8, -12, -0.22); addGiantBlocksAndPencil(9.6, -4, -1);
-      } else {
-        addBookStack(-9.7, -15, -0.15); addBookStack(9.8, -6, 0.2); addGiantBlocksAndPencil(-9.2, -5, 1);
-      }
+      if (variant === 0) { addBookStack(-9.5, -6, 0.18); addMug(9.4, -14, -0.8); addGiantBlocksAndPencil(-9.6, -17, 1); }
+      else if (variant === 1) { addMug(-9.5, -8, 2.4); addBookStack(9.8, -12, -0.22); addGiantBlocksAndPencil(9.6, -4, -1); }
+      else { addBookStack(-9.7, -15, -0.15); addBookStack(9.8, -6, 0.2); addGiantBlocksAndPencil(-9.2, -5, 1); }
       return g;
     }
 
-    // =========================================================================
-    // ENDLESS CHUNK POOL
-    // =========================================================================
     const chunkPool = [];
     const obsTypes = ['eraser', 'block', 'soda', 'pencil'];
-
     function createChunk(index) {
-      const group = new THREE.Group();
-      scene.add(group);
-
-      const desk = new THREE.Mesh(GEO.deskPlane, MAT.desk);
-      desk.position.set(0, -0.14, -CHUNK_LEN * 0.5);
-      group.add(desk);
-
-      const road = new THREE.Mesh(GEO.road, MAT.road);
-      road.position.set(0, -0.12, -CHUNK_LEN * 0.5); road.receiveShadow = true;
-      group.add(road);
-
+      const group = new THREE.Group(); scene.add(group);
+      const desk = new THREE.Mesh(GEO.deskPlane, MAT.desk); desk.position.set(0, -0.14, -CHUNK_LEN * 0.5); group.add(desk);
+      const road = new THREE.Mesh(GEO.road, MAT.road); road.position.set(0, -0.12, -CHUNK_LEN * 0.5); road.receiveShadow = true; group.add(road);
       for (let z = -1.5; z > -CHUNK_LEN; z -= 3.0) {
-        const isCoral = Math.floor(Math.abs(z) / 3) % 2 === 0;
-        const cMat = isCoral ? MAT.curbCoral : MAT.curbWhite;
+        const cMat = Math.floor(Math.abs(z) / 3) % 2 === 0 ? MAT.curbCoral : MAT.curbWhite;
         const curbL = new THREE.Mesh(GEO.curb, cMat); curbL.position.set(-TRACK_WIDTH * 0.5 + 0.15, 0.05, z);
         const curbR = new THREE.Mesh(GEO.curb, cMat); curbR.position.set(TRACK_WIDTH * 0.5 - 0.15, 0.05, z);
         group.add(curbL, curbR);
       }
-
       for (let z = -2.5; z > -CHUNK_LEN; z -= 6.0) {
         const d1 = new THREE.Mesh(GEO.dash, MAT.dash); d1.position.set(-1.32, 0.015, z);
         const d2 = new THREE.Mesh(GEO.dash, MAT.dash); d2.position.set(1.32, 0.015, z);
         group.add(d1, d2);
       }
-
       group.add(createSidePropSet(index % 3));
-
       const obstacles = [];
       for (let i = 0; i < MAX_OBS_PER_CHUNK; i++) {
-        const type = obsTypes[(index + i) % obsTypes.length];
-        const obs = createObstacleMesh(type);
+        const obs = createObstacleMesh(obsTypes[(index + i) % obsTypes.length]);
         obs.group.visible = false; obs.active = false; obs.localX = 0; obs.localZ = 0;
-        group.add(obs.group);
-        obstacles.push(obs);
+        group.add(obs.group); obstacles.push(obs);
       }
-
       const coins = [];
       for (let i = 0; i < MAX_COINS_PER_CHUNK; i++) {
         const cGroup = new THREE.Group();
         cGroup.add(new THREE.Mesh(GEO.coinOuter, MAT.coin), new THREE.Mesh(GEO.coinInner, MAT.coin));
-        cGroup.visible = false;
-        group.add(cGroup);
+        cGroup.visible = false; group.add(cGroup);
         coins.push({ group: cGroup, active: false, localX: 0, localZ: 0, phase: i * 0.5 });
       }
-
       return { index, group, zStart: 0, zEnd: -CHUNK_LEN, obstacles, coins };
     }
-
     for (let i = 0; i < NUM_CHUNKS; i++) chunkPool.push(createChunk(i));
 
     let trackSeed = Math.floor(Math.random() * 2147483647);
 
     function populateChunk(chunk, isSafeRunway, chunkSeq) {
       const rand = mulberry32((trackSeed ^ Math.imul(chunkSeq + 1, 2654435761)) >>> 0);
-
       chunk.obstacles.forEach((o) => { o.active = false; o.group.visible = false; });
       chunk.coins.forEach((c) => { c.active = false; c.group.visible = false; });
 
       if (isSafeRunway) {
         for (let i = 0; i < 4; i++) {
-          const coin = chunk.coins[i];
-          coin.active = true; coin.localX = 0; coin.localZ = -10 - i * 3.0;
+          const coin = chunk.coins[i]; coin.active = true; coin.localX = 0; coin.localZ = -10 - i * 3.0;
           coin.group.position.set(coin.localX, 0.58, coin.localZ); coin.group.visible = true;
         }
         return;
@@ -1992,33 +1889,27 @@
       const approxSpeed = BASE_SPEED_KMH + chunkSeq * 0.55;
       const twoRows = approxSpeed < 48 || rand() < 0.45;
       const rowZs = twoRows ? [-6.5, -18.5] : [-12.0];
-
       let obsIdx = 0;
       const safeLanePerRow = [];
       const obsStartOffset = Math.floor(rand() * chunk.obstacles.length);
 
       rowZs.forEach((rz) => {
-        const safeLaneIdx = Math.floor(rand() * 3);
-        safeLanePerRow.push(safeLaneIdx);
-
+        const safeLaneIdx = Math.floor(rand() * 3); safeLanePerRow.push(safeLaneIdx);
         const blockedLanes = [0, 1, 2].filter((l) => l !== safeLaneIdx);
         const countInRow = rand() < 0.62 ? 2 : 1;
-
         for (let k = 0; k < countInRow && obsIdx < chunk.obstacles.length; k++) {
           const laneIdx = blockedLanes[k];
           const obs = chunk.obstacles[(obsStartOffset + obsIdx++) % chunk.obstacles.length];
           obs.active = true;
           let lx = LANE_X[laneIdx] + (rand() - 0.5) * 0.35;
           if (obs.type === 'pencil') {
-            if (safeLaneIdx === 0) lx = 1.85;
-            else if (safeLaneIdx === 2) lx = -1.85;
+            if (safeLaneIdx === 0) lx = 1.85; else if (safeLaneIdx === 2) lx = -1.85;
             else lx = laneIdx === 0 ? -2.25 : 2.25;
             obs.group.rotation.y = (rand() - 0.5) * 0.16;
           } else {
             obs.group.rotation.y = (rand() - 0.5) * 0.35;
           }
-          obs.localX = lx; obs.localZ = rz;
-          obs.group.position.set(lx, 0, rz); obs.group.visible = true;
+          obs.localX = lx; obs.localZ = rz; obs.group.position.set(lx, 0, rz); obs.group.visible = true;
         }
       });
 
@@ -2039,15 +1930,11 @@
         for (let j = 0; j < chunk.obstacles.length; j++) {
           const o = chunk.obstacles[j];
           if (!o.active) continue;
-          if (Math.abs(cx - o.localX) < o.halfW + 0.95 && Math.abs(cz - o.localZ) < o.halfD + 1.05) {
-            blocked = true;
-            break;
-          }
+          if (Math.abs(cx - o.localX) < o.halfW + 0.95 && Math.abs(cz - o.localZ) < o.halfD + 1.05) { blocked = true; break; }
         }
         if (blocked) continue;
 
-        const coin = chunk.coins[cIdx++];
-        coin.active = true; coin.localX = cx; coin.localZ = cz;
+        const coin = chunk.coins[cIdx++]; coin.active = true; coin.localX = cx; coin.localZ = cz;
         coin.group.position.set(cx, 0.58, cz); coin.group.visible = true;
       }
     }
@@ -2056,41 +1943,31 @@
       const baseSeq = Math.max(0, Math.floor((24 - (focusZ + 24)) / CHUNK_LEN));
       nextSpawnZ = 24 - baseSeq * CHUNK_LEN;
       for (let i = 0; i < NUM_CHUNKS; i++) {
-        const seq = baseSeq + i;
-        const chunk = chunkPool[i];
-        chunk.zStart = nextSpawnZ; chunk.zEnd = nextSpawnZ - CHUNK_LEN;
-        chunk.group.position.z = chunk.zStart;
-        populateChunk(chunk, seq <= 1, seq);
-        nextSpawnZ -= CHUNK_LEN;
+        const seq = baseSeq + i; const chunk = chunkPool[i];
+        chunk.zStart = nextSpawnZ; chunk.zEnd = nextSpawnZ - CHUNK_LEN; chunk.group.position.z = chunk.zStart;
+        populateChunk(chunk, seq <= 1, seq); nextSpawnZ -= CHUNK_LEN;
       }
     }
 
     function recycleChunksAroundZ(focusZ) {
-      let minEnd = Infinity;
-      let maxStart = -Infinity;
+      let minEnd = Infinity; let maxStart = -Infinity;
       for (let i = 0; i < NUM_CHUNKS; i++) {
         if (chunkPool[i].zEnd < minEnd) minEnd = chunkPool[i].zEnd;
         if (chunkPool[i].zStart > maxStart) maxStart = chunkPool[i].zStart;
       }
-      if (focusZ < minEnd + 40 || focusZ > maxStart + 10) {
-        alignChunksAroundZ(focusZ);
-        return;
-      }
-
+      if (focusZ < minEnd + 40 || focusZ > maxStart + 10) { alignChunksAroundZ(focusZ); return; }
       for (let i = 0; i < NUM_CHUNKS; i++) {
         const chunk = chunkPool[i];
         if (chunk.zEnd > focusZ + 22) {
           const seq = Math.round((24 - nextSpawnZ) / CHUNK_LEN);
-          chunk.zStart = nextSpawnZ; chunk.zEnd = nextSpawnZ - CHUNK_LEN;
-          chunk.group.position.z = chunk.zStart;
-          populateChunk(chunk, seq <= 1, seq);
-          nextSpawnZ -= CHUNK_LEN;
+          chunk.zStart = nextSpawnZ; chunk.zEnd = nextSpawnZ - CHUNK_LEN; chunk.group.position.z = chunk.zStart;
+          populateChunk(chunk, seq <= 1, seq); nextSpawnZ -= CHUNK_LEN;
         }
       }
     }
 
     // =========================================================================
-    // GAME STATE & MULTIPLAYER + PAUSE STATE
+    // GAME STATE, GLOBAL TOP 3 LEADERBOARD & MULTIPLAYER STATE
     // =========================================================================
     let gameState = STATE_MENU;
     let bestScore = parseInt(localStorage.getItem(BEST_SCORE_KEY) || '0', 10) || 0;
@@ -2098,61 +1975,31 @@
     let playerName = sanitizeName(localStorage.getItem(PLAYER_NAME_KEY) || '');
     let hasDismissedSteerHint = false;
 
-    let carX = 0;
-    let targetX = 0;
-    let prevCarX = 0;
-    let visualSteerVel = 0;
-    let carZ = 0;
-    let currentSpeedKmh = BASE_SPEED_KMH;
-    let topSpeedKmh = BASE_SPEED_KMH;
-    let milestoneTimer = 0;
-    let distanceMeters = 0;
-    let goldCount = 0;
+    let carX = 0; let targetX = 0; let prevCarX = 0; let visualSteerVel = 0; let carZ = 0;
+    let currentSpeedKmh = BASE_SPEED_KMH; let topSpeedKmh = BASE_SPEED_KMH;
+    let milestoneTimer = 0; let distanceMeters = 0; let goldCount = 0;
+    let nextSpawnZ = 24; let pullPower = 0; let isPulling = false; let autoLaunching = false; let autoLaunchTimer = 0;
+    let shakeTimer = 0; let crashBounceY = 0; let crashSpinY = 0; let launchFovPunch = 0;
 
-    let nextSpawnZ = 24;
-    let pullPower = 0;
-    let isPulling = false;
-    let autoLaunching = false;
-    let autoLaunchTimer = 0;
+    let isMultiplayer = false; let mpRole = null; let mqttClient = null;
+    let currentRoomCode = ''; let currentHostName = ''; let currentHostId = '';
+    let hostMaxPlayers = 2; let mySlot = 1; let topicState = ''; let topicEvents = '';
+    let mpConnected = false; let mpDuelStarted = false; let mpMatchEnded = false;
+    let mpIntentionalClose = false; let lastNetSendTime = 0; let crashAckReceived = false;
 
-    let shakeTimer = 0;
-    let crashBounceY = 0;
-    let crashSpinY = 0;
-    let launchFovPunch = 0;
+    let roomPlayers = []; const matchPlayers = new Map();
+    let elimCounter = 0; let spectateTargetId = null;
 
-    let isMultiplayer = false;
-    let mpRole = null;
-    let mqttClient = null;
-    let currentRoomCode = '';
-    let currentHostName = '';
-    let currentHostId = '';
-    let hostMaxPlayers = 2;
-    let mySlot = 1;
-    let topicState = '';
-    let topicEvents = '';
-    let mpConnected = false;
-    let mpDuelStarted = false;
-    let mpMatchEnded = false;
-    let mpIntentionalClose = false;
-    let localWantsRematch = false;
-    let lastNetSendTime = 0;
-    let crashAckReceived = false;
-
-    let roomPlayers = [];
-    const matchPlayers = new Map();
-    let elimCounter = 0;
-    let spectateTargetId = null;
-
-    let heartbeatTimerId = null;
-    let joinRetryTimerId = null;
-    let joinTimeoutId = null;
-    let countdownTimerId = null;
-    let lobbyAnnounceTimerId = null;
-    let lobbyPruneTimerId = null;
-    let crashRetryTimerId = null;
-    let lobbySubscribed = false;
-
+    let heartbeatTimerId = null; let joinRetryTimerId = null; let joinTimeoutId = null;
+    let countdownTimerId = null; let lobbyAnnounceTimerId = null; let lobbyPruneTimerId = null;
+    let crashRetryTimerId = null; let lobbySubscribed = false;
     const openRoomsMap = new Map();
+
+    // Dedicated lightweight Leaderboard MQTT Client
+    let lbClient = null;
+    let lbConnected = false;
+    let top3List = [];
+    let pendingLeaderboardPublish = false;
 
     const camPos = new THREE.Vector3(6.5, 4.2, 7.2);
     const camLook = new THREE.Vector3(0, 0.7, -1.5);
@@ -2160,21 +2007,190 @@
     const desiredCamLook = new THREE.Vector3();
 
     const keys = { left: false, right: false };
-    let activeDragId = null;
-    let lastDragX = 0;
-    let pullStartY = 0;
-    let pullStartTime = 0;
+    let activeDragId = null; let lastDragX = 0; let pullStartY = 0; let pullStartTime = 0;
 
-    // Stationary Double-Tap Detection State (Conflict-guarded against steering swipes)
-    let tapCandidateId = null;
-    let tapStartX = 0;
-    let tapStartY = 0;
-    let tapStartTime = 0;
-    let tapMoved = false;
-    let lastValidTapTime = 0;
+    let tapCandidateId = null; let tapStartX = 0; let tapStartY = 0; let tapStartTime = 0;
+    let tapMoved = false; let lastValidTapTime = 0;
 
     // =========================================================================
-    // SOLO PAUSE CONTROLS & LOGIC (Strictly Single-Player Only)
+    // GLOBAL TOP 3 LEADERBOARD (MQTT Retained Message + localStorage Cache)
+    // =========================================================================
+    function sanitizeLeaderboardArray(raw) {
+      if (!Array.isArray(raw)) return [];
+      const seen = new Set();
+      const cleaned = [];
+      for (let i = 0; i < raw.length; i++) {
+        const item = raw[i];
+        if (!item || typeof item !== 'object') continue;
+        if (typeof item.name !== 'string') continue;
+        const scoreNum = Number(item.score);
+        if (!Number.isFinite(scoreNum) || scoreNum <= 0) continue;
+        const cleanName = sanitizeName(item.name) || 'RACER';
+        const finalScore = Math.floor(scoreNum);
+        const ts = Number.isFinite(Number(item.ts)) ? Math.floor(Number(item.ts)) : 0;
+        const dedupKey = `${cleanName}|${finalScore}|${ts}`;
+        if (seen.has(dedupKey)) continue;
+        seen.add(dedupKey);
+        cleaned.push({ name: cleanName, score: finalScore, ts });
+      }
+      cleaned.sort((a, b) => (b.score - a.score) || (a.ts - b.ts));
+      return cleaned.slice(0, 3);
+    }
+
+    function loadLocalLeaderboard() {
+      try {
+        const raw = localStorage.getItem(TOP3_STORAGE_KEY);
+        if (!raw) return [];
+        return sanitizeLeaderboardArray(JSON.parse(raw));
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveLocalLeaderboard(list) {
+      top3List = sanitizeLeaderboardArray(list);
+      try {
+        localStorage.setItem(TOP3_STORAGE_KEY, JSON.stringify(top3List));
+      } catch (e) {}
+      renderTop3Leaderboard();
+    }
+
+    function renderTop3Leaderboard() {
+      const medals = ['🥇', '🥈', '🥉'];
+      top3RowsEl.innerHTML = '';
+      for (let i = 0; i < 3; i++) {
+        const entry = top3List[i];
+        const row = document.createElement('div');
+        const isMe = !!(entry && playerName && entry.name === playerName);
+        row.className = 'top3-row' + (isMe ? ' is-me' : '');
+
+        const left = document.createElement('div');
+        left.className = 'top3-left';
+
+        const medal = document.createElement('span');
+        medal.className = 'top3-medal';
+        medal.textContent = `${medals[i]} ${i + 1}.`;
+
+        const nameEl = document.createElement('span');
+        nameEl.className = 'top3-name';
+        nameEl.textContent = entry ? entry.name : '---';
+
+        left.append(medal, nameEl);
+
+        const scoreEl = document.createElement('span');
+        scoreEl.className = 'top3-score';
+        scoreEl.textContent = entry ? entry.score.toLocaleString() : '---';
+
+        row.append(left, scoreEl);
+        top3RowsEl.appendChild(row);
+      }
+    }
+
+    function publishRetainedTop3(list) {
+      const payload = JSON.stringify(sanitizeLeaderboardArray(list));
+      const activeClient = (lbClient && lbClient.connected) ? lbClient
+        : (mqttClient && mqttClient.connected) ? mqttClient : null;
+      if (activeClient) {
+        try {
+          activeClient.publish(LEADERBOARD_TOPIC, payload, { retain: true, qos: 1 });
+          pendingLeaderboardPublish = false;
+          return true;
+        } catch (e) {}
+      }
+      pendingLeaderboardPublish = true;
+      return false;
+    }
+
+    function submitScoreToLeaderboard(nameStr, finalScore) {
+      const cleanScore = Math.floor(Number(finalScore) || 0);
+      const cleanName = sanitizeName(nameStr) || 'RACER';
+      if (cleanScore <= 0) return false;
+
+      const qualifies = top3List.length < 3 || cleanScore > top3List[top3List.length - 1].score;
+      if (!qualifies) return false;
+
+      const ts = Date.now();
+      const merged = sanitizeLeaderboardArray([...top3List, { name: cleanName, score: cleanScore, ts }]);
+      const brokeIntoTop3 = merged.some((e) => e.name === cleanName && e.score === cleanScore && e.ts === ts);
+      if (brokeIntoTop3) {
+        saveLocalLeaderboard(merged);
+        publishRetainedTop3(top3List);
+      }
+      return brokeIntoTop3;
+    }
+
+    function initGlobalLeaderboardSync(brokerIdx = 0) {
+      if (typeof window.mqtt === 'undefined') return;
+      if (lbClient) { try { lbClient.end(true); } catch (e) {} lbClient = null; }
+
+      const brokerUrl = MQTT_BROKERS[brokerIdx];
+      const client = window.mqtt.connect(brokerUrl, {
+        clientId: `td_lb_${myPlayerId}_${Math.random().toString(36).slice(2, 5)}`,
+        clean: true,
+        connectTimeout: 6000,
+        reconnectPeriod: 3000,
+        keepalive: 45
+      });
+      lbClient = client;
+      let connectedOnce = false;
+
+      const tryFallback = () => {
+        if (connectedOnce || lbClient !== client) return;
+        try { client.end(true); } catch (e) {}
+        if (brokerIdx + 1 < MQTT_BROKERS.length) initGlobalLeaderboardSync(brokerIdx + 1);
+      };
+
+      const guard = setTimeout(() => { if (!connectedOnce) tryFallback(); }, 6500);
+
+      client.on('connect', () => {
+        if (lbClient !== client) return;
+        clearTimeout(guard);
+        connectedOnce = true;
+        lbConnected = true;
+        top3SyncDot.classList.add('live');
+        top3SyncLbl.textContent = 'GLOBAL';
+        client.subscribe(LEADERBOARD_TOPIC, { qos: 1 });
+        if (pendingLeaderboardPublish && top3List.length > 0) {
+          publishRetainedTop3(top3List);
+        }
+      });
+
+      client.on('message', (topic, buf) => {
+        if (topic !== LEADERBOARD_TOPIC || lbClient !== client) return;
+        let parsed;
+        try { parsed = JSON.parse(buf.toString()); } catch (e) { return; }
+        const validRemote = sanitizeLeaderboardArray(parsed);
+        if (validRemote.length === 0) return;
+
+        // Merge local + remote so newer offline highs aren't lost, and re-publish if local had a higher entry
+        const prevTop = top3List;
+        const merged = sanitizeLeaderboardArray([...prevTop, ...validRemote]);
+        saveLocalLeaderboard(merged);
+
+        const remoteTopStr = JSON.stringify(validRemote);
+        const mergedStr = JSON.stringify(merged);
+        if (mergedStr !== remoteTopStr) {
+          publishRetainedTop3(merged);
+        }
+      });
+
+      client.on('offline', () => {
+        if (lbClient === client) {
+          lbConnected = false;
+          top3SyncDot.classList.remove('live');
+          top3SyncLbl.textContent = 'SYNCING';
+        }
+      });
+
+      client.on('error', () => { if (!connectedOnce) { clearTimeout(guard); tryFallback(); } });
+    }
+
+    // Load cached Top 3 immediately before MQTT connects
+    top3List = loadLocalLeaderboard();
+    renderTop3Leaderboard();
+
+    // =========================================================================
+    // SOLO PAUSE CONTROLS & LOGIC
     // =========================================================================
     function updatePauseButtonVisibility() {
       const show = !isMultiplayer && (gameState === STATE_PLAYING || gameState === STATE_PAUSED);
@@ -2185,10 +2201,7 @@
     function pauseSoloGame() {
       if (isMultiplayer || gameState !== STATE_PLAYING) return;
       gameState = STATE_PAUSED;
-      activeDragId = null;
-      tapCandidateId = null;
-      keys.left = false;
-      keys.right = false;
+      activeDragId = null; tapCandidateId = null; keys.left = false; keys.right = false;
 
       const distInt = Math.floor(distanceMeters);
       const scoreNow = distInt * 10 + goldCount * 50;
@@ -2203,11 +2216,8 @@
     function resumeSoloGame() {
       if (isMultiplayer || gameState !== STATE_PAUSED) return;
       pauseOverlay.classList.remove('visible');
-      activeDragId = null;
-      tapCandidateId = null;
-      keys.left = false;
-      keys.right = false;
-      lastTime = performance.now(); // Reset frame clock so resume never jumps
+      activeDragId = null; tapCandidateId = null; keys.left = false; keys.right = false;
+      lastTime = performance.now();
       gameState = STATE_PLAYING;
       updatePauseButtonVisibility();
     }
@@ -2218,37 +2228,13 @@
       else if (gameState === STATE_PAUSED) resumeSoloGame();
     }
 
-    pauseBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      sfx.unlock();
-      sfx.playClick();
-      toggleSoloPause();
-    });
-
-    resumeBtn.addEventListener('click', () => {
-      sfx.unlock();
-      sfx.playClick();
-      resumeSoloGame();
-    });
-
-    pauseRestartBtn.addEventListener('click', () => {
-      sfx.unlock();
-      sfx.playClick();
-      pauseOverlay.classList.remove('visible');
-      enterLaunchState(false);
-    });
-
-    pauseHomeBtn.addEventListener('click', () => {
-      sfx.unlock();
-      sfx.playClick();
-      pauseOverlay.classList.remove('visible');
-      showHomeScreen();
-    });
+    pauseBtn.addEventListener('click', (e) => { e.stopPropagation(); sfx.unlock(); sfx.playClick(); toggleSoloPause(); });
+    resumeBtn.addEventListener('click', () => { sfx.unlock(); sfx.playClick(); resumeSoloGame(); });
+    pauseRestartBtn.addEventListener('click', () => { sfx.unlock(); sfx.playClick(); pauseOverlay.classList.remove('visible'); enterLaunchState(false); });
+    pauseHomeBtn.addEventListener('click', () => { sfx.unlock(); sfx.playClick(); pauseOverlay.classList.remove('visible'); showHomeScreen(); });
 
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden && !isMultiplayer && gameState === STATE_PLAYING) {
-        pauseSoloGame();
-      }
+      if (document.hidden && !isMultiplayer && gameState === STATE_PLAYING) pauseSoloGame();
     });
 
     // =========================================================================
@@ -2258,12 +2244,12 @@
       homeName.textContent = playerName || 'RACER';
       homeBest.textContent = bestScore.toLocaleString();
       homeGold.textContent = totalGold.toLocaleString();
+      renderTop3Leaderboard();
     }
 
     function openNameModal(isFirstTime) {
       nameModalTitle.textContent = isFirstTime ? 'WELCOME TO TINY DASH!' : 'CHANGE RACER NAME';
-      nameInput.value = playerName;
-      nameStatus.style.display = 'none';
+      nameInput.value = playerName; nameStatus.style.display = 'none';
       cancelNameBtn.style.display = isFirstTime ? 'none' : 'flex';
       nameModal.classList.add('visible');
       setTimeout(() => nameInput.focus(), 120);
@@ -2274,14 +2260,11 @@
       const cleaned = sanitizeName(nameInput.value);
       if (!cleaned) {
         nameStatus.textContent = 'Please enter at least 1 letter or number.';
-        nameStatus.className = 'lobby-status error';
-        nameStatus.style.display = 'flex';
+        nameStatus.className = 'lobby-status error'; nameStatus.style.display = 'flex';
         return;
       }
-      playerName = cleaned;
-      localStorage.setItem(PLAYER_NAME_KEY, playerName);
-      updateHomeBadges();
-      nameModal.classList.remove('visible');
+      playerName = cleaned; localStorage.setItem(PLAYER_NAME_KEY, playerName);
+      updateHomeBadges(); nameModal.classList.remove('visible');
     });
 
     cancelNameBtn.addEventListener('click', () => { sfx.unlock(); sfx.playClick(); nameModal.classList.remove('visible'); });
@@ -2299,8 +2282,7 @@
 
     function dismissSteerHint() {
       if (hasDismissedSteerHint) return;
-      hasDismissedSteerHint = true;
-      steerHint.classList.remove('visible');
+      hasDismissedSteerHint = true; steerHint.classList.remove('visible');
     }
 
     function hideAllGhostCars() {
@@ -2323,59 +2305,39 @@
 
       carRoot.visible = true; carRoot.position.set(0, 0, 0); carRoot.rotation.set(0, 0, 0);
       carChassis.rotation.set(0, 0, 0); antennaGroup.rotation.set(0, 0, 0);
-
-      hideAllGhostCars();
-      slingshotGroup.visible = !isMultiplayer;
-      updateSlingshotBands(0);
+      hideAllGhostCars(); slingshotGroup.visible = !isMultiplayer; updateSlingshotBands(0);
       alignChunksAroundZ(0);
 
-      for (let i = 0; i < PARTICLE_POOL_SIZE; i++) {
-        particles[i].active = false;
-        particles[i].mesh.visible = false;
-      }
-
+      for (let i = 0; i < PARTICLE_POOL_SIZE; i++) { particles[i].active = false; particles[i].mesh.visible = false; }
       powerFill.style.width = '0%';
       updateHUD();
     }
 
     function showHomeScreen() {
       cleanupMqtt(true);
-      isMultiplayer = false;
-      gameState = STATE_MENU;
-      setupWorldForStart();
-      updateHomeBadges();
+      isMultiplayer = false; gameState = STATE_MENU;
+      setupWorldForStart(); updateHomeBadges();
 
-      mpAlivePill.classList.remove('visible');
-      mpPotPill.classList.remove('visible');
-      spectatorBanner.classList.remove('visible');
-      spectatorControls.classList.remove('visible');
+      mpAlivePill.classList.remove('visible'); mpPotPill.classList.remove('visible');
+      spectatorBanner.classList.remove('visible'); spectatorControls.classList.remove('visible');
       pauseOverlay.classList.remove('visible');
-      hud.classList.add('hidden');
-      launchUI.classList.add('hidden');
-      steerHint.classList.remove('visible');
-      gameOverOverlay.classList.remove('visible');
-      mpModeModal.classList.remove('visible');
-      mpLobbyModal.classList.remove('visible');
-      mpDisconnectModal.classList.remove('visible');
-      countdownOverlay.classList.remove('visible');
-      homeScreen.classList.remove('hidden');
+      hud.classList.add('hidden'); launchUI.classList.add('hidden'); steerHint.classList.remove('visible');
+      gameOverOverlay.classList.remove('visible'); mpModeModal.classList.remove('visible');
+      mpLobbyModal.classList.remove('visible'); mpDisconnectModal.classList.remove('visible');
+      countdownOverlay.classList.remove('visible'); homeScreen.classList.remove('hidden');
       updatePauseButtonVisibility();
     }
 
     function enterLaunchState(fromMenu = false) {
       isMultiplayer = false;
-      mpAlivePill.classList.remove('visible');
-      mpPotPill.classList.remove('visible');
-      spectatorBanner.classList.remove('visible');
-      spectatorControls.classList.remove('visible');
+      mpAlivePill.classList.remove('visible'); mpPotPill.classList.remove('visible');
+      spectatorBanner.classList.remove('visible'); spectatorControls.classList.remove('visible');
       pauseOverlay.classList.remove('visible');
       if (!fromMenu) setupWorldForStart();
       gameState = STATE_LAUNCH;
 
-      homeScreen.classList.add('hidden');
-      gameOverOverlay.classList.remove('visible');
-      hud.classList.remove('hidden');
-      launchUI.classList.remove('hidden');
+      homeScreen.classList.add('hidden'); gameOverOverlay.classList.remove('visible');
+      hud.classList.remove('hidden'); launchUI.classList.remove('hidden');
       if (!hasDismissedSteerHint) steerHint.classList.add('visible');
       updatePauseButtonVisibility();
     }
@@ -2384,28 +2346,21 @@
       if (gameState !== STATE_LAUNCH) return;
       gameState = STATE_PLAYING;
       isPulling = false; autoLaunching = false; activeDragId = null; tapCandidateId = null;
-      currentSpeedKmh = BASE_SPEED_KMH; milestoneTimer = 0;
-      launchFovPunch = 6.5 + power * 4.0;
-
-      sfx.playLaunch(power);
-      spawnParticles(carX, 0.25, carZ + 0.9, 14, MAT.dust, 1.1);
+      currentSpeedKmh = BASE_SPEED_KMH; milestoneTimer = 0; launchFovPunch = 6.5 + power * 4.0;
+      sfx.playLaunch(power); spawnParticles(carX, 0.25, carZ + 0.9, 14, MAT.dust, 1.1);
       launchUI.classList.add('hidden');
       updatePauseButtonVisibility();
     }
 
     function triggerMilestoneFlash() {
-      sfx.playMilestone();
-      boostToast.classList.remove('show');
-      void boostToast.offsetWidth;
-      boostToast.classList.add('show');
+      sfx.playMilestone(); boostToast.classList.remove('show'); void boostToast.offsetWidth; boostToast.classList.add('show');
     }
 
     // =========================================================================
     // LOBBY ROSTER RENDERING & OPEN ROOMS LIST
     // =========================================================================
     function renderRosterList(listEl, countBadgeEl, playersArr, maxP) {
-      countBadgeEl.textContent = `${playersArr.length}/${maxP}`;
-      listEl.innerHTML = '';
+      countBadgeEl.textContent = `${playersArr.length}/${maxP}`; listEl.innerHTML = '';
       playersArr.forEach((p) => {
         const row = document.createElement('div'); row.className = 'roster-item';
         const left = document.createElement('div'); left.className = 'roster-item-left';
@@ -2421,20 +2376,15 @@
     function updateHostLobbyUI() {
       hostRoomLabel.textContent = `${playerName}'s Room`;
       renderRosterList(hostRosterList, hostCountBadge, roomPlayers, hostMaxPlayers);
-
-      const btns = maxPlayersSeg.querySelectorAll('.seg-btn');
-      btns.forEach((b) => {
+      maxPlayersSeg.querySelectorAll('.seg-btn').forEach((b) => {
         const val = parseInt(b.dataset.val, 10);
         b.classList.toggle('active', val === hostMaxPlayers);
         b.disabled = val < roomPlayers.length;
       });
-
       if (roomPlayers.length >= 2) {
-        hostStartBtn.disabled = false;
-        hostStartBtn.textContent = `🚀 START NOW (${roomPlayers.length}/${hostMaxPlayers})`;
+        hostStartBtn.disabled = false; hostStartBtn.textContent = `🚀 START NOW (${roomPlayers.length}/${hostMaxPlayers})`;
       } else {
-        hostStartBtn.disabled = true;
-        hostStartBtn.textContent = '🚀 START NOW (Need 2+)';
+        hostStartBtn.disabled = true; hostStartBtn.textContent = '🚀 START NOW (Need 2+)';
       }
     }
 
@@ -2445,9 +2395,7 @@
     }
 
     function escapeHtml(str) {
-      return String(str || '').replace(/[&<>"']/g, (ch) => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[ch]));
+      return String(str || '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
     }
 
     function renderOpenRooms() {
@@ -2486,9 +2434,7 @@
     function stopHostAnnouncement(sendClose = true) {
       if (lobbyAnnounceTimerId) { clearInterval(lobbyAnnounceTimerId); lobbyAnnounceTimerId = null; }
       if (sendClose && currentRoomCode && mqttClient && mqttClient.connected) {
-        try {
-          mqttClient.publish(LOBBY_ROOMS_TOPIC, JSON.stringify({ type: 'CLOSE_ROOM', code: currentRoomCode, hostId: myPlayerId }), { qos: 0 });
-        } catch (e) {}
+        try { mqttClient.publish(LOBBY_ROOMS_TOPIC, JSON.stringify({ type: 'CLOSE_ROOM', code: currentRoomCode, hostId: myPlayerId }), { qos: 0 }); } catch (e) {}
       }
     }
 
@@ -2513,7 +2459,6 @@
       }
 
       stopLobbyDiscovery();
-
       if (mqttClient) {
         const clientRef = mqttClient; mqttClient = null;
         try {
@@ -2522,7 +2467,6 @@
           clientRef.end(true);
         } catch (e) {}
       }
-
       mpConnected = false; mpDuelStarted = false; crashAckReceived = false;
       currentRoomCode = ''; topicState = ''; topicEvents = '';
       roomPlayers = []; matchPlayers.clear(); connectBtn.disabled = false;
@@ -2615,11 +2559,10 @@
       statusEl.textContent = brokerIdx === 0 ? 'Connecting to relay...' : 'Switching to backup relay...';
       setConnStatusDot('reconnecting');
 
-      const connectOpts = {
+      const client = window.mqtt.connect(brokerUrl, {
         clientId: `${myPlayerId}_${Math.random().toString(36).slice(2, 6)}`,
         clean: true, connectTimeout: 6000, reconnectPeriod: 1500, keepalive: 30, ...extraOpts
-      };
-      const client = window.mqtt.connect(brokerUrl, connectOpts);
+      });
       mqttClient = client;
       let hasConnectedOnce = false;
 
@@ -2720,15 +2663,10 @@
 
     function handleMqttMessage(data) {
       const now = Date.now();
-      const rp = roomPlayers.find((p) => p.id === data.senderId);
-      if (rp) rp.lastSeen = now;
-      const mp = matchPlayers.get(data.senderId);
-      if (mp) mp.lastSeen = now;
+      const rp = roomPlayers.find((p) => p.id === data.senderId); if (rp) rp.lastSeen = now;
+      const mp = matchPlayers.get(data.senderId); if (mp) mp.lastSeen = now;
 
-      if (data.type === 'PING' || data.type === 'LOBBY_PING') {
-        if (data.type === 'PING') publishEvent({ type: 'PONG' }, 0);
-        return;
-      }
+      if (data.type === 'PING' || data.type === 'LOBBY_PING') { if (data.type === 'PING') publishEvent({ type: 'PONG' }, 0); return; }
       if (data.type === 'PONG') return;
       if (data.type === 'ROOM_CLOSED') { if (mpRole === 'guest' && !mpDuelStarted) showDisconnectScreen('Host closed the room.'); return; }
 
@@ -2817,16 +2755,10 @@
         return;
       }
 
-      if (data.type === 'CRASHED') {
-        publishEvent({ type: 'CRASH_ACK', targetId: data.senderId }, 1);
-        markPlayerEliminated(data.senderId, data);
-        return;
-      }
-
+      if (data.type === 'CRASHED') { publishEvent({ type: 'CRASH_ACK', targetId: data.senderId }, 1); markPlayerEliminated(data.senderId, data); return; }
       if (data.type === 'CRASH_ACK') {
         if (!data.targetId || data.targetId === myPlayerId) {
-          crashAckReceived = true;
-          if (crashRetryTimerId) { clearInterval(crashRetryTimerId); crashRetryTimerId = null; }
+          crashAckReceived = true; if (crashRetryTimerId) { clearInterval(crashRetryTimerId); crashRetryTimerId = null; }
         }
       }
     }
@@ -3056,11 +2988,16 @@
       }
 
       const me = matchPlayers.get(myPlayerId);
-      if (me && me.score > bestScore) { bestScore = me.score; localStorage.setItem(BEST_SCORE_KEY, String(bestScore)); }
+      const myFinalScore = me ? (me.score || 0) : 0;
+      if (myFinalScore > bestScore) { bestScore = myFinalScore; localStorage.setItem(BEST_SCORE_KEY, String(bestScore)); }
+
+      // Submit local player's score to Global Top 3 Leaderboard
+      const isNewTop3 = submitScoreToLeaderboard(playerName, myFinalScore);
       updateHomeBadges();
 
       soloStatsWrap.style.display = 'none'; standingsList.classList.add('visible');
       goBadge.classList.remove('new-best', 'win'); goFriendStatus.style.display = 'block';
+      top3RecordBadge.classList.toggle('visible', isNewTop3);
 
       if (localWon) {
         goBadge.textContent = `🏆 YOU WIN +${totalPot} GOLD!`; goBadge.classList.add('win');
@@ -3150,12 +3087,17 @@
       const isNewBest = totalScore > bestScore;
       if (isNewBest) { bestScore = totalScore; localStorage.setItem(BEST_SCORE_KEY, String(bestScore)); }
       totalGold += goldCount; localStorage.setItem(TOTAL_GOLD_KEY, String(totalGold));
+
+      // Submit solo score to Global Top 3 Leaderboard
+      const isNewTop3 = submitScoreToLeaderboard(playerName, totalScore);
       updateHomeBadges();
 
       soloStatsWrap.style.display = 'block'; standingsList.classList.remove('visible');
       goFriendStatus.style.display = 'none'; goBadge.classList.remove('new-best', 'win'); goScore.classList.remove('win');
       goBadge.textContent = isNewBest ? '★ NEW BEST SCORE! ★' : 'CRASHED!';
       goBadge.classList.toggle('new-best', isNewBest);
+      top3RecordBadge.classList.toggle('visible', isNewTop3);
+
       goScore.textContent = totalScore.toLocaleString();
       goDist.textContent = `${distInt.toLocaleString()} m`;
       goGold.textContent = goldCount.toLocaleString();
@@ -3290,26 +3232,17 @@
         isPulling = true; activeDragId = e.pointerId; pullStartY = e.clientY;
         pullStartTime = performance.now(); pullPower = 0.05; powerFill.style.width = '5%';
       } else if (gameState === STATE_PLAYING || gameState === STATE_PAUSED) {
-        if (gameState === STATE_PLAYING) {
-          activeDragId = e.pointerId;
-          lastDragX = e.clientX;
-        }
-        // Track potential stationary tap for Single-Player Double-Tap Pause
+        if (gameState === STATE_PLAYING) { activeDragId = e.pointerId; lastDragX = e.clientX; }
         if (!isMultiplayer && tapCandidateId === null) {
-          tapCandidateId = e.pointerId;
-          tapStartX = e.clientX;
-          tapStartY = e.clientY;
-          tapStartTime = performance.now();
-          tapMoved = false;
+          tapCandidateId = e.pointerId; tapStartX = e.clientX; tapStartY = e.clientY;
+          tapStartTime = performance.now(); tapMoved = false;
         }
       }
     });
 
     window.addEventListener('pointermove', (e) => {
-      // Disqualify tap if finger moves >= 12px (steering swipe)
       if (e.pointerId === tapCandidateId && !tapMoved) {
-        const dist = Math.hypot(e.clientX - tapStartX, e.clientY - tapStartY);
-        if (dist >= 12) tapMoved = true;
+        if (Math.hypot(e.clientX - tapStartX, e.clientY - tapStartY) >= 12) tapMoved = true;
       }
 
       if (e.pointerId !== activeDragId) return;
@@ -3332,7 +3265,6 @@
     });
 
     function handlePointerUp(e) {
-      // Check valid stationary quick tap for Single-Player Double-Tap Pause
       if (e.pointerId === tapCandidateId) {
         const now = performance.now();
         const totalMove = Math.hypot(e.clientX - tapStartX, e.clientY - tapStartY);
@@ -3341,9 +3273,7 @@
 
         if (!isMultiplayer && (gameState === STATE_PLAYING || gameState === STATE_PAUSED) && !tapMoved && totalMove < 12 && holdDuration < 260) {
           if (now - lastValidTapTime <= 300) {
-            lastValidTapTime = 0;
-            sfx.playClick();
-            toggleSoloPause();
+            lastValidTapTime = 0; sfx.playClick(); toggleSoloPause();
           } else {
             lastValidTapTime = now;
           }
@@ -3355,11 +3285,8 @@
       if (gameState === STATE_LAUNCH && isPulling) {
         isPulling = false;
         const elapsed = performance.now() - pullStartTime;
-        if (pullPower < 0.22 && elapsed < 260) {
-          autoLaunching = true; autoLaunchTimer = 0;
-        } else {
-          launchCar(Math.max(0.35, pullPower));
-        }
+        if (pullPower < 0.22 && elapsed < 260) { autoLaunching = true; autoLaunchTimer = 0; }
+        else launchCar(Math.max(0.35, pullPower));
       }
     }
     window.addEventListener('pointerup', handlePointerUp);
@@ -3367,13 +3294,9 @@
 
     window.addEventListener('keydown', (e) => {
       sfx.unlock();
-      // Escape or P toggles Pause exclusively in Single-Player active gameplay
       if ((e.code === 'Escape' || e.code === 'KeyP') && !isMultiplayer && (gameState === STATE_PLAYING || gameState === STATE_PAUSED)) {
         if (document.activeElement !== nameInput && document.activeElement !== joinCodeInput) {
-          e.preventDefault();
-          sfx.playClick();
-          toggleSoloPause();
-          return;
+          e.preventDefault(); sfx.playClick(); toggleSoloPause(); return;
         }
       }
 
@@ -3436,7 +3359,7 @@
     }
 
     // =========================================================================
-    // MAIN GAME LOOP (Clean Freeze when STATE_PAUSED)
+    // MAIN GAME LOOP
     // =========================================================================
     let lastTime = performance.now();
     let totalTime = 0;
@@ -3447,7 +3370,6 @@
       const rawDt = (now - lastTime) * 0.001;
       lastTime = now;
 
-      // Freeze entire simulation & time accumulation cleanly while paused
       if (gameState === STATE_PAUSED) {
         renderer.render(scene, camera);
         return;
@@ -3466,8 +3388,7 @@
         desiredCamLook.set(0, 0.75, -1.2);
         camPos.lerp(desiredCamPos, Math.min(1, dt * 4.5));
         camLook.lerp(desiredCamLook, Math.min(1, dt * 4.5));
-        camera.position.copy(camPos);
-        camera.lookAt(camLook);
+        camera.position.copy(camPos); camera.lookAt(camLook);
         antennaGroup.rotation.z = Math.sin(totalTime * 2.4) * 0.05;
       }
       else if (gameState === STATE_LAUNCH) {
@@ -3488,8 +3409,7 @@
         desiredCamLook.set(0, 0.85, carZ - 8);
         camPos.lerp(desiredCamPos, Math.min(1, dt * 9.5));
         camLook.lerp(desiredCamLook, Math.min(1, dt * 9.5));
-        camera.position.copy(camPos);
-        camera.lookAt(camLook);
+        camera.position.copy(camPos); camera.lookAt(camLook);
       }
       else if (gameState === STATE_COUNTDOWN) {
         cameraFocusZ = 0;
@@ -3497,8 +3417,7 @@
         desiredCamLook.set(0, 0.85, -11.5);
         camPos.lerp(desiredCamPos, Math.min(1, dt * 9.5));
         camLook.lerp(desiredCamLook, Math.min(1, dt * 9.5));
-        camera.position.copy(camPos);
-        camera.lookAt(camLook);
+        camera.position.copy(camPos); camera.lookAt(camLook);
         antennaGroup.rotation.z = Math.sin(totalTime * 5) * 0.04;
       }
       else if (gameState === STATE_PLAYING) {
@@ -3509,10 +3428,7 @@
         topSpeedKmh = Math.max(topSpeedKmh, currentSpeedKmh);
 
         milestoneTimer += dt;
-        if (milestoneTimer >= SPEED_MILESTONE_INTERVAL) {
-          milestoneTimer -= SPEED_MILESTONE_INTERVAL;
-          triggerMilestoneFlash();
-        }
+        if (milestoneTimer >= SPEED_MILESTONE_INTERVAL) { milestoneTimer -= SPEED_MILESTONE_INTERVAL; triggerMilestoneFlash(); }
 
         const worldSpeed = currentSpeedKmh * 0.56;
         distanceMeters += (currentSpeedKmh / 3.6) * dt;
@@ -3563,8 +3479,7 @@
 
         recycleChunksAroundZ(carZ);
 
-        const carHalfW = 0.56;
-        const carHalfD = 0.94;
+        const carHalfW = 0.56; const carHalfD = 0.94;
         let crashed = false;
 
         for (let i = 0; i < NUM_CHUNKS; i++) {
@@ -3579,10 +3494,7 @@
 
             const worldCoinZ = chunk.zStart + c.localZ;
             if (Math.abs(carX - c.localX) < 1.05 && Math.abs(carZ - worldCoinZ) < 1.25) {
-              c.active = false;
-              c.group.visible = false;
-              goldCount++;
-              sfx.playCoin();
+              c.active = false; c.group.visible = false; goldCount++; sfx.playCoin();
               spawnParticles(c.localX, 0.7, worldCoinZ, 8, MAT.sparkle, 0.85);
             }
           }
@@ -3593,8 +3505,7 @@
               if (!o.active) continue;
               const worldObsZ = chunk.zStart + o.localZ;
               if (Math.abs(carX - o.localX) < (carHalfW + o.halfW) && Math.abs(carZ - worldObsZ) < (carHalfD + o.halfD)) {
-                crashed = true;
-                break;
+                crashed = true; break;
               }
             }
           }
@@ -3607,15 +3518,11 @@
         else launchFovPunch = 0;
         const speedFovGain = Math.min(11, Math.max(0, currentSpeedKmh - BASE_SPEED_KMH) * 0.22);
         const targetFov = getBaseFov() + speedFovGain + launchFovPunch;
-        if (Math.abs(camera.fov - targetFov) > 0.01) {
-          camera.fov = targetFov;
-          camera.updateProjectionMatrix();
-        }
+        if (Math.abs(camera.fov - targetFov) > 0.01) { camera.fov = targetFov; camera.updateProjectionMatrix(); }
 
         camPos.set(carX * 0.42, 4.9, carZ + 8.6);
         camLook.set(carX * 0.28, 0.85, carZ - 11.5);
-        camera.position.copy(camPos);
-        camera.lookAt(camLook);
+        camera.position.copy(camPos); camera.lookAt(camLook);
       }
       else if (gameState === STATE_SPECTATING) {
         if (crashBounceY > 0 || carRoot.position.y > 0) {
@@ -3647,16 +3554,14 @@
           if (shakeTimer > 0) {
             shakeTimer = Math.max(0, shakeTimer - dt);
             const amp = (shakeTimer / 0.42) * 0.35;
-            sx = (Math.random() - 0.5) * amp;
-            sy = (Math.random() - 0.5) * amp;
+            sx = (Math.random() - 0.5) * amp; sy = (Math.random() - 0.5) * amp;
           }
 
           desiredCamPos.set(activeTarget.ghostX * 0.42 + sx, 4.9 + sy, activeTarget.ghostZ + 8.6);
           desiredCamLook.set(activeTarget.ghostX * 0.28, 0.85, activeTarget.ghostZ - 11.5);
           camPos.lerp(desiredCamPos, Math.min(1, dt * 10));
           camLook.lerp(desiredCamLook, Math.min(1, dt * 10));
-          camera.position.copy(camPos);
-          camera.lookAt(camLook);
+          camera.position.copy(camPos); camera.lookAt(camLook);
 
           hudSpeed.textContent = (activeTarget.speed || BASE_SPEED_KMH).toFixed(1);
           hudDist.textContent = `${Math.floor(activeTarget.distance || 0)}m`;
@@ -3678,16 +3583,13 @@
         if (shakeTimer > 0) {
           shakeTimer = Math.max(0, shakeTimer - dt);
           const amp = (shakeTimer / 0.42) * 0.35;
-          sx = (Math.random() - 0.5) * amp;
-          sy = (Math.random() - 0.5) * amp;
+          sx = (Math.random() - 0.5) * amp; sy = (Math.random() - 0.5) * amp;
         }
 
         cameraFocusZ = (isMultiplayer && spectateTargetId && matchPlayers.get(spectateTargetId))
-          ? matchPlayers.get(spectateTargetId).ghostZ
-          : carZ;
+          ? matchPlayers.get(spectateTargetId).ghostZ : carZ;
         const focusX = (isMultiplayer && spectateTargetId && matchPlayers.get(spectateTargetId))
-          ? matchPlayers.get(spectateTargetId).ghostX
-          : carX;
+          ? matchPlayers.get(spectateTargetId).ghostX : carX;
 
         camera.position.set(focusX * 0.42 + sx, 4.9 + sy, cameraFocusZ + 8.8);
         camera.lookAt(focusX * 0.28, 0.85, cameraFocusZ - 11.0);
@@ -3701,7 +3603,9 @@
       renderer.render(scene, camera);
     }
 
+    // Boot
     showHomeScreen();
+    initGlobalLeaderboardSync(0);
     if (!playerName) openNameModal(true);
     requestAnimationFrame(animate);
   </script>
