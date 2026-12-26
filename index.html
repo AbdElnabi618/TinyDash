@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Tiny Dash — 4P Miniature Endless Duel</title>
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Tiny Dash — Miniature Endless Drive</title>
   <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
   <style>
     :root {
@@ -37,32 +40,47 @@
       -webkit-user-select: text;
     }
 
-    html, body {
+    html, body, #game-container {
       margin: 0;
       padding: 0;
-      width: 100vw;
+      width: 100%;
       height: 100vh;
+      height: 100dvh;
       overflow: hidden;
       overscroll-behavior: none;
       background: #fdebd3;
       font-family: ui-rounded, 'SF Pro Rounded', 'Nunito', 'Segoe UI', system-ui, -apple-system, sans-serif;
       color: var(--ink);
       touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #game-container {
+      position: relative;
     }
 
     #game-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
       display: block;
-      width: 100vw;
-      height: 100vh;
       touch-action: none;
     }
 
-    /* Top-Right Sound Mute Toggle */
-    .mute-btn {
+    /* Top-Right Fullscreen & Sound Controls */
+    .top-right-controls {
       position: fixed;
       top: max(12px, env(safe-area-inset-top));
       right: max(12px, env(safe-area-inset-right));
       z-index: 70;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
       background: var(--glass);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
@@ -74,12 +92,20 @@
       align-items: center;
       justify-content: center;
       font-size: 18px;
+      font-weight: 900;
       cursor: pointer;
       box-shadow: var(--shadow);
       color: var(--ink);
-      transition: transform 0.1s ease;
+      padding: 0;
+      line-height: 1;
+      transition: transform 0.1s ease, background 0.15s ease;
     }
-    .mute-btn:active { transform: scale(0.92); }
+    .icon-btn:active { transform: scale(0.92); }
+    .icon-btn.is-active {
+      background: rgba(255, 247, 235, 0.96);
+      color: var(--coral);
+      border-color: var(--coral);
+    }
 
     /* Gameplay HUD */
     #hud {
@@ -95,14 +121,10 @@
       z-index: 12;
       transition: opacity 0.25s ease, visibility 0.25s ease;
     }
+    #hud.has-fs { right: calc(max(12px, env(safe-area-inset-right)) + 102px); }
     #hud.hidden { opacity: 0; visibility: hidden; }
 
-    .hud-group {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      flex-wrap: wrap;
-    }
+    .hud-group { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
 
     .pill {
       background: var(--cream-soft);
@@ -118,34 +140,14 @@
     }
 
     .speed-pill { padding: 5px 11px 5px 7px; }
-
-    .ring-wrap {
-      position: relative;
-      width: 36px;
-      height: 36px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
+    .ring-wrap { position: relative; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .ring-svg { width: 36px; height: 36px; transform: rotate(-90deg); }
     .ring-bg { fill: none; stroke: rgba(61, 44, 36, 0.12); stroke-width: 4.5; }
     .ring-fg {
-      fill: none;
-      stroke: var(--coral);
-      stroke-width: 4.5;
-      stroke-linecap: round;
-      stroke-dasharray: 100.53;
-      stroke-dashoffset: 100.53;
-      transition: stroke 0.2s ease;
+      fill: none; stroke: var(--coral); stroke-width: 4.5; stroke-linecap: round;
+      stroke-dasharray: 100.53; stroke-dashoffset: 100.53; transition: stroke 0.2s ease;
     }
-    .ring-text {
-      position: absolute;
-      font-size: 9.5px;
-      font-weight: 800;
-      color: var(--ink-soft);
-      font-variant-numeric: tabular-nums;
-    }
+    .ring-text { position: absolute; font-size: 9.5px; font-weight: 800; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 
     .stat-col { display: flex; flex-direction: column; line-height: 1.05; }
     .stat-val { font-size: 17px; font-weight: 900; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
@@ -153,36 +155,19 @@
     .stat-lbl { font-size: 9.5px; font-weight: 800; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.04em; }
 
     .coin-dot {
-      width: 19px;
-      height: 19px;
-      border-radius: 50%;
+      width: 19px; height: 19px; border-radius: 50%;
       background: radial-gradient(circle at 35% 35%, #fff3a1, #f5b400 65%, #c98600);
-      border: 2px solid #fff6cc;
-      box-shadow: 0 2px 6px rgba(201, 134, 0, 0.35);
-      flex-shrink: 0;
+      border: 2px solid #fff6cc; box-shadow: 0 2px 6px rgba(201, 134, 0, 0.35); flex-shrink: 0;
     }
 
     .mp-hud-badge { display: none; }
     .mp-hud-badge.visible { display: flex; }
-
-    .mp-alive-pill {
-      background: rgba(217, 252, 248, 0.92);
-      border-color: rgba(46, 196, 182, 0.65);
-    }
-
-    .mp-pot-pill {
-      background: rgba(255, 245, 209, 0.94);
-      border-color: rgba(245, 180, 0, 0.55);
-    }
+    .mp-alive-pill { background: rgba(217, 252, 248, 0.92); border-color: rgba(46, 196, 182, 0.65); }
+    .mp-pot-pill { background: rgba(255, 245, 209, 0.94); border-color: rgba(245, 180, 0, 0.55); }
 
     .conn-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      border: 2px solid #fff;
-      background: #22c55e;
-      box-shadow: 0 0 8px rgba(34, 197, 94, 0.7);
-      flex-shrink: 0;
+      width: 10px; height: 10px; border-radius: 50%; border: 2px solid #fff;
+      background: #22c55e; box-shadow: 0 0 8px rgba(34, 197, 94, 0.7); flex-shrink: 0;
     }
     .conn-dot.reconnecting { background: #f59e0b; box-shadow: 0 0 8px rgba(245, 158, 11, 0.8); }
     .conn-dot.disconnected { background: #ef4444; box-shadow: 0 0 8px rgba(239, 68, 68, 0.8); }
@@ -191,24 +176,13 @@
     #spectator-banner {
       position: fixed;
       top: calc(max(12px, env(safe-area-inset-top)) + 58px);
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 18;
-      pointer-events: none;
-      background: rgba(61, 44, 36, 0.86);
-      color: #fff;
-      border: 2px solid rgba(255, 255, 255, 0.85);
-      border-radius: 999px;
-      padding: 6px 18px;
-      font-size: 12px;
-      font-weight: 900;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      white-space: nowrap;
-      box-shadow: var(--shadow);
-      opacity: 0;
-      visibility: hidden;
-      transition: opacity 0.22s ease;
+      left: 50%; transform: translateX(-50%);
+      z-index: 18; pointer-events: none;
+      background: rgba(61, 44, 36, 0.86); color: #fff;
+      border: 2px solid rgba(255, 255, 255, 0.85); border-radius: 999px;
+      padding: 6px 18px; font-size: 12px; font-weight: 900; letter-spacing: 0.08em;
+      text-transform: uppercase; white-space: nowrap; box-shadow: var(--shadow);
+      opacity: 0; visibility: hidden; transition: opacity 0.22s ease;
     }
     #spectator-banner.visible { opacity: 1; visibility: visible; }
 
@@ -217,61 +191,31 @@
       left: max(14px, env(safe-area-inset-left));
       right: max(14px, env(safe-area-inset-right));
       bottom: max(18px, env(safe-area-inset-bottom) + 14px);
-      z-index: 18;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      pointer-events: none;
-      opacity: 0;
-      visibility: hidden;
-      transition: opacity 0.22s ease;
+      z-index: 18; display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity 0.22s ease;
     }
     #spectator-controls.visible { opacity: 1; visibility: visible; }
 
     .spec-nav-btn {
       pointer-events: auto;
-      border: 2.5px solid rgba(255, 255, 255, 0.9);
-      border-radius: 18px;
-      background: rgba(255, 247, 235, 0.88);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      color: var(--ink);
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 900;
-      padding: 12px 16px;
-      cursor: pointer;
-      box-shadow: var(--shadow);
+      border: 2.5px solid rgba(255, 255, 255, 0.9); border-radius: 18px;
+      background: rgba(255, 247, 235, 0.88); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      color: var(--ink); font-family: inherit; font-size: 13px; font-weight: 900;
+      padding: 12px 16px; cursor: pointer; box-shadow: var(--shadow);
     }
     .spec-nav-btn:active { transform: scale(0.94); }
 
     .spec-label {
-      background: rgba(255, 247, 235, 0.9);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border: 2px solid #fff;
-      border-radius: 999px;
-      padding: 8px 16px;
-      font-size: 12px;
-      font-weight: 900;
-      letter-spacing: 0.04em;
-      color: var(--ink);
-      text-transform: uppercase;
-      box-shadow: var(--shadow);
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      white-space: nowrap;
+      background: rgba(255, 247, 235, 0.9); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      border: 2px solid #fff; border-radius: 999px; padding: 8px 16px;
+      font-size: 12px; font-weight: 900; letter-spacing: 0.04em; color: var(--ink);
+      text-transform: uppercase; box-shadow: var(--shadow);
+      display: flex; align-items: center; gap: 7px; white-space: nowrap;
     }
 
     .player-color-dot {
-      width: 11px;
-      height: 11px;
-      border-radius: 50%;
-      border: 1.5px solid #fff;
-      flex-shrink: 0;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+      width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid #fff;
+      flex-shrink: 0; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
     }
 
     /* Home Screen */
@@ -285,188 +229,76 @@
       align-items: center;
       padding: max(22px, env(safe-area-inset-top) + 12px) max(18px, env(safe-area-inset-right) + 8px) max(28px, env(safe-area-inset-bottom) + 18px) max(18px, env(safe-area-inset-left) + 8px);
       background: radial-gradient(circle at 50% 45%, rgba(255, 247, 235, 0.04) 0%, rgba(253, 235, 211, 0.24) 100%);
-      pointer-events: auto;
-      opacity: 1;
-      visibility: visible;
+      pointer-events: auto; opacity: 1; visibility: visible;
       transition: opacity 0.35s ease, visibility 0.35s ease;
     }
     #home-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
 
-    .home-top {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 11px;
-      margin-top: min(2.5vh, 18px);
-    }
+    .home-top { display: flex; flex-direction: column; align-items: center; gap: 11px; margin-top: min(2.5vh, 18px); }
 
     .logo-card {
-      text-align: center;
-      background: var(--glass);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      padding: 13px 28px;
-      border-radius: 28px;
-      border: 2.5px solid rgba(255, 255, 255, 0.85);
-      box-shadow: 0 14px 32px rgba(74, 46, 28, 0.16);
-      animation: titleFloat 3.4s ease-in-out infinite;
+      text-align: center; background: var(--glass); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      padding: 13px 28px; border-radius: 28px; border: 2.5px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 14px 32px rgba(74, 46, 28, 0.16); animation: titleFloat 3.4s ease-in-out infinite;
     }
-    @keyframes titleFloat {
-      0%, 100% { transform: translateY(0px) rotate(-0.6deg); }
-      50% { transform: translateY(-6px) rotate(0.6deg); }
-    }
+    @keyframes titleFloat { 0%, 100% { transform: translateY(0px) rotate(-0.6deg); } 50% { transform: translateY(-6px) rotate(0.6deg); } }
 
     .logo-title {
-      margin: 0;
-      font-size: clamp(32px, 8vw, 52px);
-      font-weight: 900;
-      line-height: 1;
-      letter-spacing: -0.03em;
-      color: var(--coral);
-      text-shadow: 0 3px 0 #fff, 0 6px 14px rgba(217, 74, 56, 0.22);
+      margin: 0; font-size: clamp(32px, 8vw, 52px); font-weight: 900; line-height: 1;
+      letter-spacing: -0.03em; color: var(--coral); text-shadow: 0 3px 0 #fff, 0 6px 14px rgba(217, 74, 56, 0.22);
     }
+    .logo-sub { margin: 5px 0 0; font-size: 11.5px; font-weight: 800; color: var(--ink-soft); letter-spacing: 0.12em; text-transform: uppercase; }
 
-    .logo-sub {
-      margin: 5px 0 0;
-      font-size: 11.5px;
-      font-weight: 800;
-      color: var(--ink-soft);
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-    }
-
-    .home-badges {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
+    .home-badges { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
     .glass-badge {
-      background: var(--glass);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border: 2px solid rgba(255, 255, 255, 0.82);
-      border-radius: 999px;
-      padding: 6px 13px;
-      box-shadow: 0 6px 18px rgba(74, 46, 28, 0.12);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--ink);
+      background: var(--glass); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      border: 2px solid rgba(255, 255, 255, 0.82); border-radius: 999px; padding: 6px 13px;
+      box-shadow: 0 6px 18px rgba(74, 46, 28, 0.12); display: flex; align-items: center;
+      gap: 6px; font-size: 13px; font-weight: 800; color: var(--ink);
     }
     .glass-badge .badge-lbl { color: var(--ink-soft); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
     .glass-badge .badge-val { font-weight: 900; font-variant-numeric: tabular-nums; }
-
-    .name-badge-btn {
-      cursor: pointer;
-      font-family: inherit;
-      transition: transform 0.1s ease;
-    }
+    .name-badge-btn { cursor: pointer; font-family: inherit; transition: transform 0.1s ease; }
     .name-badge-btn:active { transform: scale(0.95); }
 
-    .home-bottom {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 13px;
-      width: 100%;
-      max-width: 310px;
-    }
+    .home-bottom { display: flex; flex-direction: column; align-items: center; gap: 13px; width: 100%; max-width: 310px; }
 
     .play-btn {
-      width: 100%;
-      border: 3px solid rgba(255, 255, 255, 0.92);
-      border-radius: 26px;
-      background: linear-gradient(180deg, #ff7e6a 0%, #ff5a43 100%);
-      color: #fff;
-      font-family: inherit;
-      font-size: clamp(21px, 5vw, 25px);
-      font-weight: 900;
-      letter-spacing: 0.06em;
-      padding: 15px 32px;
-      cursor: pointer;
-      animation: playIdle 2.1s ease-in-out infinite;
-      transition: transform 0.08s ease, box-shadow 0.08s ease;
+      width: 100%; border: 3px solid rgba(255, 255, 255, 0.92); border-radius: 26px;
+      background: linear-gradient(180deg, #ff7e6a 0%, #ff5a43 100%); color: #fff;
+      font-family: inherit; font-size: clamp(21px, 5vw, 25px); font-weight: 900; letter-spacing: 0.06em;
+      padding: 15px 32px; cursor: pointer; animation: playIdle 2.1s ease-in-out infinite;
     }
     @keyframes playIdle {
-      0%, 100% {
-        transform: translateY(0) scale(1);
-        box-shadow: 0 7px 0 var(--coral-dark), 0 14px 28px rgba(255, 90, 67, 0.38), 0 0 18px rgba(255, 126, 106, 0.35);
-      }
-      50% {
-        transform: translateY(-4px) scale(1.025);
-        box-shadow: 0 10px 0 var(--coral-dark), 0 20px 34px rgba(255, 90, 67, 0.5), 0 0 32px rgba(255, 138, 118, 0.65);
-      }
+      0%, 100% { transform: translateY(0) scale(1); box-shadow: 0 7px 0 var(--coral-dark), 0 14px 28px rgba(255, 90, 67, 0.38), 0 0 18px rgba(255, 126, 106, 0.35); }
+      50% { transform: translateY(-4px) scale(1.025); box-shadow: 0 10px 0 var(--coral-dark), 0 20px 34px rgba(255, 90, 67, 0.5), 0 0 32px rgba(255, 138, 118, 0.65); }
     }
-    .play-btn:active {
-      animation: none;
-      transform: translateY(4px) scale(0.98);
-      box-shadow: 0 2px 0 var(--coral-dark), 0 6px 14px rgba(255, 90, 67, 0.3);
-    }
+    .play-btn:active { animation: none; transform: translateY(4px) scale(0.98); box-shadow: 0 2px 0 var(--coral-dark), 0 6px 14px rgba(255, 90, 67, 0.3); }
 
     .mp-home-btn {
-      width: 100%;
-      border: 2.5px solid rgba(255, 255, 255, 0.9);
-      border-radius: 22px;
-      background: linear-gradient(180deg, #43d9cb 0%, #24b4a7 100%);
-      color: #fff;
-      font-family: inherit;
-      font-size: clamp(16px, 4vw, 18px);
-      font-weight: 900;
-      letter-spacing: 0.05em;
-      padding: 13px 24px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 9px;
+      width: 100%; border: 2.5px solid rgba(255, 255, 255, 0.9); border-radius: 22px;
+      background: linear-gradient(180deg, #43d9cb 0%, #24b4a7 100%); color: #fff;
+      font-family: inherit; font-size: clamp(16px, 4vw, 18px); font-weight: 900; letter-spacing: 0.05em;
+      padding: 13px 24px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 9px;
       box-shadow: 0 6px 0 var(--teal-dark), 0 12px 24px rgba(36, 180, 167, 0.32);
-      transition: transform 0.08s ease, box-shadow 0.08s ease;
     }
-    .mp-home-btn:active {
-      transform: translateY(4px);
-      box-shadow: 0 2px 0 var(--teal-dark), 0 5px 12px rgba(36, 180, 167, 0.25);
-    }
+    .mp-home-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--teal-dark), 0 5px 12px rgba(36, 180, 167, 0.25); }
 
     /* Glass Modals */
     .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      background: rgba(61, 44, 36, 0.38);
-      backdrop-filter: blur(7px);
-      -webkit-backdrop-filter: blur(7px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-      transition: opacity 0.24s ease, visibility 0.24s ease;
+      position: fixed; inset: 0; z-index: 50; background: rgba(61, 44, 36, 0.38);
+      backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+      opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.24s ease, visibility 0.24s ease;
     }
     .modal-backdrop.visible { opacity: 1; visibility: visible; pointer-events: auto; }
 
     .modal-card {
-      width: 100%;
-      max-width: 410px;
-      max-height: calc(100vh - 32px);
-      overflow-y: auto;
-      background: rgba(255, 248, 238, 0.95);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-radius: 28px;
-      border: 3.5px solid #fff;
-      box-shadow: 0 22px 50px rgba(45, 26, 15, 0.3);
-      padding: 20px 18px 18px;
-      text-align: center;
-      transform: translateY(14px) scale(0.96);
-      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-      touch-action: pan-y;
+      width: 100%; max-width: 410px; max-height: calc(100dvh - 32px); overflow-y: auto;
+      background: rgba(255, 248, 238, 0.95); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border-radius: 28px; border: 3.5px solid #fff; box-shadow: 0 22px 50px rgba(45, 26, 15, 0.3);
+      padding: 20px 18px 18px; text-align: center;
+      transform: translateY(14px) scale(0.96); transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1); touch-action: pan-y;
     }
     .modal-backdrop.visible .modal-card { transform: translateY(0) scale(1); }
 
@@ -475,367 +307,102 @@
     .modal-stack { display: flex; flex-direction: column; gap: 11px; }
 
     .ui-btn {
-      width: 100%;
-      border: none;
-      border-radius: 20px;
-      font-family: inherit;
-      font-size: 16px;
-      font-weight: 900;
-      padding: 13px 16px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: transform 0.08s ease, box-shadow 0.08s ease, opacity 0.15s ease;
+      width: 100%; border: none; border-radius: 20px; font-family: inherit; font-size: 16px; font-weight: 900;
+      padding: 13px 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
     }
     .ui-btn:disabled { opacity: 0.6; cursor: not-allowed; }
-
-    .ui-btn-teal {
-      background: linear-gradient(180deg, #43d9cb 0%, #24b4a7 100%);
-      color: #fff;
-      box-shadow: 0 5px 0 var(--teal-dark), 0 10px 20px rgba(36, 180, 167, 0.25);
-    }
+    .ui-btn-teal { background: linear-gradient(180deg, #43d9cb 0%, #24b4a7 100%); color: #fff; box-shadow: 0 5px 0 var(--teal-dark), 0 10px 20px rgba(36, 180, 167, 0.25); }
     .ui-btn-teal:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 2px 0 var(--teal-dark); }
-
-    .ui-btn-coral {
-      background: linear-gradient(180deg, #ff7a66 0%, #ff5c45 100%);
-      color: #fff;
-      box-shadow: 0 5px 0 var(--coral-dark), 0 10px 20px rgba(255, 92, 69, 0.25);
-    }
+    .ui-btn-coral { background: linear-gradient(180deg, #ff7a66 0%, #ff5c45 100%); color: #fff; box-shadow: 0 5px 0 var(--coral-dark), 0 10px 20px rgba(255, 92, 69, 0.25); }
     .ui-btn-coral:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 2px 0 var(--coral-dark); }
-
-    .ui-btn-sand {
-      background: linear-gradient(180deg, #fff5e6 0%, var(--sand) 100%);
-      color: var(--ink);
-      box-shadow: 0 5px 0 var(--sand-dark);
-    }
+    .ui-btn-sand { background: linear-gradient(180deg, #fff5e6 0%, var(--sand) 100%); color: var(--ink); box-shadow: 0 5px 0 var(--sand-dark); }
     .ui-btn-sand:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 2px 0 var(--sand-dark); }
+    .ui-btn-locked { background: rgba(61, 44, 36, 0.08); color: var(--ink-soft); border: 2px dashed rgba(61, 44, 36, 0.2); cursor: not-allowed; flex-direction: column; gap: 2px; padding: 13px 16px; opacity: 1; }
+    .locked-tag { font-size: 10px; font-weight: 900; letter-spacing: 0.09em; background: rgba(61, 44, 36, 0.1); padding: 3px 10px; border-radius: 999px; }
 
-    .ui-btn-locked {
-      background: rgba(61, 44, 36, 0.08);
-      color: var(--ink-soft);
-      border: 2px dashed rgba(61, 44, 36, 0.2);
-      cursor: not-allowed;
-      flex-direction: column;
-      gap: 2px;
-      padding: 13px 16px;
-      opacity: 1;
-    }
-
-    .locked-tag {
-      font-size: 10px;
-      font-weight: 900;
-      letter-spacing: 0.09em;
-      background: rgba(61, 44, 36, 0.1);
-      padding: 3px 10px;
-      border-radius: 999px;
-    }
-
-    /* Name Setup Input */
     .name-input {
-      width: 100%;
-      border: 2.5px solid rgba(61, 44, 36, 0.18);
-      border-radius: 18px;
-      background: #fff;
-      padding: 13px 16px;
-      font-family: inherit;
-      font-size: 22px;
-      font-weight: 900;
-      text-align: center;
-      color: var(--ink);
-      outline: none;
-      margin-bottom: 10px;
+      width: 100%; border: 2.5px solid rgba(61, 44, 36, 0.18); border-radius: 18px; background: #fff;
+      padding: 13px 16px; font-family: inherit; font-size: 22px; font-weight: 900; text-align: center;
+      color: var(--ink); outline: none; margin-bottom: 10px;
     }
     .name-input:focus { border-color: var(--coral); }
 
-    /* Max Players Segmented Selector */
     .seg-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: rgba(61, 44, 36, 0.06);
-      padding: 6px;
-      border-radius: 18px;
-      margin-bottom: 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: rgba(61, 44, 36, 0.06); padding: 6px; border-radius: 18px; margin-bottom: 10px;
     }
-    .seg-lbl {
-      font-size: 11px;
-      font-weight: 900;
-      color: var(--ink-soft);
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      padding-left: 8px;
-    }
+    .seg-lbl { font-size: 11px; font-weight: 900; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.06em; padding-left: 8px; }
     .seg-btns { display: flex; gap: 5px; }
-    .seg-btn {
-      border: none;
-      border-radius: 13px;
-      background: transparent;
-      color: var(--ink-soft);
-      font-family: inherit;
-      font-size: 14px;
-      font-weight: 900;
-      padding: 7px 14px;
-      cursor: pointer;
-      transition: background 0.15s ease, color 0.15s ease;
-    }
-    .seg-btn.active {
-      background: var(--coral);
-      color: #fff;
-      box-shadow: 0 3px 8px rgba(255, 92, 69, 0.3);
-    }
+    .seg-btn { border: none; border-radius: 13px; background: transparent; color: var(--ink-soft); font-family: inherit; font-size: 14px; font-weight: 900; padding: 7px 14px; cursor: pointer; }
+    .seg-btn.active { background: var(--coral); color: #fff; box-shadow: 0 3px 8px rgba(255, 92, 69, 0.3); }
     .seg-btn:disabled { opacity: 0.38; cursor: not-allowed; }
 
     .room-code-box {
-      background: #fff;
-      border: 2.5px solid rgba(46, 196, 182, 0.45);
-      border-radius: 20px;
-      padding: 10px 14px;
-      margin-bottom: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      background: #fff; border: 2.5px solid rgba(46, 196, 182, 0.45); border-radius: 20px;
+      padding: 10px 14px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
     .room-code-meta { text-align: left; }
     .room-code-title { font-size: 11px; font-weight: 800; color: var(--ink-soft); text-transform: uppercase; }
     .room-code-val { font-size: 30px; font-weight: 900; letter-spacing: 0.16em; color: var(--teal-dark); font-variant-numeric: tabular-nums; line-height: 1.05; }
 
-    .copy-btn {
-      border: none;
-      border-radius: 13px;
-      background: #e6fbf9;
-      color: var(--teal-dark);
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 900;
-      padding: 10px 14px;
-      cursor: pointer;
-    }
+    .copy-btn { border: none; border-radius: 13px; background: #e6fbf9; color: var(--teal-dark); font-family: inherit; font-size: 13px; font-weight: 900; padding: 10px 14px; cursor: pointer; }
     .copy-btn:active { transform: scale(0.94); }
 
-    /* Lobby Connected Players Roster */
-    .roster-box {
-      background: rgba(255, 255, 255, 0.78);
-      border: 2px solid rgba(61, 44, 36, 0.08);
-      border-radius: 18px;
-      padding: 8px;
-      margin-bottom: 10px;
-      text-align: left;
-    }
-    .roster-head {
-      display: flex;
-      justify-content: space-between;
-      font-size: 11px;
-      font-weight: 900;
-      color: var(--ink-soft);
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      padding: 0 4px 6px;
-    }
+    .roster-box { background: rgba(255, 255, 255, 0.78); border: 2px solid rgba(61, 44, 36, 0.08); border-radius: 18px; padding: 8px; margin-bottom: 10px; text-align: left; }
+    .roster-head { display: flex; justify-content: space-between; font-size: 11px; font-weight: 900; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.06em; padding: 0 4px 6px; }
     .roster-list { display: flex; flex-direction: column; gap: 6px; }
-    .roster-item {
-      background: #fff;
-      border-radius: 12px;
-      padding: 7px 11px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 14px;
-      font-weight: 900;
-      box-shadow: 0 2px 6px rgba(74, 46, 28, 0.05);
-    }
+    .roster-item { background: #fff; border-radius: 12px; padding: 7px 11px; display: flex; align-items: center; justify-content: space-between; font-size: 14px; font-weight: 900; box-shadow: 0 2px 6px rgba(74, 46, 28, 0.05); }
     .roster-item-left { display: flex; align-items: center; gap: 8px; }
-    .roster-tag {
-      font-size: 10px;
-      font-weight: 900;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: rgba(61, 44, 36, 0.08);
-      color: var(--ink-soft);
-      text-transform: uppercase;
-    }
+    .roster-tag { font-size: 10px; font-weight: 900; padding: 2px 8px; border-radius: 999px; background: rgba(61, 44, 36, 0.08); color: var(--ink-soft); text-transform: uppercase; }
 
-    .join-input-row {
-      display: flex;
-      align-items: stretch;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
-    .code-input {
-      flex: 1 1 auto;
-      min-width: 0;
-      border: 2.5px solid rgba(61, 44, 36, 0.16);
-      border-radius: 18px;
-      background: #fff;
-      padding: 10px;
-      font-family: inherit;
-      font-size: 23px;
-      font-weight: 900;
-      letter-spacing: 0.2em;
-      text-align: center;
-      text-transform: uppercase;
-      color: var(--ink);
-      outline: none;
-    }
+    .join-input-row { display: flex; align-items: stretch; gap: 8px; margin-bottom: 8px; }
+    .code-input { flex: 1 1 auto; min-width: 0; border: 2.5px solid rgba(61, 44, 36, 0.16); border-radius: 18px; background: #fff; padding: 10px; font-family: inherit; font-size: 23px; font-weight: 900; letter-spacing: 0.2em; text-align: center; text-transform: uppercase; color: var(--ink); outline: none; }
     .code-input:focus { border-color: var(--teal); }
     .connect-inline-btn { flex: 0 0 auto; width: auto; padding: 10px 18px; font-size: 15px; border-radius: 18px; }
 
     .lobby-status {
-      font-size: 12.5px;
-      font-weight: 800;
-      color: var(--ink-soft);
-      background: rgba(61, 44, 36, 0.05);
-      border-radius: 14px;
-      padding: 7px 12px;
-      margin: 6px 0 11px;
-      min-height: 34px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      line-height: 1.35;
+      font-size: 12.5px; font-weight: 800; color: var(--ink-soft); background: rgba(61, 44, 36, 0.05);
+      border-radius: 14px; padding: 7px 12px; margin: 6px 0 11px; min-height: 34px;
+      display: flex; align-items: center; justify-content: center; line-height: 1.35;
     }
     .lobby-status.error { color: var(--coral-dark); background: rgba(255, 107, 87, 0.1); }
 
     .rooms-section { text-align: left; margin-bottom: 11px; }
-    .rooms-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 11px;
-      font-weight: 900;
-      color: var(--ink-soft);
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      margin: 0 4px 6px;
-    }
-    .rooms-live-dot {
-      display: inline-block;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #22c55e;
-      margin-right: 5px;
-      box-shadow: 0 0 8px rgba(34, 197, 94, 0.7);
-      animation: livePulse 1.5s infinite ease-in-out;
-    }
+    .rooms-header { display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 900; color: var(--ink-soft); letter-spacing: 0.08em; text-transform: uppercase; margin: 0 4px 6px; }
+    .rooms-live-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #22c55e; margin-right: 5px; box-shadow: 0 0 8px rgba(34, 197, 94, 0.7); animation: livePulse 1.5s infinite ease-in-out; }
     @keyframes livePulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.55; transform: scale(0.82); } }
 
     .rooms-list {
-      background: rgba(255, 255, 255, 0.72);
-      border: 2px solid rgba(61, 44, 36, 0.08);
-      border-radius: 18px;
-      padding: 8px;
-      max-height: 150px;
-      min-height: 72px;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      touch-action: pan-y;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
+      background: rgba(255, 255, 255, 0.72); border: 2px solid rgba(61, 44, 36, 0.08);
+      border-radius: 18px; padding: 8px; max-height: 150px; min-height: 72px;
+      overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y;
+      display: flex; flex-direction: column; gap: 7px;
     }
-
-    .room-item {
-      background: #fff;
-      border-radius: 14px;
-      padding: 8px 10px 8px 12px;
-      border: 1.5px solid rgba(46, 196, 182, 0.25);
-      box-shadow: 0 2px 8px rgba(74, 46, 28, 0.06);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
+    .room-item { background: #fff; border-radius: 14px; padding: 8px 10px 8px 12px; border: 1.5px solid rgba(46, 196, 182, 0.25); box-shadow: 0 2px 8px rgba(74, 46, 28, 0.06); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .room-item-left { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
     .room-item-title { font-size: 13.5px; font-weight: 900; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 210px; }
     .room-item-meta { font-size: 11px; font-weight: 800; color: var(--ink-soft); }
-
-    .room-join-btn {
-      border: none;
-      border-radius: 12px;
-      background: linear-gradient(180deg, #43d9cb 0%, #24b4a7 100%);
-      color: #fff;
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 900;
-      padding: 7px 14px;
-      cursor: pointer;
-      box-shadow: 0 3px 0 var(--teal-dark);
-      flex-shrink: 0;
-    }
+    .room-join-btn { border: none; border-radius: 12px; background: linear-gradient(180deg, #43d9cb 0%, #24b4a7 100%); color: #fff; font-family: inherit; font-size: 13px; font-weight: 900; padding: 7px 14px; cursor: pointer; box-shadow: 0 3px 0 var(--teal-dark); flex-shrink: 0; }
     .room-join-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--teal-dark); }
-
-    .rooms-empty {
-      margin: auto;
-      padding: 12px 10px;
-      text-align: center;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--ink-soft);
-      line-height: 1.4;
-    }
+    .rooms-empty { margin: auto; padding: 12px 10px; text-align: center; font-size: 12px; font-weight: 700; color: var(--ink-soft); line-height: 1.4; }
 
     /* Countdown Overlay */
     #countdown-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 45;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      pointer-events: none;
-      opacity: 0;
-      visibility: hidden;
-      transition: opacity 0.2s ease, visibility 0.2s ease;
+      position: fixed; inset: 0; z-index: 45; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      pointer-events: none; opacity: 0; visibility: hidden; transition: opacity 0.2s ease, visibility 0.2s ease;
     }
     #countdown-overlay.visible { opacity: 1; visibility: visible; }
-
-    .countdown-num {
-      font-size: clamp(72px, 18vw, 120px);
-      font-weight: 900;
-      color: var(--coral);
-      text-shadow: 0 5px 0 #fff, 0 14px 32px rgba(74, 46, 28, 0.3);
-      animation: countPop 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .countdown-sub {
-      background: var(--cream-soft);
-      padding: 6px 18px;
-      border-radius: 999px;
-      border: 2px solid #fff;
-      font-size: 13px;
-      font-weight: 900;
-      color: var(--ink);
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      box-shadow: var(--shadow);
-    }
+    .countdown-num { font-size: clamp(72px, 18vw, 120px); font-weight: 900; color: var(--coral); text-shadow: 0 5px 0 #fff, 0 14px 32px rgba(74, 46, 28, 0.3); animation: countPop 0.65s cubic-bezier(0.22, 1, 0.36, 1); }
+    .countdown-sub { background: var(--cream-soft); padding: 6px 18px; border-radius: 999px; border: 2px solid #fff; font-size: 13px; font-weight: 900; color: var(--ink); letter-spacing: 0.08em; text-transform: uppercase; box-shadow: var(--shadow); }
     @keyframes countPop { 0% { transform: scale(0.45); opacity: 0; } 40% { transform: scale(1.16); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
 
     /* Milestone Toast */
     #boost-toast {
-      position: fixed;
-      top: 20%;
-      left: 50%;
-      transform: translate(-50%, -50%) scale(0.5);
-      background: linear-gradient(135deg, #ff7e5f, #feb47b);
-      color: #fff;
-      font-size: clamp(22px, 5vw, 32px);
-      font-weight: 900;
-      padding: 10px 24px;
-      border-radius: 999px;
-      border: 3px solid #fff;
-      box-shadow: 0 12px 30px rgba(255, 107, 87, 0.45);
-      opacity: 0;
-      pointer-events: none;
-      z-index: 20;
-      letter-spacing: 0.03em;
-      white-space: nowrap;
+      position: fixed; top: 20%; left: 50%; transform: translate(-50%, -50%) scale(0.5);
+      background: linear-gradient(135deg, #ff7e5f, #feb47b); color: #fff;
+      font-size: clamp(22px, 5vw, 32px); font-weight: 900; padding: 10px 24px;
+      border-radius: 999px; border: 3px solid #fff; box-shadow: 0 12px 30px rgba(255, 107, 87, 0.45);
+      opacity: 0; pointer-events: none; z-index: 20; letter-spacing: 0.03em; white-space: nowrap;
     }
     #boost-toast.show { animation: boostPop 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
     @keyframes boostPop {
@@ -846,64 +413,31 @@
       100% { opacity: 0; transform: translate(-50%, -90%) scale(0.9); }
     }
 
-    /* Solo Launch UI */
+    /* Launch & Swipe Hint */
     #launch-ui {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      align-items: center;
-      padding: 20px 20px max(72px, env(safe-area-inset-bottom) + 64px);
-      z-index: 15;
-      transition: opacity 0.25s ease, visibility 0.25s ease;
+      position: fixed; inset: 0; pointer-events: none; display: flex; flex-direction: column;
+      justify-content: flex-end; align-items: center; padding: 20px 20px max(72px, env(safe-area-inset-bottom) + 64px);
+      z-index: 15; transition: opacity 0.25s ease, visibility 0.25s ease;
     }
     #launch-ui.hidden { opacity: 0; visibility: hidden; }
-
     .launch-prompt {
-      background: var(--cream-soft);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border: 3px solid #fff;
-      border-radius: 24px;
-      padding: 13px 22px;
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 7px;
-      min-width: min(290px, 84vw);
+      background: var(--cream-soft); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      border: 3px solid #fff; border-radius: 24px; padding: 13px 22px; box-shadow: var(--shadow);
+      display: flex; flex-direction: column; align-items: center; gap: 7px; min-width: min(290px, 84vw);
     }
     .launch-prompt-title { font-size: 16px; font-weight: 900; color: var(--ink); display: flex; align-items: center; gap: 8px; }
     .pull-arrow { display: inline-block; color: var(--coral); font-size: 18px; animation: bounceDown 1s infinite ease-in-out; }
     @keyframes bounceDown { 0%, 100% { transform: translateY(-2px); } 50% { transform: translateY(4px); } }
-
     .power-bar-track { width: 100%; height: 12px; border-radius: 999px; background: rgba(61, 44, 36, 0.12); overflow: hidden; border: 1.5px solid rgba(255, 255, 255, 0.8); }
     .power-bar-fill { width: 0%; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #ff9f43, #ff6b57); transition: width 0.04s linear; }
     .launch-sub { font-size: 12px; font-weight: 700; color: var(--ink-soft); text-align: center; }
 
-    /* Swipe Hint */
     #steer-hint {
-      position: fixed;
-      bottom: max(18px, env(safe-area-inset-bottom) + 14px);
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(255, 247, 235, 0.82);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      border: 2px solid rgba(255, 255, 255, 0.85);
-      border-radius: 999px;
-      padding: 7px 17px;
-      box-shadow: 0 6px 18px rgba(74, 46, 28, 0.14);
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      pointer-events: none;
-      z-index: 16;
-      opacity: 0;
-      visibility: hidden;
-      transition: opacity 0.45s ease, visibility 0.45s ease;
+      position: fixed; bottom: max(18px, env(safe-area-inset-bottom) + 14px); left: 50%; transform: translateX(-50%);
+      background: rgba(255, 247, 235, 0.82); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      border: 2px solid rgba(255, 255, 255, 0.85); border-radius: 999px; padding: 7px 17px;
+      box-shadow: 0 6px 18px rgba(74, 46, 28, 0.14); display: flex; align-items: center; gap: 10px;
+      pointer-events: none; z-index: 16; opacity: 0; visibility: hidden; transition: opacity 0.45s ease, visibility 0.45s ease;
     }
     #steer-hint.visible { opacity: 1; visibility: visible; }
     .steer-hint-icon { display: flex; align-items: center; gap: 4px; font-size: 14px; color: var(--coral); font-weight: 900; }
@@ -911,159 +445,55 @@
     @keyframes swipeGlide { 0%, 100% { transform: translateX(-6px); } 50% { transform: translateX(6px); } }
     .steer-hint-text { font-size: 12px; font-weight: 900; letter-spacing: 0.06em; color: var(--ink); text-transform: uppercase; white-space: nowrap; }
 
-    /* Game Over / Final Standings Overlay */
+    /* Game Over / Final Standings */
     #gameover-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(61, 44, 36, 0.44);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 35;
-      opacity: 0;
-      visibility: hidden;
-      transition: opacity 0.25s ease, visibility 0.25s ease;
+      position: fixed; inset: 0; background: rgba(61, 44, 36, 0.44);
+      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+      z-index: 35; opacity: 0; visibility: hidden; transition: opacity 0.25s ease, visibility 0.25s ease;
     }
     #gameover-overlay.visible { opacity: 1; visibility: visible; }
-
     .gameover-card {
-      width: 100%;
-      max-width: 410px;
-      max-height: calc(100vh - 32px);
-      overflow-y: auto;
-      background: var(--cream);
-      border-radius: 30px;
-      border: 4px solid #fff;
-      box-shadow: 0 22px 50px rgba(45, 26, 15, 0.35);
-      padding: 20px 18px 18px;
-      text-align: center;
-      transform: translateY(16px) scale(0.96);
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-      touch-action: pan-y;
+      width: 100%; max-width: 410px; max-height: calc(100dvh - 32px); overflow-y: auto;
+      background: var(--cream); border-radius: 30px; border: 4px solid #fff;
+      box-shadow: 0 22px 50px rgba(45, 26, 15, 0.35); padding: 20px 18px 18px; text-align: center;
+      transform: translateY(16px) scale(0.96); transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1); touch-action: pan-y;
     }
     #gameover-overlay.visible .gameover-card { transform: translateY(0) scale(1); }
 
-    .go-badge {
-      display: inline-block;
-      background: #ffe0db;
-      color: var(--coral-dark);
-      font-size: 13px;
-      font-weight: 900;
-      padding: 6px 16px;
-      border-radius: 999px;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      margin-bottom: 6px;
-    }
+    .go-badge { display: inline-block; background: #ffe0db; color: var(--coral-dark); font-size: 13px; font-weight: 900; padding: 6px 16px; border-radius: 999px; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 6px; }
     .go-badge.new-best { background: #fff0bd; color: var(--gold-dark); }
     .go-badge.win { background: var(--win-bg); color: var(--win-ink); }
-
     .go-friend-status { font-size: 13px; font-weight: 800; color: var(--ink-soft); margin-bottom: 8px; }
     .go-score-label { font-size: 12px; font-weight: 800; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 2px; }
     .go-score-value { font-size: 44px; font-weight: 900; color: var(--coral); line-height: 1.05; margin: 2px 0 14px; font-variant-numeric: tabular-nums; }
-    .go-score-value.win { color: var(--win-ink); }
-
     .go-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
-    .go-stat {
-      background: #fff;
-      border-radius: 18px;
-      padding: 10px 12px;
-      box-shadow: 0 3px 10px rgba(74, 46, 28, 0.06);
-      border: 1.5px solid rgba(61, 44, 36, 0.06);
-    }
+    .go-stat { background: #fff; border-radius: 18px; padding: 10px 12px; box-shadow: 0 3px 10px rgba(74, 46, 28, 0.06); border: 1.5px solid rgba(61, 44, 36, 0.06); }
     .go-stat-val { font-size: 20px; font-weight: 900; color: var(--ink); font-variant-numeric: tabular-nums; }
     .go-stat-lbl { font-size: 11px; font-weight: 800; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.04em; margin-top: 2px; }
 
-    /* Multiplayer Standings Ranked List */
-    .standings-list {
-      display: none;
-      flex-direction: column;
-      gap: 8px;
-      margin: 8px 0 16px;
-      text-align: left;
-    }
+    .standings-list { display: none; flex-direction: column; gap: 8px; margin: 8px 0 16px; text-align: left; }
     .standings-list.visible { display: flex; }
-
-    .standing-row {
-      background: #fff;
-      border-radius: 16px;
-      padding: 9px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      border: 2px solid rgba(61, 44, 36, 0.06);
-      box-shadow: 0 3px 8px rgba(74, 46, 28, 0.05);
-    }
-    .standing-row.winner {
-      background: #f0fdf6;
-      border-color: rgba(19, 122, 75, 0.35);
-    }
+    .standing-row { background: #fff; border-radius: 16px; padding: 9px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border: 2px solid rgba(61, 44, 36, 0.06); box-shadow: 0 3px 8px rgba(74, 46, 28, 0.05); }
+    .standing-row.winner { background: #f0fdf6; border-color: rgba(19, 122, 75, 0.35); }
     .standing-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
-    .standing-rank {
-      font-size: 12px;
-      font-weight: 900;
-      width: 30px;
-      text-align: center;
-      color: var(--ink-soft);
-      flex-shrink: 0;
-    }
+    .standing-rank { font-size: 12px; font-weight: 900; width: 34px; text-align: center; color: var(--ink-soft); flex-shrink: 0; }
     .standing-row.winner .standing-rank { color: var(--win-ink); }
-    .standing-name {
-      font-size: 14px;
-      font-weight: 900;
-      color: var(--ink);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 140px;
-    }
-    .standing-right {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      line-height: 1.15;
-      flex-shrink: 0;
-      font-variant-numeric: tabular-nums;
-    }
+    .standing-name { font-size: 14px; font-weight: 900; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px; }
+    .standing-right { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15; flex-shrink: 0; font-variant-numeric: tabular-nums; }
     .standing-score { font-size: 13px; font-weight: 900; color: var(--ink); }
     .standing-meta { font-size: 10.5px; font-weight: 800; color: var(--ink-soft); }
 
     .go-actions { display: flex; align-items: stretch; gap: 10px; }
-
     .home-btn {
-      flex: 0 0 auto;
-      border: none;
-      border-radius: 20px;
-      background: linear-gradient(180deg, #fff5e6 0%, var(--sand) 100%);
-      color: var(--ink);
-      font-family: inherit;
-      font-size: 15px;
-      font-weight: 900;
-      padding: 14px 16px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      box-shadow: 0 6px 0 var(--sand-dark), 0 10px 20px rgba(74, 46, 28, 0.14);
+      flex: 0 0 auto; border: none; border-radius: 20px; background: linear-gradient(180deg, #fff5e6 0%, var(--sand) 100%);
+      color: var(--ink); font-family: inherit; font-size: 15px; font-weight: 900; padding: 14px 16px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 6px; box-shadow: 0 6px 0 var(--sand-dark), 0 10px 20px rgba(74, 46, 28, 0.14);
     }
     .home-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--sand-dark); }
-
     .play-again-btn {
-      flex: 1 1 auto;
-      border: none;
-      border-radius: 20px;
-      background: linear-gradient(180deg, #ff7a66 0%, #ff5c45 100%);
-      color: #fff;
-      font-family: inherit;
-      font-size: 18px;
-      font-weight: 900;
-      padding: 15px 16px;
-      cursor: pointer;
+      flex: 1 1 auto; border: none; border-radius: 20px; background: linear-gradient(180deg, #ff7a66 0%, #ff5c45 100%);
+      color: #fff; font-family: inherit; font-size: 18px; font-weight: 900; padding: 15px 16px; cursor: pointer;
       box-shadow: 0 6px 0 var(--coral-dark), 0 12px 24px rgba(255, 92, 69, 0.32);
     }
     .play-again-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--coral-dark); }
@@ -1089,305 +519,306 @@
   </style>
 </head>
 <body>
-  <canvas id="game-canvas"></canvas>
+  <div id="game-container">
+    <canvas id="game-canvas"></canvas>
 
-  <button class="mute-btn" id="mute-btn" aria-label="Toggle Sound">🔊</button>
-
-  <!-- Gameplay HUD -->
-  <div id="hud" class="hidden">
-    <div class="hud-group">
-      <div class="pill speed-pill">
-        <div class="ring-wrap">
-          <svg class="ring-svg" viewBox="0 0 38 38">
-            <circle class="ring-bg" cx="19" cy="19" r="16"></circle>
-            <circle class="ring-fg" id="boost-ring" cx="19" cy="19" r="16"></circle>
-          </svg>
-          <span class="ring-text" id="boost-sec">15s</span>
-        </div>
-        <div class="stat-col">
-          <span class="stat-val" id="hud-speed">30.0</span>
-          <span class="stat-lbl">km/h</span>
-        </div>
-      </div>
-
-      <div class="pill mp-hud-badge mp-alive-pill" id="mp-alive-pill">
-        <span class="conn-dot" id="mp-conn-dot"></span>
-        <div class="stat-col">
-          <span class="stat-val" id="hud-alive">2/2</span>
-          <span class="stat-lbl">Alive</span>
-        </div>
-      </div>
-
-      <div class="pill mp-hud-badge mp-pot-pill" id="mp-pot-pill">
-        <div class="coin-dot"></div>
-        <div class="stat-col">
-          <span class="stat-val" id="hud-pot">0</span>
-          <span class="stat-lbl">Gold Pot</span>
-        </div>
-      </div>
+    <!-- Top-Right Fullscreen & Sound Controls -->
+    <div class="top-right-controls">
+      <button class="icon-btn" id="fs-btn" aria-label="Toggle Fullscreen" title="Fullscreen" style="display:none;">⛶</button>
+      <button class="icon-btn" id="mute-btn" aria-label="Toggle Sound" title="Mute / Unmute">🔊</button>
     </div>
 
-    <div class="hud-group">
-      <div class="pill">
-        <div class="stat-col">
-          <span class="stat-val" id="hud-dist">0m</span>
-          <span class="stat-lbl">Distance</span>
-        </div>
-      </div>
-      <div class="pill">
-        <div class="coin-dot"></div>
-        <div class="stat-col">
-          <span class="stat-val" id="hud-gold">0</span>
-          <span class="stat-lbl">Gold</span>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Spectator Mode Banner & Controls -->
-  <div id="spectator-banner">ELIMINATED — #2 PLACE</div>
-  <div id="spectator-controls">
-    <button class="spec-nav-btn" id="spec-prev-btn">◀ PREV</button>
-    <div class="spec-label">
-      <span class="player-color-dot" id="spec-color-dot"></span>
-      <span id="spec-name">SPECTATING: FRIEND</span>
-    </div>
-    <button class="spec-nav-btn" id="spec-next-btn">NEXT ▶</button>
-  </div>
-
-  <!-- Home Screen -->
-  <div id="home-screen">
-    <div class="home-top">
-      <div class="logo-card">
-        <h1 class="logo-title">TINY DASH</h1>
-        <p class="logo-sub">Miniature Tabletop Drive</p>
-      </div>
-      <div class="home-badges">
-        <button class="glass-badge name-badge-btn" id="edit-name-btn" title="Change Player Name">
-          <span>👤</span>
-          <span class="badge-val" id="home-name">RACER</span>
-          <span style="font-size:11px;opacity:0.65;">✎</span>
-        </button>
-        <div class="glass-badge">
-          <span>🏆</span>
-          <span class="badge-lbl">Best</span>
-          <span class="badge-val" id="home-best">0</span>
-        </div>
-        <div class="glass-badge">
-          <span class="coin-dot" style="width:16px;height:16px;"></span>
-          <span class="badge-lbl">Gold</span>
-          <span class="badge-val" id="home-gold">0</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="home-bottom">
-      <button class="play-btn" id="play-btn">PLAY</button>
-      <button class="mp-home-btn" id="mp-btn">👥 MULTIPLAYER</button>
-    </div>
-  </div>
-
-  <!-- First-Time / Edit Player Name Modal -->
-  <div class="modal-backdrop" id="name-modal">
-    <div class="modal-card">
-      <h2 class="modal-title" id="name-modal-title">WELCOME TO TINY DASH!</h2>
-      <p class="modal-sub">Pick a racer name for online rooms &amp; leaderboards</p>
-      <input class="name-input" id="name-input" type="text" maxlength="12" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="YOUR NAME" />
-      <div class="lobby-status" id="name-status" style="display:none;"></div>
-      <div class="modal-stack">
-        <button class="ui-btn ui-btn-coral" id="save-name-btn">SAVE &amp; PLAY</button>
-        <button class="ui-btn ui-btn-sand" id="cancel-name-btn" style="display:none;">CANCEL</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Multiplayer Mode Select Modal -->
-  <div class="modal-backdrop" id="mp-mode-modal">
-    <div class="modal-card">
-      <h2 class="modal-title">MULTIPLAYER</h2>
-      <p class="modal-sub">2–4 Player Elimination • Winner Takes All Gold Pot</p>
-      <div class="modal-stack">
-        <button class="ui-btn ui-btn-teal" id="mp-friend-btn">🌐 ONLINE (ROOM DUEL)</button>
-        <button class="ui-btn ui-btn-locked" disabled>
-          <span>📡 LOCAL WI-FI (LAN)</span>
-          <span class="locked-tag">🔒 COMING SOON (APP)</span>
-        </button>
-        <button class="ui-btn ui-btn-sand" id="mp-mode-back-btn">BACK</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Room Lobby Modal -->
-  <div class="modal-backdrop" id="mp-lobby-modal">
-    <div class="modal-card">
-      <h2 class="modal-title">ONLINE ROOM DUEL</h2>
-      <p class="modal-sub">2–4 Players • Last Car Standing Wins the Gold Pot</p>
-
-      <div class="modal-stack" id="lobby-choice-view">
-        <button class="ui-btn ui-btn-coral" id="host-game-btn">📡 HOST GAME</button>
-        <button class="ui-btn ui-btn-teal" id="join-game-btn">🎮 JOIN GAME</button>
-        <button class="ui-btn ui-btn-sand" id="lobby-back-btn">BACK</button>
-      </div>
-
-      <!-- Host View -->
-      <div id="lobby-host-view" style="display:none;">
-        <div class="seg-row">
-          <span class="seg-lbl">Max Players</span>
-          <div class="seg-btns" id="max-players-seg">
-            <button class="seg-btn active" data-val="2">2</button>
-            <button class="seg-btn" data-val="3">3</button>
-            <button class="seg-btn" data-val="4">4</button>
+    <!-- Gameplay HUD -->
+    <div id="hud" class="hidden">
+      <div class="hud-group">
+        <div class="pill speed-pill">
+          <div class="ring-wrap">
+            <svg class="ring-svg" viewBox="0 0 38 38">
+              <circle class="ring-bg" cx="19" cy="19" r="16"></circle>
+              <circle class="ring-fg" id="boost-ring" cx="19" cy="19" r="16"></circle>
+            </svg>
+            <span class="ring-text" id="boost-sec">15s</span>
+          </div>
+          <div class="stat-col">
+            <span class="stat-val" id="hud-speed">30.0</span>
+            <span class="stat-lbl">km/h</span>
           </div>
         </div>
 
-        <div class="room-code-box">
-          <div class="room-code-meta">
-            <div class="room-code-title" id="host-room-label">YOUR ROOM</div>
-            <div class="room-code-val" id="host-code-display">----</div>
+        <div class="pill mp-hud-badge mp-alive-pill" id="mp-alive-pill">
+          <span class="conn-dot" id="mp-conn-dot"></span>
+          <div class="stat-col">
+            <span class="stat-val" id="hud-alive">2/2</span>
+            <span class="stat-lbl">Alive</span>
           </div>
-          <button class="copy-btn" id="copy-code-btn">COPY</button>
         </div>
 
-        <div class="roster-box">
-          <div class="roster-head">
-            <span>Players in Room</span>
-            <span id="host-count-badge">1/2</span>
+        <div class="pill mp-hud-badge mp-pot-pill" id="mp-pot-pill">
+          <div class="coin-dot"></div>
+          <div class="stat-col">
+            <span class="stat-val" id="hud-pot">0</span>
+            <span class="stat-lbl">Gold Pot</span>
           </div>
-          <div class="roster-list" id="host-roster-list"></div>
         </div>
+      </div>
 
-        <div class="lobby-status" id="host-status">Connecting to relay...</div>
+      <div class="hud-group">
+        <div class="pill">
+          <div class="stat-col">
+            <span class="stat-val" id="hud-dist">0m</span>
+            <span class="stat-lbl">Distance</span>
+          </div>
+        </div>
+        <div class="pill">
+          <div class="coin-dot"></div>
+          <div class="stat-col">
+            <span class="stat-val" id="hud-gold">0</span>
+            <span class="stat-lbl">Gold</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Spectator Mode Banner & Controls -->
+    <div id="spectator-banner">ELIMINATED — #2 PLACE</div>
+    <div id="spectator-controls">
+      <button class="spec-nav-btn" id="spec-prev-btn">◀ PREV</button>
+      <div class="spec-label">
+        <span class="player-color-dot" id="spec-color-dot"></span>
+        <span id="spec-name">SPECTATING: FRIEND</span>
+      </div>
+      <button class="spec-nav-btn" id="spec-next-btn">NEXT ▶</button>
+    </div>
+
+    <!-- Home Screen -->
+    <div id="home-screen">
+      <div class="home-top">
+        <div class="logo-card">
+          <h1 class="logo-title">TINY DASH</h1>
+          <p class="logo-sub">Miniature Tabletop Drive</p>
+        </div>
+        <div class="home-badges">
+          <button class="glass-badge name-badge-btn" id="edit-name-btn" title="Change Player Name">
+            <span>👤</span>
+            <span class="badge-val" id="home-name">RACER</span>
+            <span style="font-size:11px;opacity:0.65;">✎</span>
+          </button>
+          <div class="glass-badge">
+            <span>🏆</span>
+            <span class="badge-lbl">Best</span>
+            <span class="badge-val" id="home-best">0</span>
+          </div>
+          <div class="glass-badge">
+            <span class="coin-dot" style="width:16px;height:16px;"></span>
+            <span class="badge-lbl">Gold</span>
+            <span class="badge-val" id="home-gold">0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="home-bottom">
+        <button class="play-btn" id="play-btn">PLAY</button>
+        <button class="mp-home-btn" id="mp-btn">👥 MULTIPLAYER</button>
+      </div>
+    </div>
+
+    <!-- First-Time / Edit Player Name Modal -->
+    <div class="modal-backdrop" id="name-modal">
+      <div class="modal-card">
+        <h2 class="modal-title" id="name-modal-title">WELCOME TO TINY DASH!</h2>
+        <p class="modal-sub">Pick a racer name for online rooms &amp; leaderboards</p>
+        <input class="name-input" id="name-input" type="text" maxlength="12" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="YOUR NAME" />
+        <div class="lobby-status" id="name-status" style="display:none;"></div>
         <div class="modal-stack">
-          <button class="ui-btn ui-btn-coral" id="host-start-btn" disabled>🚀 START NOW (Need 2+)</button>
-          <button class="ui-btn ui-btn-sand" id="host-cancel-btn">CANCEL</button>
+          <button class="ui-btn ui-btn-coral" id="save-name-btn">SAVE &amp; PLAY</button>
+          <button class="ui-btn ui-btn-sand" id="cancel-name-btn" style="display:none;">CANCEL</button>
         </div>
-      </div>
-
-      <!-- Join Browse / Enter Code View -->
-      <div id="lobby-join-view" style="display:none;">
-        <div class="join-input-row">
-          <input class="code-input" id="join-code-input" type="text" maxlength="4" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="CODE" />
-          <button class="ui-btn ui-btn-teal connect-inline-btn" id="connect-btn">CONNECT</button>
-        </div>
-        <div class="lobby-status" id="join-status">Connecting to relay...</div>
-
-        <div class="rooms-section">
-          <div class="rooms-header">
-            <span><span class="rooms-live-dot"></span>OPEN ROOMS</span>
-            <span id="rooms-count">0 active</span>
-          </div>
-          <div class="rooms-list" id="rooms-list">
-            <div class="rooms-empty">No open rooms right now — ask a friend to Host or enter a code</div>
-          </div>
-        </div>
-
-        <button class="ui-btn ui-btn-sand" id="join-cancel-btn">BACK</button>
-      </div>
-
-      <!-- Guest Waiting Room View -->
-      <div id="lobby-wait-view" style="display:none;">
-        <div class="room-code-box">
-          <div class="room-code-meta">
-            <div class="room-code-title" id="wait-room-label">ROOM</div>
-            <div class="room-code-val" id="wait-code-display">----</div>
-          </div>
-          <span class="roster-tag" id="wait-count-badge" style="font-size:13px;padding:6px 12px;">1/2</span>
-        </div>
-
-        <div class="roster-box">
-          <div class="roster-head">
-            <span>Connected Racers</span>
-            <span>Ready</span>
-          </div>
-          <div class="roster-list" id="wait-roster-list"></div>
-        </div>
-
-        <div class="lobby-status" id="wait-status">Waiting for host to start...</div>
-        <button class="ui-btn ui-btn-sand" id="wait-leave-btn">LEAVE ROOM</button>
       </div>
     </div>
-  </div>
 
-  <!-- Disconnect Modal -->
-  <div class="modal-backdrop" id="mp-disconnect-modal">
-    <div class="modal-card">
-      <h2 class="modal-title">DISCONNECTED</h2>
-      <p class="modal-sub" id="disconnect-msg">Disconnected from room.</p>
-      <div class="modal-stack">
-        <button class="ui-btn ui-btn-teal" id="dc-lobby-btn">RETURN TO LOBBY</button>
-        <button class="ui-btn ui-btn-sand" id="dc-home-btn">HOME</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 3 - 2 - 1 - GO! Countdown Overlay -->
-  <div id="countdown-overlay">
-    <div class="countdown-num" id="countdown-num">3</div>
-    <div class="countdown-sub" id="countdown-sub">Get Ready!</div>
-  </div>
-
-  <div id="boost-toast">+5 KM/H</div>
-
-  <!-- Solo Launch UI -->
-  <div id="launch-ui" class="hidden">
-    <div class="launch-prompt">
-      <div class="launch-prompt-title">
-        <span class="pull-arrow">⬇</span>
-        <span>PULL BACK &amp; RELEASE</span>
-        <span class="pull-arrow">⬇</span>
-      </div>
-      <div class="power-bar-track">
-        <div class="power-bar-fill" id="power-fill"></div>
-      </div>
-      <div class="launch-sub">Drag down anywhere to stretch slingshot (or tap to boost!)</div>
-    </div>
-  </div>
-
-  <div id="steer-hint">
-    <div class="steer-hint-icon">
-      <span>◀</span>
-      <span class="swipe-finger">👆</span>
-      <span>▶</span>
-    </div>
-    <span class="steer-hint-text">Swipe to Steer</span>
-  </div>
-
-  <!-- Game Over / Final Standings Overlay -->
-  <div id="gameover-overlay">
-    <div class="gameover-card">
-      <div class="go-badge" id="go-badge">CRASHED!</div>
-      <div class="go-friend-status" id="go-friend-status" style="display:none;"></div>
-
-      <!-- Solo Stats -->
-      <div id="solo-stats-wrap">
-        <div class="go-score-label">Total Score</div>
-        <div class="go-score-value" id="go-score">0</div>
-        <div class="go-grid">
-          <div class="go-stat">
-            <div class="go-stat-val" id="go-dist">0 m</div>
-            <div class="go-stat-lbl">Distance</div>
-          </div>
-          <div class="go-stat">
-            <div class="go-stat-val" id="go-gold">0</div>
-            <div class="go-stat-lbl">Gold Collected</div>
-          </div>
-          <div class="go-stat">
-            <div class="go-stat-val" id="go-speed">30.0 km/h</div>
-            <div class="go-stat-lbl">Top Speed</div>
-          </div>
-          <div class="go-stat">
-            <div class="go-stat-val" id="go-best">0</div>
-            <div class="go-stat-lbl">Best Score</div>
-          </div>
+    <!-- Multiplayer Mode Select Modal -->
+    <div class="modal-backdrop" id="mp-mode-modal">
+      <div class="modal-card">
+        <h2 class="modal-title">MULTIPLAYER</h2>
+        <p class="modal-sub">2–4 Player Elimination • Winner Takes All Gold Pot</p>
+        <div class="modal-stack">
+          <button class="ui-btn ui-btn-teal" id="mp-friend-btn">🌐 ONLINE (ROOM DUEL)</button>
+          <button class="ui-btn ui-btn-locked" disabled>
+            <span>📡 LOCAL WI-FI (LAN)</span>
+            <span class="locked-tag">🔒 COMING SOON (APP)</span>
+          </button>
+          <button class="ui-btn ui-btn-sand" id="mp-mode-back-btn">BACK</button>
         </div>
       </div>
+    </div>
 
-      <!-- Multiplayer Final Standings -->
-      <div class="standings-list" id="standings-list"></div>
+    <!-- Room Lobby Modal -->
+    <div class="modal-backdrop" id="mp-lobby-modal">
+      <div class="modal-card">
+        <h2 class="modal-title">ONLINE ROOM DUEL</h2>
+        <p class="modal-sub">2–4 Players • Last Car Standing Wins the Gold Pot</p>
 
-      <div class="go-actions">
-        <button class="home-btn" id="home-btn" aria-label="Main Menu">🏠 <span>HOME</span></button>
-        <button class="play-again-btn" id="play-again-btn">PLAY AGAIN</button>
+        <div class="modal-stack" id="lobby-choice-view">
+          <button class="ui-btn ui-btn-coral" id="host-game-btn">📡 HOST GAME</button>
+          <button class="ui-btn ui-btn-teal" id="join-game-btn">🎮 JOIN GAME</button>
+          <button class="ui-btn ui-btn-sand" id="lobby-back-btn">BACK</button>
+        </div>
+
+        <div id="lobby-host-view" style="display:none;">
+          <div class="seg-row">
+            <span class="seg-lbl">Max Players</span>
+            <div class="seg-btns" id="max-players-seg">
+              <button class="seg-btn active" data-val="2">2</button>
+              <button class="seg-btn" data-val="3">3</button>
+              <button class="seg-btn" data-val="4">4</button>
+            </div>
+          </div>
+
+          <div class="room-code-box">
+            <div class="room-code-meta">
+              <div class="room-code-title" id="host-room-label">YOUR ROOM</div>
+              <div class="room-code-val" id="host-code-display">----</div>
+            </div>
+            <button class="copy-btn" id="copy-code-btn">COPY</button>
+          </div>
+
+          <div class="roster-box">
+            <div class="roster-head">
+              <span>Players in Room</span>
+              <span id="host-count-badge">1/2</span>
+            </div>
+            <div class="roster-list" id="host-roster-list"></div>
+          </div>
+
+          <div class="lobby-status" id="host-status">Connecting to relay...</div>
+          <div class="modal-stack">
+            <button class="ui-btn ui-btn-coral" id="host-start-btn" disabled>🚀 START NOW (Need 2+)</button>
+            <button class="ui-btn ui-btn-sand" id="host-cancel-btn">CANCEL</button>
+          </div>
+        </div>
+
+        <div id="lobby-join-view" style="display:none;">
+          <div class="join-input-row">
+            <input class="code-input" id="join-code-input" type="text" maxlength="4" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="CODE" />
+            <button class="ui-btn ui-btn-teal connect-inline-btn" id="connect-btn">CONNECT</button>
+          </div>
+          <div class="lobby-status" id="join-status">Connecting to relay...</div>
+
+          <div class="rooms-section">
+            <div class="rooms-header">
+              <span><span class="rooms-live-dot"></span>OPEN ROOMS</span>
+              <span id="rooms-count">0 active</span>
+            </div>
+            <div class="rooms-list" id="rooms-list">
+              <div class="rooms-empty">No open rooms right now — ask a friend to Host or enter a code</div>
+            </div>
+          </div>
+
+          <button class="ui-btn ui-btn-sand" id="join-cancel-btn">BACK</button>
+        </div>
+
+        <div id="lobby-wait-view" style="display:none;">
+          <div class="room-code-box">
+            <div class="room-code-meta">
+              <div class="room-code-title" id="wait-room-label">ROOM</div>
+              <div class="room-code-val" id="wait-code-display">----</div>
+            </div>
+            <span class="roster-tag" id="wait-count-badge" style="font-size:13px;padding:6px 12px;">1/2</span>
+          </div>
+
+          <div class="roster-box">
+            <div class="roster-head">
+              <span>Connected Racers</span>
+              <span>Ready</span>
+            </div>
+            <div class="roster-list" id="wait-roster-list"></div>
+          </div>
+
+          <div class="lobby-status" id="wait-status">Waiting for host to start...</div>
+          <button class="ui-btn ui-btn-sand" id="wait-leave-btn">LEAVE ROOM</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Disconnect Modal -->
+    <div class="modal-backdrop" id="mp-disconnect-modal">
+      <div class="modal-card">
+        <h2 class="modal-title">DISCONNECTED</h2>
+        <p class="modal-sub" id="disconnect-msg">Disconnected from room.</p>
+        <div class="modal-stack">
+          <button class="ui-btn ui-btn-teal" id="dc-lobby-btn">RETURN TO LOBBY</button>
+          <button class="ui-btn ui-btn-sand" id="dc-home-btn">HOME</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3 - 2 - 1 - GO! Countdown Overlay -->
+    <div id="countdown-overlay">
+      <div class="countdown-num" id="countdown-num">3</div>
+      <div class="countdown-sub" id="countdown-sub">Get Ready!</div>
+    </div>
+
+    <div id="boost-toast">+5 KM/H</div>
+
+    <!-- Solo Launch UI -->
+    <div id="launch-ui" class="hidden">
+      <div class="launch-prompt">
+        <div class="launch-prompt-title">
+          <span class="pull-arrow">⬇</span>
+          <span>PULL BACK &amp; RELEASE</span>
+          <span class="pull-arrow">⬇</span>
+        </div>
+        <div class="power-bar-track">
+          <div class="power-bar-fill" id="power-fill"></div>
+        </div>
+        <div class="launch-sub">Drag down anywhere to stretch slingshot (or tap to boost!)</div>
+      </div>
+    </div>
+
+    <div id="steer-hint">
+      <div class="steer-hint-icon">
+        <span>◀</span>
+        <span class="swipe-finger">👆</span>
+        <span>▶</span>
+      </div>
+      <span class="steer-hint-text">Swipe to Steer</span>
+    </div>
+
+    <!-- Game Over / Final Standings Overlay -->
+    <div id="gameover-overlay">
+      <div class="gameover-card">
+        <div class="go-badge" id="go-badge">CRASHED!</div>
+        <div class="go-friend-status" id="go-friend-status" style="display:none;"></div>
+
+        <div id="solo-stats-wrap">
+          <div class="go-score-label">Total Score</div>
+          <div class="go-score-value" id="go-score">0</div>
+          <div class="go-grid">
+            <div class="go-stat">
+              <div class="go-stat-val" id="go-dist">0 m</div>
+              <div class="go-stat-lbl">Distance</div>
+            </div>
+            <div class="go-stat">
+              <div class="go-stat-val" id="go-gold">0</div>
+              <div class="go-stat-lbl">Gold Collected</div>
+            </div>
+            <div class="go-stat">
+              <div class="go-stat-val" id="go-speed">30.0 km/h</div>
+              <div class="go-stat-lbl">Top Speed</div>
+            </div>
+            <div class="go-stat">
+              <div class="go-stat-val" id="go-best">0</div>
+              <div class="go-stat-lbl">Best Score</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="standings-list" id="standings-list"></div>
+
+        <div class="go-actions">
+          <button class="home-btn" id="home-btn" aria-label="Main Menu">🏠 <span>HOME</span></button>
+          <button class="play-again-btn" id="play-again-btn">PLAY AGAIN</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1479,6 +910,7 @@
     // DOM ELEMENTS
     // =========================================================================
     const canvas = document.getElementById('game-canvas');
+    const fsBtn = document.getElementById('fs-btn');
     const muteBtn = document.getElementById('mute-btn');
 
     const hud = document.getElementById('hud');
@@ -1579,6 +1011,66 @@
     const goBest = document.getElementById('go-best');
     const homeBtn = document.getElementById('home-btn');
     const playAgainBtn = document.getElementById('play-again-btn');
+
+    // =========================================================================
+    // FULLSCREEN API TOGGLE (Safari webkit fallback + auto-hide if unsupported)
+    // =========================================================================
+    const rootEl = document.documentElement;
+    const isFullscreenSupported = !!(
+      (document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
+      (rootEl.requestFullscreen || rootEl.webkitRequestFullscreen)
+    );
+
+    function getFullscreenElement() {
+      return document.fullscreenElement || document.webkitFullscreenElement || null;
+    }
+
+    function syncFullscreenUI() {
+      if (!isFullscreenSupported) return;
+      const active = !!getFullscreenElement();
+      fsBtn.classList.toggle('is-active', active);
+      fsBtn.title = active ? 'Exit Fullscreen' : 'Enter Fullscreen';
+    }
+
+    if (isFullscreenSupported) {
+      fsBtn.style.display = 'flex';
+      hud.classList.add('has-fs');
+
+      fsBtn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        sfx.unlock();
+        sfx.playClick();
+        try {
+          if (!getFullscreenElement()) {
+            if (rootEl.requestFullscreen) {
+              await rootEl.requestFullscreen({ navigationUI: 'hide' });
+            } else if (rootEl.webkitRequestFullscreen) {
+              rootEl.webkitRequestFullscreen();
+            }
+          } else {
+            if (document.exitFullscreen) {
+              await document.exitFullscreen();
+            } else if (document.webkitExitFullscreen) {
+              document.webkitExitFullscreen();
+            }
+          }
+        } catch (err) {
+          // Ignore browser rejection if user gesture policy intervened
+        }
+      });
+
+      document.addEventListener('fullscreenchange', () => {
+        syncFullscreenUI();
+        updateCameraProjection();
+      });
+      document.addEventListener('webkitfullscreenchange', () => {
+        syncFullscreenUI();
+        updateCameraProjection();
+      });
+    } else {
+      fsBtn.style.display = 'none';
+      hud.classList.remove('has-fs');
+    }
 
     // =========================================================================
     // PROCEDURAL WEB AUDIO SFX
@@ -1786,7 +1278,7 @@
     });
 
     // =========================================================================
-    // THREE.JS SCENE, CAMERA, RENDERER (Mobile-Optimized 60fps Config)
+    // THREE.JS SCENE, CAMERA, RENDERER (Mobile-Optimized 60fps + Resize/Orient)
     // =========================================================================
     const deviceDPR = window.devicePixelRatio || 1;
     const renderer = new THREE.WebGLRenderer({
@@ -1826,13 +1318,13 @@
     scene.add(dirLight.target);
 
     function getBaseFov() {
-      const aspect = window.innerWidth / window.innerHeight;
+      const aspect = window.innerWidth / Math.max(1, window.innerHeight);
       return aspect < 0.85 ? 60 : aspect < 1.15 ? 54 : 48;
     }
 
     function updateCameraProjection() {
       const w = window.innerWidth;
-      const h = window.innerHeight;
+      const h = Math.max(1, window.innerHeight);
       camera.aspect = w / h;
       camera.fov = getBaseFov();
       camera.updateProjectionMatrix();
@@ -1840,6 +1332,10 @@
       renderer.setSize(w, h);
     }
     window.addEventListener('resize', updateCameraProjection);
+    window.addEventListener('orientationchange', () => {
+      updateCameraProjection();
+      setTimeout(updateCameraProjection, 100);
+    });
     updateCameraProjection();
 
     // =========================================================================
@@ -2008,7 +1504,6 @@
       dust: new THREE.MeshLambertMaterial({ color: 0xfff0db })
     };
 
-    // Per-slot Ghost Materials (opacity 0.38, fast MeshLambertMaterial)
     const GHOST_SLOT_MATS = {};
     for (let s = 1; s <= 4; s++) {
       const sc = SLOT_COLORS[s];
@@ -2205,7 +1700,6 @@
     const frontWheelPivots = playerCar.frontWheelPivots;
     scene.add(carRoot);
 
-    // Pre-pool 4 Ghost Cars (slots 1..4)
     const ghostPool = {};
     for (let s = 1; s <= 4; s++) {
       const gc = createRCCar(s);
@@ -2458,7 +1952,7 @@
     }
 
     // =========================================================================
-    // ENDLESS CHUNK POOL (Supports Deterministic Re-sync for Spectator Camera)
+    // ENDLESS CHUNK POOL
     // =========================================================================
     const chunkPool = [];
     const obsTypes = ['eraser', 'block', 'soda', 'pencil'];
@@ -2686,7 +2180,6 @@
     let crashSpinY = 0;
     let launchFovPunch = 0;
 
-    // MQTT Multiplayer Session
     let isMultiplayer = false;
     let mpRole = null;
     let mqttClient = null;
@@ -2701,6 +2194,7 @@
     let mpDuelStarted = false;
     let mpMatchEnded = false;
     let mpIntentionalClose = false;
+    let localWantsRematch = false;
     let lastNetSendTime = 0;
     let crashAckReceived = false;
 
@@ -2967,6 +2461,12 @@
       renderRosterList(waitRosterList, waitCountBadge, roomPlayers, hostMaxPlayers);
     }
 
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, (ch) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
+    }
+
     function renderOpenRooms() {
       const rooms = Array.from(openRoomsMap.values()).sort((a, b) => b.lastSeen - a.lastSeen);
       roomsCountEl.textContent = `${rooms.length} active`;
@@ -3007,12 +2507,6 @@
         row.append(left, btn);
         roomsListEl.appendChild(row);
       });
-    }
-
-    function escapeHtml(str) {
-      return String(str || '').replace(/[&<>"']/g, (ch) => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[ch]));
     }
 
     // =========================================================================
@@ -3143,14 +2637,7 @@
               senderId: myPlayerId,
               name: playerName,
               slot: mySlot,
-              x,
-              z,
-              tilt,
-              speed,
-              alive,
-              distance,
-              gold,
-              score
+              x, z, tilt, speed, alive, distance, gold, score
             }),
             { qos: 0, retain: false }
           );
@@ -3191,9 +2678,7 @@
                 changed = true;
               }
             }
-            if (changed) {
-              reassignSlotsAndBroadcast();
-            }
+            if (changed) reassignSlotsAndBroadcast();
           }
         }
       }, 2500);
@@ -3729,18 +3214,10 @@
       roomPlayers.forEach((p) => {
         if (p.id === myPlayerId) mySlot = p.slot;
         matchPlayers.set(p.id, {
-          id: p.id,
-          name: p.name,
-          slot: p.slot,
-          alive: true,
-          elimOrder: 0,
-          rank: 0,
-          x: 0, z: 0, tilt: 0, speed: BASE_SPEED_KMH,
-          distance: 0, gold: 0, score: 0,
-          lastSeen: now,
-          ghostX: 0, ghostZ: 0, ghostTilt: 0,
-          ghostTargetX: 0, ghostTargetZ: 0, ghostTargetTilt: 0,
-          ghostSpeed: BASE_SPEED_KMH
+          id: p.id, name: p.name, slot: p.slot, alive: true, elimOrder: 0, rank: 0,
+          x: 0, z: 0, tilt: 0, speed: BASE_SPEED_KMH, distance: 0, gold: 0, score: 0,
+          lastSeen: now, ghostX: 0, ghostZ: 0, ghostTilt: 0,
+          ghostTargetX: 0, ghostTargetZ: 0, ghostTargetTilt: 0, ghostSpeed: BASE_SPEED_KMH
         });
       });
 
@@ -3818,11 +3295,8 @@
         return;
       }
       let idx = alive.findIndex((p) => p.id === spectateTargetId);
-      if (idx === -1) {
-        idx = 0;
-      } else {
-        idx = (idx + dir + alive.length) % alive.length;
-      }
+      if (idx === -1) idx = 0;
+      else idx = (idx + dir + alive.length) % alive.length;
       spectateTargetId = alive[idx].id;
       const target = alive[idx];
       specColorDot.style.background = SLOT_COLORS[target.slot].hex;
@@ -3877,9 +3351,7 @@
       if (crashRetryTimerId) { clearInterval(crashRetryTimerId); crashRetryTimerId = null; }
 
       const all = Array.from(matchPlayers.values());
-      if (survivor) {
-        survivor.rank = 1;
-      }
+      if (survivor) survivor.rank = 1;
       const ranked = all.sort((a, b) => {
         if (a.alive !== b.alive) return a.alive ? -1 : 1;
         if (a.elimOrder !== b.elimOrder) return b.elimOrder - a.elimOrder;
@@ -3985,13 +3457,7 @@
           me.score = totalScore;
         }
 
-        const crashPayload = {
-          type: 'CRASHED',
-          slot: mySlot,
-          distance: distInt,
-          gold: goldCount,
-          score: totalScore
-        };
+        const crashPayload = { type: 'CRASHED', slot: mySlot, distance: distInt, gold: goldCount, score: totalScore };
         crashAckReceived = false;
 
         publishPos(Number(carX.toFixed(3)), Number(carZ.toFixed(3)), 0, 0, false, distInt, goldCount, totalScore);
@@ -4140,72 +3606,27 @@
     document.addEventListener('touchmove', preventTouchDefault, { passive: false });
     document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
 
-    playBtn.addEventListener('click', () => {
-      sfx.unlock();
-      sfx.playClick();
-      enterLaunchState(true);
-    });
-
-    mpBtn.addEventListener('click', () => {
-      sfx.unlock();
-      sfx.playClick();
-      mpModeModal.classList.add('visible');
-    });
-
-    mpModeBackBtn.addEventListener('click', () => {
-      sfx.unlock();
-      sfx.playClick();
-      mpModeModal.classList.remove('visible');
-    });
-
-    mpFriendBtn.addEventListener('click', () => {
-      sfx.unlock();
-      sfx.playClick();
-      openLobbyModal();
-    });
-
-    lobbyBackBtn.addEventListener('click', () => {
-      sfx.unlock();
-      sfx.playClick();
-      cleanupMqtt(true);
-      mpLobbyModal.classList.remove('visible');
-      mpModeModal.classList.add('visible');
-    });
-
-    hostGameBtn.addEventListener('click', () => {
-      sfx.unlock();
-      sfx.playClick();
-      startHosting();
-    });
-
-    joinGameBtn.addEventListener('click', () => {
-      sfx.unlock();
-      sfx.playClick();
-      openJoinBrowser();
-    });
+    playBtn.addEventListener('click', () => { sfx.unlock(); sfx.playClick(); enterLaunchState(true); });
+    mpBtn.addEventListener('click', () => { sfx.unlock(); sfx.playClick(); mpModeModal.classList.add('visible'); });
+    mpModeBackBtn.addEventListener('click', () => { sfx.unlock(); sfx.playClick(); mpModeModal.classList.remove('visible'); });
+    mpFriendBtn.addEventListener('click', () => { sfx.unlock(); sfx.playClick(); openLobbyModal(); });
+    lobbyBackBtn.addEventListener('click', () => { sfx.unlock(); sfx.playClick(); cleanupMqtt(true); mpLobbyModal.classList.remove('visible'); mpModeModal.classList.add('visible'); });
+    hostGameBtn.addEventListener('click', () => { sfx.unlock(); sfx.playClick(); startHosting(); });
+    joinGameBtn.addEventListener('click', () => { sfx.unlock(); sfx.playClick(); openJoinBrowser(); });
 
     maxPlayersSeg.addEventListener('click', (e) => {
       const btn = e.target.closest('.seg-btn');
       if (!btn || btn.disabled) return;
       const val = parseInt(btn.dataset.val, 10);
       if (val >= roomPlayers.length && val !== hostMaxPlayers) {
-        sfx.unlock();
-        sfx.playClick();
-        hostMaxPlayers = val;
-        broadcastRoomState();
-        announceRoomNow();
+        sfx.unlock(); sfx.playClick(); hostMaxPlayers = val; broadcastRoomState(); announceRoomNow();
       }
     });
 
-    hostStartBtn.addEventListener('click', () => {
-      sfx.unlock();
-      sfx.playClick();
-      hostTriggerMatchStart();
-    });
+    hostStartBtn.addEventListener('click', () => { sfx.unlock(); sfx.playClick(); hostTriggerMatchStart(); });
 
     copyCodeBtn.addEventListener('click', async () => {
-      sfx.unlock();
-      sfx.playClick();
+      sfx.unlock(); sfx.playClick();
       const code = hostCodeDisplay.textContent;
       if (!code || code === '----') return;
       try {
@@ -4217,112 +3638,51 @@
       }
     });
 
-    hostCancelBtn.addEventListener('click', () => {
-      sfx.unlock();
-      sfx.playClick();
-      cleanupMqtt(true);
-      showLobbyChoiceView();
-    });
-
-    joinCancelBtn.addEventListener('click', () => {
-      sfx.unlock();
-      sfx.playClick();
-      cleanupMqtt(true);
-      showLobbyChoiceView();
-    });
-
-    waitLeaveBtn.addEventListener('click', () => {
-      sfx.unlock();
-      sfx.playClick();
-      cleanupMqtt(true);
-      showLobbyChoiceView();
-    });
-
-    joinCodeInput.addEventListener('input', () => {
-      joinCodeInput.value = joinCodeInput.value.toUpperCase().replace(/[^A-Z]/g, '');
-    });
-
-    connectBtn.addEventListener('click', () => {
-      sfx.unlock();
-      sfx.playClick();
-      startJoining();
-    });
+    hostCancelBtn.addEventListener('click', () => { sfx.unlock(); sfx.playClick(); cleanupMqtt(true); showLobbyChoiceView(); });
+    joinCancelBtn.addEventListener('click', () => { sfx.unlock(); sfx.playClick(); cleanupMqtt(true); showLobbyChoiceView(); });
+    waitLeaveBtn.addEventListener('click', () => { sfx.unlock(); sfx.playClick(); cleanupMqtt(true); showLobbyChoiceView(); });
+    joinCodeInput.addEventListener('input', () => { joinCodeInput.value = joinCodeInput.value.toUpperCase().replace(/[^A-Z]/g, ''); });
+    connectBtn.addEventListener('click', () => { sfx.unlock(); sfx.playClick(); startJoining(); });
 
     dcLobbyBtn.addEventListener('click', () => {
-      sfx.unlock();
-      sfx.playClick();
-      isMultiplayer = false;
-      setupWorldForStart();
-      hud.classList.add('hidden');
-      homeScreen.classList.remove('hidden');
-      openLobbyModal();
+      sfx.unlock(); sfx.playClick();
+      isMultiplayer = false; setupWorldForStart(); hud.classList.add('hidden'); homeScreen.classList.remove('hidden'); openLobbyModal();
     });
+    dcHomeBtn.addEventListener('click', () => { sfx.unlock(); sfx.playClick(); showHomeScreen(); });
 
-    dcHomeBtn.addEventListener('click', () => {
-      sfx.unlock();
-      sfx.playClick();
-      showHomeScreen();
-    });
-
-    specPrevBtn.addEventListener('click', () => {
-      sfx.unlock();
-      sfx.playClick();
-      if (gameState === STATE_SPECTATING) chooseNextSpectateTarget(-1);
-    });
-
-    specNextBtn.addEventListener('click', () => {
-      sfx.unlock();
-      sfx.playClick();
-      if (gameState === STATE_SPECTATING) chooseNextSpectateTarget(1);
-    });
+    specPrevBtn.addEventListener('click', () => { sfx.unlock(); sfx.playClick(); if (gameState === STATE_SPECTATING) chooseNextSpectateTarget(-1); });
+    specNextBtn.addEventListener('click', () => { sfx.unlock(); sfx.playClick(); if (gameState === STATE_SPECTATING) chooseNextSpectateTarget(1); });
 
     playAgainBtn.addEventListener('click', () => {
-      sfx.unlock();
-      sfx.playClick();
+      sfx.unlock(); sfx.playClick();
       if (isMultiplayer) {
         if (mqttClient && mqttClient.connected) {
           returnToSameRoomLobby();
         } else {
-          isMultiplayer = false;
-          setupWorldForStart();
-          gameOverOverlay.classList.remove('visible');
-          hud.classList.add('hidden');
-          homeScreen.classList.remove('hidden');
-          openLobbyModal();
+          isMultiplayer = false; setupWorldForStart(); gameOverOverlay.classList.remove('visible');
+          hud.classList.add('hidden'); homeScreen.classList.remove('hidden'); openLobbyModal();
         }
       } else {
         enterLaunchState(false);
       }
     });
 
-    homeBtn.addEventListener('click', () => {
-      sfx.unlock();
-      sfx.playClick();
-      showHomeScreen();
-    });
-
+    homeBtn.addEventListener('click', () => { sfx.unlock(); sfx.playClick(); showHomeScreen(); });
     window.addEventListener('beforeunload', () => cleanupMqtt(true));
 
     document.addEventListener('pointerdown', (e) => {
       if (isInteractiveControl(e.target)) return;
       sfx.unlock();
-
       if (gameState === STATE_LAUNCH && !autoLaunching) {
-        isPulling = true;
-        activeDragId = e.pointerId;
-        pullStartY = e.clientY;
-        pullStartTime = performance.now();
-        pullPower = 0.05;
-        powerFill.style.width = '5%';
+        isPulling = true; activeDragId = e.pointerId; pullStartY = e.clientY;
+        pullStartTime = performance.now(); pullPower = 0.05; powerFill.style.width = '5%';
       } else if (gameState === STATE_PLAYING) {
-        activeDragId = e.pointerId;
-        lastDragX = e.clientX;
+        activeDragId = e.pointerId; lastDragX = e.clientX;
       }
     });
 
     window.addEventListener('pointermove', (e) => {
       if (e.pointerId !== activeDragId) return;
-
       if (gameState === STATE_LAUNCH && isPulling) {
         const dy = Math.max(0, e.clientY - pullStartY);
         const maxDragPx = Math.min(170, window.innerHeight * 0.28);
@@ -4344,13 +3704,11 @@
     function handlePointerUp(e) {
       if (e.pointerId !== activeDragId) return;
       activeDragId = null;
-
       if (gameState === STATE_LAUNCH && isPulling) {
         isPulling = false;
         const elapsed = performance.now() - pullStartTime;
         if (pullPower < 0.22 && elapsed < 260) {
-          autoLaunching = true;
-          autoLaunchTimer = 0;
+          autoLaunching = true; autoLaunchTimer = 0;
         } else {
           launchCar(Math.max(0.35, pullPower));
         }
@@ -4361,29 +3719,17 @@
 
     window.addEventListener('keydown', (e) => {
       sfx.unlock();
-      if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
-        keys.left = true;
-        if (gameState === STATE_PLAYING) dismissSteerHint();
-      }
-      if (e.code === 'ArrowRight' || e.code === 'KeyD') {
-        keys.right = true;
-        if (gameState === STATE_PLAYING) dismissSteerHint();
-      }
+      if (e.code === 'ArrowLeft' || e.code === 'KeyA') { keys.left = true; if (gameState === STATE_PLAYING) dismissSteerHint(); }
+      if (e.code === 'ArrowRight' || e.code === 'KeyD') { keys.right = true; if (gameState === STATE_PLAYING) dismissSteerHint(); }
       if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'Enter') {
-        if (document.activeElement === joinCodeInput) {
-          if (e.code === 'Enter') startJoining();
-          return;
-        }
+        if (document.activeElement === joinCodeInput) { if (e.code === 'Enter') startJoining(); return; }
         if (document.activeElement === nameInput) return;
         if (gameState === STATE_MENU && !nameModal.classList.contains('visible') && !mpModeModal.classList.contains('visible') && !mpLobbyModal.classList.contains('visible')) {
-          sfx.playClick();
-          enterLaunchState(true);
+          sfx.playClick(); enterLaunchState(true);
         } else if (gameState === STATE_LAUNCH && !autoLaunching) {
-          autoLaunching = true;
-          autoLaunchTimer = 0;
+          autoLaunching = true; autoLaunchTimer = 0;
         } else if (gameState === STATE_GAMEOVER && !isMultiplayer) {
-          sfx.playClick();
-          enterLaunchState(false);
+          sfx.playClick(); enterLaunchState(false);
         }
       }
     });
@@ -4401,7 +3747,6 @@
         if (p.id === myPlayerId) continue;
         const gc = ghostPool[p.slot];
         if (!gc) continue;
-
         gc.root.visible = true;
 
         if (p.alive) {
@@ -4452,11 +3797,7 @@
         cameraFocusZ = 0;
         const orbitAngle = totalTime * 0.28;
         const radius = 8.4;
-        desiredCamPos.set(
-          Math.sin(orbitAngle) * radius,
-          3.9 + Math.sin(totalTime * 0.55) * 0.45,
-          Math.cos(orbitAngle) * radius - 0.5
-        );
+        desiredCamPos.set(Math.sin(orbitAngle) * radius, 3.9 + Math.sin(totalTime * 0.55) * 0.45, Math.cos(orbitAngle) * radius - 0.5);
         desiredCamLook.set(0, 0.75, -1.2);
         camPos.lerp(desiredCamPos, Math.min(1, dt * 4.5));
         camLook.lerp(desiredCamLook, Math.min(1, dt * 4.5));
@@ -4541,25 +3882,14 @@
           const distInt = Math.floor(distanceMeters);
           const scoreNow = distInt * 10 + goldCount * 50;
           const me = matchPlayers.get(myPlayerId);
-          if (me) {
-            me.x = carX;
-            me.z = carZ;
-            me.distance = distInt;
-            me.gold = goldCount;
-            me.score = scoreNow;
-          }
+          if (me) { me.x = carX; me.z = carZ; me.distance = distInt; me.gold = goldCount; me.score = scoreNow; }
 
           if (now - lastNetSendTime >= POS_SEND_INTERVAL_MS) {
             lastNetSendTime = now;
             publishPos(
-              Number(carX.toFixed(3)),
-              Number(carZ.toFixed(3)),
-              Number(roll.toFixed(3)),
-              Number(currentSpeedKmh.toFixed(2)),
-              true,
-              distInt,
-              goldCount,
-              scoreNow
+              Number(carX.toFixed(3)), Number(carZ.toFixed(3)),
+              Number(roll.toFixed(3)), Number(currentSpeedKmh.toFixed(2)),
+              true, distInt, goldCount, scoreNow
             );
           }
 
@@ -4605,11 +3935,8 @@
           }
         }
 
-        if (crashed) {
-          triggerGameOver();
-        } else {
-          updateHUD();
-        }
+        if (crashed) triggerGameOver();
+        else updateHUD();
 
         if (launchFovPunch > 0.01) launchFovPunch *= Math.max(0, 1 - dt * 4.5);
         else launchFovPunch = 0;
@@ -4636,9 +3963,8 @@
         updateAllGhostCars(dt);
 
         const targetPlayer = matchPlayers.get(spectateTargetId);
-        if (!targetPlayer || !targetPlayer.alive) {
-          chooseNextSpectateTarget(1);
-        }
+        if (!targetPlayer || !targetPlayer.alive) chooseNextSpectateTarget(1);
+
         const activeTarget = matchPlayers.get(spectateTargetId);
         if (activeTarget) {
           cameraFocusZ = activeTarget.ghostZ;
@@ -4648,8 +3974,7 @@
             const chunk = chunkPool[i];
             for (let j = 0; j < chunk.coins.length; j++) {
               const c = chunk.coins[j];
-              if (!c.active) continue;
-              c.group.rotation.y = totalTime * 3.8 + c.phase;
+              if (c.active) c.group.rotation.y = totalTime * 3.8 + c.phase;
             }
           }
 
@@ -4712,9 +4037,7 @@
     }
 
     showHomeScreen();
-    if (!playerName) {
-      openNameModal(true);
-    }
+    if (!playerName) openNameModal(true);
     requestAnimationFrame(animate);
   </script>
 </body>
