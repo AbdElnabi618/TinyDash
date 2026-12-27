@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Tiny Dash — Miniature Endless Drive</title>
-  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mqtt/dist/mqtt.min.js" defer></script>
   <style>
     :root {
       --cream: #fff7eb;
@@ -120,12 +120,12 @@
     /* Home Screen */
     #home-screen {
       position: fixed; inset: 0; z-index: 25; display: flex; flex-direction: column; justify-content: space-between; align-items: center;
-      padding: max(18px, env(safe-area-inset-top) + 10px) max(16px, env(safe-area-inset-right) + 6px) max(22px, env(safe-area-inset-bottom) + 14px) max(16px, env(safe-area-inset-left) + 6px);
+      padding: max(16px, env(safe-area-inset-top) + 8px) max(16px, env(safe-area-inset-right) + 6px) max(12px, env(safe-area-inset-bottom) + 8px) max(16px, env(safe-area-inset-left) + 6px);
       background: radial-gradient(circle at 50% 45%, rgba(255,247,235,0.04) 0%, rgba(253,235,211,0.24) 100%);
       pointer-events: auto; opacity: 1; visibility: visible; transition: opacity 0.35s ease, visibility 0.35s ease;
     }
     #home-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
-    .home-top { display: flex; flex-direction: column; align-items: center; gap: 9px; margin-top: min(1.5vh, 12px); }
+    .home-top { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: min(1.2vh, 10px); }
     .logo-card { text-align: center; background: var(--glass); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); padding: 11px 26px; border-radius: 26px; border: 2.5px solid rgba(255,255,255,0.85); box-shadow: 0 14px 32px rgba(74,46,28,0.16); animation: titleFloat 3.4s ease-in-out infinite; }
     @keyframes titleFloat { 0%, 100% { transform: translateY(0px) rotate(-0.6deg); } 50% { transform: translateY(-5px) rotate(0.6deg); } }
     .logo-title { margin: 0; font-size: clamp(30px, 7.5vw, 50px); font-weight: 900; line-height: 1; letter-spacing: -0.03em; color: var(--coral); text-shadow: 0 3px 0 #fff, 0 6px 14px rgba(217,74,56,0.22); }
@@ -137,6 +137,7 @@
     .name-badge-btn { cursor: pointer; font-family: inherit; transition: transform 0.1s ease; }
     .name-badge-btn:active { transform: scale(0.95); }
 
+    .home-footer { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; }
     .home-bottom-area { display: flex; flex-direction: column; align-items: center; gap: 11px; width: 100%; max-width: 320px; }
     .top3-card { width: 100%; background: var(--glass); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 2px solid rgba(255,255,255,0.85); border-radius: 22px; padding: 9px 12px; box-shadow: 0 10px 26px rgba(74,46,28,0.14); }
     .top3-header { display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 900; color: var(--ink-soft); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px; padding: 0 2px; }
@@ -151,7 +152,7 @@
     .top3-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 155px; }
     .top3-score { font-variant-numeric: tabular-nums; color: var(--coral-dark); flex-shrink: 0; }
 
-    .home-btns-col { display: flex; flex-direction: column; gap: 11px; width: 100%; }
+    .home-btns-col { display: flex; flex-direction: column; gap: 10px; width: 100%; }
     .play-btn { width: 100%; border: 3px solid rgba(255,255,255,0.92); border-radius: 24px; background: linear-gradient(180deg, #ff7e6a 0%, #ff5a43 100%); color: #fff; font-family: inherit; font-size: clamp(20px, 5vw, 24px); font-weight: 900; letter-spacing: 0.06em; padding: 14px 28px; cursor: pointer; animation: playIdle 2.1s ease-in-out infinite; }
     @keyframes playIdle {
       0%, 100% { transform: translateY(0) scale(1); box-shadow: 0 7px 0 var(--coral-dark), 0 14px 28px rgba(255,90,67,0.38), 0 0 18px rgba(255,126,106,0.35); }
@@ -160,6 +161,20 @@
     .play-btn:active { animation: none; transform: translateY(4px) scale(0.98); box-shadow: 0 2px 0 var(--coral-dark), 0 6px 14px rgba(255,90,67,0.3); }
     .mp-home-btn { width: 100%; border: 2.5px solid rgba(255,255,255,0.9); border-radius: 21px; background: linear-gradient(180deg, #43d9cb 0%, #24b4a7 100%); color: #fff; font-family: inherit; font-size: clamp(15.5px, 4vw, 17.5px); font-weight: 900; letter-spacing: 0.05em; padding: 12px 22px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 9px; box-shadow: 0 6px 0 var(--teal-dark), 0 12px 24px rgba(36,180,167,0.32); }
     .mp-home-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--teal-dark), 0 5px 12px rgba(36,180,167,0.25); }
+
+    /* Subtle Bottom Version Label */
+    .app-version-label {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: rgba(61, 44, 36, 0.58);
+      background: rgba(255, 248, 238, 0.55);
+      border: 1.5px solid rgba(255, 255, 255, 0.65);
+      border-radius: 999px;
+      padding: 3px 11px;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
 
     /* Modals & Overlays */
     .modal-backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(61,44,36,0.38); backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px); display: flex; align-items: center; justify-content: center; padding: 16px; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.22s ease, visibility 0.22s ease; }
@@ -302,18 +317,20 @@
       .stat-lbl { font-size: 7.5px; }
     }
     @media (max-height: 540px) {
-      #home-screen { padding-top: max(8px, env(safe-area-inset-top)); padding-bottom: max(12px, env(safe-area-inset-bottom) + 6px); }
+      #home-screen { padding-top: max(8px, env(safe-area-inset-top)); padding-bottom: max(8px, env(safe-area-inset-bottom) + 4px); }
       .home-top { margin-top: 0; gap: 5px; }
       .logo-card { padding: 6px 18px; border-radius: 18px; }
       .logo-title { font-size: clamp(22px, 5vw, 32px); }
       .logo-sub { font-size: 9.5px; margin-top: 2px; }
       .glass-badge { padding: 4px 10px; font-size: 11px; }
+      .home-footer { gap: 5px; }
       .home-bottom-area { flex-direction: row; align-items: stretch; max-width: 560px; gap: 10px; }
       .top3-card { flex: 1.15; padding: 7px 10px; border-radius: 18px; }
       .top3-header { margin-bottom: 4px; font-size: 10px; }
       .top3-row { padding: 3px 8px; font-size: 11.5px; }
       .home-btns-col { flex: 1; justify-content: center; gap: 8px; }
       .play-btn, .mp-home-btn { padding: 10px 14px; font-size: 15.5px; }
+      .app-version-label { font-size: 10px; padding: 2px 9px; }
       #launch-ui { padding-bottom: 58px; }
       .launch-prompt { padding: 9px 18px; gap: 5px; }
       .modal-card { padding: 14px 16px; }
@@ -428,18 +445,21 @@
         </div>
       </div>
 
-      <div class="home-bottom-area">
-        <div class="top3-card">
-          <div class="top3-header">
-            <span>🏆 TOP 3 GLOBAL</span>
-            <span class="top3-sync-pill"><span class="top3-sync-dot" id="top3-sync-dot"></span><span id="top3-sync-lbl">LOCAL</span></span>
+      <div class="home-footer">
+        <div class="home-bottom-area">
+          <div class="top3-card">
+            <div class="top3-header">
+              <span>🏆 TOP 3 GLOBAL</span>
+              <span class="top3-sync-pill"><span class="top3-sync-dot" id="top3-sync-dot"></span><span id="top3-sync-lbl">LOCAL</span></span>
+            </div>
+            <div class="top3-rows" id="top3-rows"></div>
           </div>
-          <div class="top3-rows" id="top3-rows"></div>
+          <div class="home-btns-col">
+            <button class="play-btn" id="play-btn">PLAY</button>
+            <button class="mp-home-btn" id="mp-btn">👥 MULTIPLAYER</button>
+          </div>
         </div>
-        <div class="home-btns-col">
-          <button class="play-btn" id="play-btn">PLAY</button>
-          <button class="mp-home-btn" id="mp-btn">👥 MULTIPLAYER</button>
-        </div>
+        <div class="app-version-label" id="app-version">v1.0.0</div>
       </div>
     </div>
 
@@ -569,13 +589,15 @@
   <script type="importmap">
     {
       "imports": {
-                "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js"
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js"
       }
     }
   </script>
 
   <script type="module">
     import * as THREE from 'three';
+
+    const APP_VERSION = 'v1.0.0';
 
     const BEST_SCORE_KEY = 'tiny_dash_best_score_v1';
     const TOTAL_GOLD_KEY = 'tiny_dash_total_gold_v1';
@@ -611,7 +633,10 @@
     const CHUNK_LEN = 24, NUM_CHUNKS = 8, MAX_COINS_PER_CHUNK = 12, MAX_OBS_PER_CHUNK = 4;
 
     const myPlayerId = 'td_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+    let gameState = STATE_MENU; // Declared BEFORE updateCameraProjection() to prevent TDZ ReferenceError
 
+    function safeLsGet(k, fallback = '') { try { const v = localStorage.getItem(k); return v !== null ? v : fallback; } catch (e) { return fallback; } }
+    function safeLsSet(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) {} }
     function mulberry32(seed) {
       let a = seed >>> 0;
       return function () {
@@ -621,14 +646,7 @@
         return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
       };
     }
-
-    function generateRoomCode() {
-      const letters = 'ABCDEFGHJKMNPQRSTUVWXYZ';
-      let code = '';
-      for (let i = 0; i < 4; i++) code += letters[Math.floor(Math.random() * letters.length)];
-      return code;
-    }
-
+    function generateRoomCode() { const letters = 'ABCDEFGHJKMNPQRSTUVWXYZ'; let code = ''; for (let i = 0; i < 4; i++) code += letters[Math.floor(Math.random() * letters.length)]; return code; }
     function sanitizeName(raw) { return String(raw || '').replace(/[^\w\s\-]/g, '').trim().slice(0, 12).toUpperCase(); }
 
     // DOM Elements
@@ -644,7 +662,7 @@
     const specPrevBtn = document.getElementById('spec-prev-btn'), specNextBtn = document.getElementById('spec-next-btn'), specColorDot = document.getElementById('spec-color-dot'), specNameEl = document.getElementById('spec-name');
     const homeScreen = document.getElementById('home-screen'), editNameBtn = document.getElementById('edit-name-btn'), homeName = document.getElementById('home-name'), homeBest = document.getElementById('home-best'), homeGold = document.getElementById('home-gold');
     const top3RowsEl = document.getElementById('top3-rows'), top3SyncDot = document.getElementById('top3-sync-dot'), top3SyncLbl = document.getElementById('top3-sync-lbl');
-    const playBtn = document.getElementById('play-btn'), mpBtn = document.getElementById('mp-btn');
+    const playBtn = document.getElementById('play-btn'), mpBtn = document.getElementById('mp-btn'), appVersionEl = document.getElementById('app-version');
     const nameModal = document.getElementById('name-modal'), nameModalTitle = document.getElementById('name-modal-title'), nameInput = document.getElementById('name-input'), nameStatus = document.getElementById('name-status'), saveNameBtn = document.getElementById('save-name-btn'), cancelNameBtn = document.getElementById('cancel-name-btn');
     const mpModeModal = document.getElementById('mp-mode-modal'), mpFriendBtn = document.getElementById('mp-friend-btn'), mpModeBackBtn = document.getElementById('mp-mode-back-btn');
     const mpLobbyModal = document.getElementById('mp-lobby-modal'), lobbyChoiceView = document.getElementById('lobby-choice-view'), lobbyHostView = document.getElementById('lobby-host-view'), lobbyJoinView = document.getElementById('lobby-join-view'), lobbyWaitView = document.getElementById('lobby-wait-view');
@@ -658,6 +676,8 @@
     const launchUI = document.getElementById('launch-ui'), powerFill = document.getElementById('power-fill'), steerHint = document.getElementById('steer-hint');
     const gameOverOverlay = document.getElementById('gameover-overlay'), goBadge = document.getElementById('go-badge'), top3RecordBadge = document.getElementById('top3-record-badge'), goFriendStatus = document.getElementById('go-friend-status'), soloStatsWrap = document.getElementById('solo-stats-wrap'), standingsList = document.getElementById('standings-list');
     const goScore = document.getElementById('go-score'), goDist = document.getElementById('go-dist'), goGold = document.getElementById('go-gold'), goSpeed = document.getElementById('go-speed'), goBest = document.getElementById('go-best'), homeBtn = document.getElementById('home-btn'), playAgainBtn = document.getElementById('play-again-btn');
+
+    appVersionEl.textContent = APP_VERSION;
 
     // Fullscreen API
     const rootEl = document.documentElement;
@@ -691,7 +711,7 @@
 
     // Web Audio SFX
     class SoundEngine {
-      constructor() { this.ctx = null; this.muted = localStorage.getItem(MUTE_KEY) === 'true'; this.coinCombo = 0; this.lastCoinTime = 0; this.lastTickTime = 0; this.syncMuteUI(); }
+      constructor() { this.ctx = null; this.muted = safeLsGet(MUTE_KEY) === 'true'; this.coinCombo = 0; this.lastCoinTime = 0; this.lastTickTime = 0; this.syncMuteUI(); }
       syncMuteUI() { muteBtn.textContent = this.muted ? '🔇' : '🔊'; }
       unlock() {
         try {
@@ -699,7 +719,7 @@
           if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
         } catch (e) {}
       }
-      toggleMute() { this.muted = !this.muted; localStorage.setItem(MUTE_KEY, String(this.muted)); this.syncMuteUI(); if (!this.muted) this.unlock(); }
+      toggleMute() { this.muted = !this.muted; safeLsSet(MUTE_KEY, this.muted); this.syncMuteUI(); if (!this.muted) this.unlock(); }
       playClick() {
         if (this.muted || !this.ctx) return;
         const now = this.ctx.currentTime, osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
@@ -937,7 +957,6 @@
       eraserRubber: new THREE.BoxGeometry(1.85, 0.72, 1.05), eraserSleeve: new THREE.BoxGeometry(1.22, 0.76, 1.09),
       blockCube: new THREE.BoxGeometry(1.75, 1.75, 1.75), sodaCan: new THREE.CylinderGeometry(0.74, 0.74, 2.25, 14),
       sodaTop: new THREE.CylinderGeometry(0.68, 0.74, 0.14, 14), sodaBot: new THREE.CylinderGeometry(0.74, 0.68, 0.1, 14),
-      // 1-Lane Scaled Pencil Geometries (exact total width = 2.40 units: [-1.20, +1.20])
       pencilShaft: (() => { const g = new THREE.CylinderGeometry(0.28, 0.28, 1.50, 6); g.rotateZ(Math.PI / 2); return g; })(),
       pencilCone: (() => { const g = new THREE.ConeGeometry(0.28, 0.36, 6); g.rotateZ(-Math.PI / 2); return g; })(),
       pencilLead: (() => { const g = new THREE.ConeGeometry(0.10, 0.14, 6); g.rotateZ(-Math.PI / 2); return g; })(),
@@ -1100,7 +1119,7 @@
     }
     function clearSkids() { for (let i = 0; i < SKID_POOL_SIZE; i++) { skids[i].active = false; skids[i].mL.visible = false; skids[i].mR.visible = false; } lastSkidSpawnZ = 0; }
 
-    // Obstacles (1-Lane Pencil with Full Accurate Bounding Box) & Chunks
+    // Obstacles (1-Lane Pencil with Full Accurate Hitbox) & Chunks
     function createObstacleMesh(type) {
       const g = new THREE.Group();
       if (type === 'eraser') {
@@ -1121,19 +1140,13 @@
         const botRim = new THREE.Mesh(GEO.sodaBot, MAT.sodaRim); botRim.position.y = 0.05;
         g.add(can, topRim, botRim); return { group: g, type, halfW: 0.68, halfD: 0.68 };
       }
-      // 1-lane Pencil: spans exact [-1.20, +1.20] (total width 2.40 units = 1 lane)
       const shaft = new THREE.Mesh(GEO.pencilShaft, Math.random() < 0.5 ? MAT.pencilYellow : MAT.pencilMint);
-      shaft.position.set(-0.05, 0.28, 0); shaft.castShadow = true; shaft.receiveShadow = true; // [-0.80, +0.70]
-      const woodCone = new THREE.Mesh(GEO.pencilCone, MAT.pencilWood);
-      woodCone.position.set(0.88, 0.28, 0); woodCone.castShadow = true; // [+0.70, +1.06]
-      const lead = new THREE.Mesh(GEO.pencilLead, MAT.pencilLead);
-      lead.position.set(1.13, 0.28, 0); // [+1.06, +1.20]
-      const ferrule = new THREE.Mesh(GEO.pencilFerrule, MAT.pencilFerrule);
-      ferrule.position.set(-0.90, 0.28, 0); // [-1.00, -0.80]
-      const pEraser = new THREE.Mesh(GEO.pencilEraser, MAT.eraserPink);
-      pEraser.position.set(-1.10, 0.28, 0); // [-1.20, -1.00]
+      shaft.position.set(-0.05, 0.28, 0); shaft.castShadow = true; shaft.receiveShadow = true;
+      const woodCone = new THREE.Mesh(GEO.pencilCone, MAT.pencilWood); woodCone.position.set(0.88, 0.28, 0); woodCone.castShadow = true;
+      const lead = new THREE.Mesh(GEO.pencilLead, MAT.pencilLead); lead.position.set(1.13, 0.28, 0);
+      const ferrule = new THREE.Mesh(GEO.pencilFerrule, MAT.pencilFerrule); ferrule.position.set(-0.90, 0.28, 0);
+      const pEraser = new THREE.Mesh(GEO.pencilEraser, MAT.eraserPink); pEraser.position.set(-1.10, 0.28, 0);
       g.add(shaft, woodCone, lead, ferrule, pEraser);
-      // Full exact hitbox matching the entire visual pencil mesh (body + sharpened tip + eraser end)
       return { group: g, type: 'pencil', halfW: 1.20, halfD: 0.29 };
     }
 
@@ -1237,7 +1250,6 @@
           const laneIdx = blockedLanes[k];
           const obs = chunk.obstacles[(obsStartOffset + obsIdx++) % chunk.obstacles.length];
           obs.active = true;
-          // All obstacles (including 1-lane Pencil) stay centered inside their 1 lane
           let lx = LANE_X[laneIdx] + (rand() - 0.5) * 0.25;
           if (obs.type === 'pencil') {
             lx = THREE.MathUtils.clamp(lx, -PLAYABLE_HALF_W + obs.halfW, PLAYABLE_HALF_W - obs.halfW);
@@ -1323,11 +1335,10 @@
       carLampLight.position.set(lampX, 1.45, lampZ - 5.2);
     }
 
-    // Game State
-    let gameState = STATE_MENU;
-    let bestScore = parseInt(localStorage.getItem(BEST_SCORE_KEY) || '0', 10) || 0;
-    let totalGold = parseInt(localStorage.getItem(TOTAL_GOLD_KEY) || '0', 10) || 0;
-    let playerName = sanitizeName(localStorage.getItem(PLAYER_NAME_KEY) || '');
+    // Game State Variables
+    let bestScore = parseInt(safeLsGet(BEST_SCORE_KEY, '0'), 10) || 0;
+    let totalGold = parseInt(safeLsGet(TOTAL_GOLD_KEY, '0'), 10) || 0;
+    let playerName = sanitizeName(safeLsGet(PLAYER_NAME_KEY, ''));
     let hasDismissedSteerHint = false;
 
     let carX = 0, targetX = 0, prevCarX = 0, visualSteerVel = 0, carZ = 0;
@@ -1342,7 +1353,6 @@
     const openRoomsMap = new Map();
 
     let lbClient = null, lbConnected = false, top3List = [], pendingLeaderboardPublish = false, pendingPingReplyTimerId = null, lastPingRequestSentAt = 0;
-
     const camPos = new THREE.Vector3(6.5, 4.2, 7.2), camLook = new THREE.Vector3(0, 0.7, -1.5), desiredCamPos = new THREE.Vector3(), desiredCamLook = new THREE.Vector3();
     const keys = { left: false, right: false };
     let activeDragId = null, lastDragX = 0, pullStartY = 0, pullStartTime = 0;
@@ -1384,17 +1394,17 @@
 
     function loadAndCleanLocalLeaderboard() {
       try {
-        const raw = localStorage.getItem(TOP3_STORAGE_KEY);
+        const raw = safeLsGet(TOP3_STORAGE_KEY, '');
         if (!raw) return [];
         const rawSanitized = sanitizeTop3Entries(JSON.parse(raw)), cleaned = mergeTop3(rawSanitized, []);
-        if (!top3ListsEqual(rawSanitized, cleaned)) { localStorage.setItem(TOP3_STORAGE_KEY, JSON.stringify(cleaned)); if (cleaned.length > 0) pendingLeaderboardPublish = true; }
+        if (!top3ListsEqual(rawSanitized, cleaned)) { safeLsSet(TOP3_STORAGE_KEY, JSON.stringify(cleaned)); if (cleaned.length > 0) pendingLeaderboardPublish = true; }
         return cleaned;
       } catch (e) { return []; }
     }
 
     function saveLocalLeaderboard(list) {
       top3List = mergeTop3(list, []);
-      try { localStorage.setItem(TOP3_STORAGE_KEY, JSON.stringify(top3List)); } catch (e) {}
+      safeLsSet(TOP3_STORAGE_KEY, JSON.stringify(top3List));
       renderTop3Leaderboard();
     }
 
@@ -1519,7 +1529,7 @@
       sfx.unlock(); sfx.playClick();
       const cleaned = sanitizeName(nameInput.value);
       if (!cleaned) { nameStatus.textContent = 'Please enter at least 1 letter or number.'; nameStatus.className = 'lobby-status error'; nameStatus.style.display = 'flex'; return; }
-      playerName = cleaned; localStorage.setItem(PLAYER_NAME_KEY, playerName); updateHomeBadges(); nameModal.classList.remove('visible');
+      playerName = cleaned; safeLsSet(PLAYER_NAME_KEY, playerName); updateHomeBadges(); nameModal.classList.remove('visible');
     });
     cancelNameBtn.addEventListener('click', () => { sfx.unlock(); sfx.playClick(); nameModal.classList.remove('visible'); });
     editNameBtn.addEventListener('click', () => { sfx.unlock(); sfx.playClick(); openNameModal(false); });
@@ -1716,7 +1726,7 @@
         setConnStatusDot('connected'); handleMqttMessage(data);
       });
       client.on('error', () => { if (!hasConnectedOnce) { clearTimeout(initialGuard); failInitialAndTryNext('Relay connection error.'); } else setConnStatusDot('reconnecting'); });
-      client.on('close', () => { if (mpIntentionalClose || mqttClient !== client) return; if (!hasConnectedOnce) { clearTimeout(initialGuard); failInitialAndTryNext('Relay connection closed.'); } else setConnStatusDot('reconnecting'); });
+      client.on('close', () => { if (!mpIntentionalClose && mqttClient === client) { if (!hasConnectedOnce) { clearTimeout(initialGuard); failInitialAndTryNext('Relay connection closed.'); } else setConnStatusDot('reconnecting'); } });
     }
 
     function handleLobbyAnnouncement(data) {
@@ -1967,10 +1977,10 @@
       ranked.forEach((p, i) => { p.rank = i + 1; });
 
       const winner = ranked[0], totalPot = ranked.reduce((sum, p) => sum + (p.gold || 0), 0), localWon = winner && winner.id === myPlayerId;
-      if (localWon) { sfx.playWin(); spawnParticles(carX, 0.85, carZ - 1.0, 24, MAT.sparkle, 1.25); totalGold += totalPot; localStorage.setItem(TOTAL_GOLD_KEY, String(totalGold)); }
+      if (localWon) { sfx.playWin(); spawnParticles(carX, 0.85, carZ - 1.0, 24, MAT.sparkle, 1.25); totalGold += totalPot; safeLsSet(TOTAL_GOLD_KEY, totalGold); }
 
       const me = matchPlayers.get(myPlayerId), myFinalScore = me ? (me.score || 0) : 0;
-      if (myFinalScore > bestScore) { bestScore = myFinalScore; localStorage.setItem(BEST_SCORE_KEY, String(bestScore)); }
+      if (myFinalScore > bestScore) { bestScore = myFinalScore; safeLsSet(BEST_SCORE_KEY, bestScore); }
       const isNewTop3 = submitScoreToLeaderboard(playerName, myFinalScore);
       updateHomeBadges();
 
@@ -1997,17 +2007,12 @@
       });
 
       playAgainBtn.disabled = false; playAgainBtn.textContent = 'PLAY AGAIN';
-      // Instant Final Standings display
       gameOverOverlay.classList.add('visible');
     }
 
     function triggerGameOver() {
-      // Immediate screen shake & car-colored debris burst simultaneously with instant UI
-      shakeTimer = 0.42;
-      crashBounceY = 0.68;
-      crashSpinY = (Math.random() < 0.5 ? 1 : -1) * 0.45;
+      shakeTimer = 0.42; crashBounceY = 0.68; crashSpinY = (Math.random() < 0.5 ? 1 : -1) * 0.45;
       speedLinesEl.style.opacity = '0';
-
       sfx.playCrash();
       spawnParticles(carX, 0.58, carZ - 0.5, 9, MAT.carDebris, 1.45);
       spawnParticles(carX, 0.62, carZ - 0.5, 4, MAT.carStripe, 1.35);
@@ -2035,7 +2040,6 @@
 
         markPlayerEliminated(myPlayerId, crashPayload);
 
-        // Instant Eliminated banner + Spectator Mode when 2+ survivors remain
         const remainingAlive = getAliveMatchPlayers();
         if (!mpMatchEnded && remainingAlive.length >= 2) {
           gameState = STATE_SPECTATING;
@@ -2047,15 +2051,14 @@
         return;
       }
 
-      // Single-player Instant Game Over Overlay (zero delay)
       gameState = STATE_GAMEOVER;
       updatePauseButtonVisibility();
       activeDragId = null; tapCandidateId = null; steerHint.classList.remove('visible');
 
       const distInt = Math.floor(distanceMeters), totalScore = distInt * 10 + goldCount * 50;
       const isNewBest = totalScore > bestScore;
-      if (isNewBest) { bestScore = totalScore; localStorage.setItem(BEST_SCORE_KEY, String(bestScore)); }
-      totalGold += goldCount; localStorage.setItem(TOTAL_GOLD_KEY, String(totalGold));
+      if (isNewBest) { bestScore = totalScore; safeLsSet(BEST_SCORE_KEY, bestScore); }
+      totalGold += goldCount; safeLsSet(TOTAL_GOLD_KEY, totalGold);
 
       const isNewTop3 = submitScoreToLeaderboard(playerName, totalScore);
       updateHomeBadges();
@@ -2244,7 +2247,7 @@
       }
     }
 
-    // Main Game Loop (Zero hit-stop, instant Game Over response)
+    // Main Game Loop
     let lastTime = performance.now(), totalTime = 0, cameraFocusZ = 0;
 
     function animate(now) {
