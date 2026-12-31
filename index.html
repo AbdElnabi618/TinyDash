@@ -93,6 +93,8 @@
     .mp-hud-badge.visible { display: flex; }
     .mp-alive-pill { background: rgba(217,252,248,0.92); border-color: rgba(46,196,182,0.65); }
     .mp-pot-pill { background: rgba(255,245,209,0.94); border-color: rgba(245,180,0,0.55); }
+    .mp-shield-pill { display: none; background: rgba(224,242,254,0.94); border-color: rgba(14,165,233,0.75); }
+    .mp-shield-pill.visible { display: flex; }
     .conn-dot { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #fff; background: #22c55e; box-shadow: 0 0 6px rgba(34,197,94,0.7); flex-shrink: 0; }
     .conn-dot.reconnecting { background: #f59e0b; box-shadow: 0 0 6px rgba(245,158,11,0.8); }
     .conn-dot.disconnected { background: #ef4444; box-shadow: 0 0 6px rgba(239,68,68,0.8); }
@@ -251,8 +253,7 @@
     .countdown-sub { background: var(--cream-soft); padding: 6px 18px; border-radius: 999px; border: 2px solid #fff; font-size: 13px; font-weight: 900; color: var(--ink); letter-spacing: 0.08em; text-transform: uppercase; box-shadow: var(--shadow); }
     @keyframes countPop { 0% { transform: scale(0.45); opacity: 0; } 40% { transform: scale(1.16); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
 
-    #boost-toast { position: fixed; top: 20%; left: 50%; transform: translate(-50%,-50%) scale(0.5); background: linear-gradient(135deg, #ff7e5f, #feb47b); color: #fff; font-size: clamp(22px, 5vw, 32px); font-weight: 900; padding: 10px 24px; border-radius: 999px; border: 3px solid #fff; box-shadow: 0 12px 30px rgba(255,107,87,0.45); opacity: 0; pointer-events: none; z-index: 20; letter-spacing: 0.03em; white-space: nowrap; }
-    #boost-toast.show { animation: boostPop 1.15s cubic-bezier(0.22,1,0.36,1) forwards; }
+    #boost-toast { display: none !important; }
 
     /* Garage / Shop Modal */
     .garage-car-row { background: #fff; border-radius: 16px; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; border: 2px solid rgba(61,44,36,0.08); box-shadow: 0 3px 8px rgba(74,46,28,0.05); }
@@ -413,6 +414,13 @@
         <div class="stat-col">
           <span class="stat-val" id="hud-pot">0</span>
           <span class="stat-lbl">Pot</span>
+        </div>
+      </div>
+
+      <div class="pill mp-hud-badge mp-shield-pill" id="mp-shield-pill">
+        <div class="stat-col">
+          <span class="stat-val" id="hud-shield" style="color: #0284c7;">SHIELD</span>
+          <span class="stat-lbl">Active</span>
         </div>
       </div>
     </div>
@@ -889,6 +897,45 @@
       if (plankLines) { ctx.globalAlpha = 0.16; ctx.fillStyle = '#6b4226'; ctx.fillRect(62, 0, 2, 256); ctx.fillRect(192, 0, 2, 256); ctx.fillRect(0, 128, 256, 2); }
       const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping; return tex;
     }
+    function createWoodenCrateTexture() {
+      const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#b45309'; ctx.fillRect(0, 0, 256, 256);
+      ctx.fillStyle = '#78350f';
+      for (let i = 0; i < 28; i++) {
+        const y = i * 9;
+        ctx.globalAlpha = 0.12 + (i % 2) * 0.08;
+        ctx.fillRect(0, y, 256, 3);
+      }
+      ctx.globalAlpha = 0.4;
+      ctx.fillStyle = '#451a03';
+      ctx.fillRect(0, 126, 256, 4);
+
+      ctx.globalAlpha = 1.0;
+      ctx.fillStyle = '#451a03';
+      ctx.fillRect(0, 0, 256, 16);
+      ctx.fillRect(0, 240, 256, 16);
+      ctx.fillRect(0, 0, 16, 256);
+      ctx.fillRect(240, 0, 16, 256);
+
+      ctx.lineWidth = 14;
+      ctx.strokeStyle = '#451a03';
+      ctx.beginPath();
+      ctx.moveTo(16, 16); ctx.lineTo(240, 240);
+      ctx.moveTo(240, 16); ctx.lineTo(16, 240);
+      ctx.stroke();
+
+      ctx.fillStyle = '#d1d5db';
+      const nails = [[24,24], [232,24], [24,232], [232,232]];
+      nails.forEach(([nx, ny]) => {
+        ctx.beginPath(); ctx.arc(nx, ny, 4, 0, Math.PI * 2); ctx.fill();
+      });
+
+      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+    const woodenCrateTex = createWoodenCrateTexture();
+    const crateMat = new THREE.MeshStandardMaterial({ map: woodenCrateTex, roughness: 0.75, metalness: 0.05 });
     function createBlockTexture(letter, bgColor, fgColor) {
       const c = document.createElement('canvas'); c.width = 128; c.height = 128;
       const ctx = c.getContext('2d'); ctx.fillStyle = bgColor; ctx.fillRect(0, 0, 128, 128);
@@ -1255,7 +1302,16 @@
         cGroup.visible = false; group.add(cGroup);
         coins.push({ group: cGroup, active: false, localX: 0, localZ: 0, phase: i * 0.5 });
       }
-      return { index, group, zStart: 0, zEnd: -CHUNK_LEN, obstacles, coins };
+      const mysteryCrates = [];
+      const crateGeo = new THREE.BoxGeometry(1.5, 1.1, 1.5);
+      for (let i = 0; i < 3; i++) {
+        const cMesh = new THREE.Mesh(crateGeo, crateMat);
+        cMesh.castShadow = true; cMesh.receiveShadow = true;
+        const cGroup = new THREE.Group(); cGroup.add(cMesh);
+        cGroup.visible = false; group.add(cGroup);
+        mysteryCrates.push({ group: cGroup, active: false, localX: LANE_X[i], localZ: -12, reward: 'empty' });
+      }
+      return { index, group, zStart: 0, zEnd: -CHUNK_LEN, obstacles, coins, mysteryCrates, hasMysteryRow: false };
     }
     for (let i = 0; i < NUM_CHUNKS; i++) chunkPool.push(createChunk(i));
 
@@ -1265,8 +1321,66 @@
       const rand = mulberry32((trackSeed ^ Math.imul(chunkSeq + 1, 2654435761)) >>> 0);
       chunk.obstacles.forEach((o) => { o.active = false; o.group.visible = false; });
       chunk.coins.forEach((c) => { c.active = false; c.group.visible = false; });
+      chunk.mysteryCrates.forEach((mc) => { mc.active = false; mc.group.visible = false; });
+      chunk.hasMysteryRow = false;
 
-      if (isSafeRunway) {
+      const chunkDist = Math.abs(chunk.zStart);
+      const CRATE_BUFFER_Z = 20 * 2.016;
+
+      if (!spawnedCrateRowThisRun && currentSpeedKmh >= 50 && chunkSeq > 2 && !isSafeRunway && rand() < 0.08) {
+        spawnedCrateRowThisRun = true;
+        lastMysteryRowDist = chunkDist;
+        chunk.hasMysteryRow = true;
+        const rowZ = chunk.zStart - 12;
+        if (!activeMysteryRowZs.includes(rowZ)) activeMysteryRowZs.push(rowZ);
+
+        for (let ci = 0; ci < chunkPool.length; ci++) {
+          const cObj = chunkPool[ci];
+          cObj.obstacles.forEach((o) => {
+            if (!o.active) return;
+            const wZ = cObj.zStart + o.localZ;
+            if (Math.abs(wZ - rowZ) <= CRATE_BUFFER_Z) {
+              o.active = false; o.group.visible = false;
+            }
+          });
+        }
+
+        let rewards = ['gold', 'empty'];
+        if (!hasShield && !usedShieldThisRun) {
+          rewards.push('shield');
+        } else {
+          rewards.push(rand() < 0.5 ? 'gold' : 'empty');
+        }
+        for (let i = rewards.length - 1; i > 0; i--) {
+          const j = Math.floor(rand() * (i + 1));
+          [rewards[i], rewards[j]] = [rewards[j], rewards[i]];
+        }
+
+        for (let i = 0; i < 3; i++) {
+          const mc = chunk.mysteryCrates[i];
+          mc.active = true;
+          mc.reward = rewards[i];
+          mc.localX = LANE_X[i];
+          mc.localZ = -12;
+          mc.group.position.set(mc.localX, 0.55, mc.localZ);
+          mc.group.visible = true;
+        }
+        return;
+      }
+
+      const rem = chunkDist % 1000;
+      const isTransitionSafe = (rem < 28 || rem > 972);
+
+      let nearMysteryRow = false;
+      for (let i = 0; i < activeMysteryRowZs.length; i++) {
+        const rz = activeMysteryRowZs[i];
+        if (rz <= chunk.zStart + CRATE_BUFFER_Z && rz >= chunk.zEnd - CRATE_BUFFER_Z) {
+          nearMysteryRow = true;
+          break;
+        }
+      }
+
+      if (isSafeRunway || isTransitionSafe || nearMysteryRow) {
         for (let i = 0; i < 4; i++) {
           const coin = chunk.coins[i]; coin.active = true; coin.localX = 0; coin.localZ = -10 - i * 3.0;
           coin.group.position.set(coin.localX, 0.58, coin.localZ); coin.group.visible = true;
@@ -1280,6 +1394,17 @@
       let obsIdx = 0; const safeLanePerRow = []; const obsStartOffset = Math.floor(rand() * chunk.obstacles.length);
 
       rowZs.forEach((rz) => {
+        const worldRz = chunk.zStart + rz;
+        let inBuffer = false;
+        for (let i = 0; i < activeMysteryRowZs.length; i++) {
+          const crateRowZ = activeMysteryRowZs[i];
+          if (Math.abs(worldRz - crateRowZ) <= CRATE_BUFFER_Z) {
+            inBuffer = true;
+            break;
+          }
+        }
+        if (inBuffer) return;
+
         const safeLaneIdx = Math.floor(rand() * 3); safeLanePerRow.push(safeLaneIdx);
         const blockedLanes = [0, 1, 2].filter((l) => l !== safeLaneIdx);
         const countInRow = rand() < 0.62 ? 2 : 1;
@@ -1377,6 +1502,24 @@
     let totalGold = parseInt(safeLsGet(TOTAL_GOLD_KEY, '0'), 10) || 0;
     let playerName = sanitizeName(safeLsGet(PLAYER_NAME_KEY, ''));
     let hasDismissedSteerHint = false;
+
+    let hasShield = false, usedShieldThisRun = false, spawnedCrateRowThisRun = false, lastMysteryRowDist = 0;
+    const activeMysteryRowZs = [];
+
+    function showMysteryToast(text) {
+      boostToast.textContent = text;
+      boostToast.classList.remove('show');
+      void boostToast.offsetWidth;
+      boostToast.classList.add('show');
+    }
+
+    const shieldGeo = new THREE.SphereGeometry(1.35, 16, 16);
+    const shieldMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.32, wireframe: false, depthWrite: false, blending: THREE.AdditiveBlending });
+    const carShieldMesh = new THREE.Mesh(shieldGeo, shieldMat);
+    carShieldMesh.position.y = 0.75;
+    carShieldMesh.visible = false;
+    carRoot.add(carShieldMesh);
+    const mpShieldPill = document.getElementById('mp-shield-pill');
 
     let carX = 0, targetX = 0, prevCarX = 0, visualSteerVel = 0, carZ = 0;
     let currentSpeedKmh = BASE_SPEED_KMH, topSpeedKmh = BASE_SPEED_KMH, milestoneTimer = 0, distanceMeters = 0, goldCount = 0;
@@ -1853,6 +1996,10 @@
       carX = 0; targetX = 0; prevCarX = 0; visualSteerVel = 0; carZ = 0;
       currentSpeedKmh = BASE_SPEED_KMH; topSpeedKmh = BASE_SPEED_KMH; milestoneTimer = 0; distanceMeters = 0; goldCount = 0;
       unscoredMetersRemaining = 0;
+      hasShield = false; usedShieldThisRun = false; spawnedCrateRowThisRun = false; lastMysteryRowDist = 0;
+      activeMysteryRowZs.length = 0;
+      carShieldMesh.visible = false;
+      if (mpShieldPill) mpShieldPill.classList.remove('visible');
       pullPower = 0; isPulling = false; autoLaunching = false; autoLaunchTimer = 0;
       activeDragId = null; tapCandidateId = null; lastValidTapTime = 0;
       shakeTimer = 0; crashBounceY = 0; crashSpinY = 0; launchFovPunch = 0;
@@ -1901,7 +2048,7 @@
       launchUI.classList.add('hidden'); updatePauseButtonVisibility();
     }
 
-    function triggerMilestoneFlash() { sfx.playMilestone(); boostToast.classList.remove('show'); void boostToast.offsetWidth; boostToast.classList.add('show'); }
+    function triggerMilestoneFlash() { sfx.playMilestone(); }
 
     // Lobby UI & MQTT
     function renderRosterList(listEl, countBadgeEl, playersArr, maxP) {
@@ -2608,6 +2755,13 @@
         if (slingshotGroup.visible && carZ < -12) slingshotGroup.visible = false;
         if (!hasDismissedSteerHint && distanceMeters > 26) dismissSteerHint();
 
+        if (hasShield) {
+          carShieldMesh.visible = true;
+          carShieldMesh.scale.setScalar(1 + Math.sin(totalTime * 9) * 0.07);
+        } else {
+          carShieldMesh.visible = false;
+        }
+
         currentSpeedKmh += SPEED_ACCEL_KMH_PER_SEC * dt;
         topSpeedKmh = Math.max(topSpeedKmh, currentSpeedKmh);
         milestoneTimer += dt;
@@ -2680,6 +2834,35 @@
         for (let i = 0; i < NUM_CHUNKS; i++) {
           const chunk = chunkPool[i];
           if (chunk.zStart < carZ - 26 && chunk.zEnd > carZ + 4) continue;
+
+          if (chunk.hasMysteryRow) {
+            for (let j = 0; j < chunk.mysteryCrates.length; j++) {
+              const mc = chunk.mysteryCrates[j]; if (!mc.active) continue;
+              const worldCrateZ = chunk.zStart + mc.localZ;
+              if (Math.abs(carX - mc.localX) < 1.1 && Math.abs(carZ - worldCrateZ) < 1.1) {
+                const reward = mc.reward;
+                chunk.mysteryCrates.forEach((c) => { c.active = false; c.group.visible = false; });
+                spawnParticles(mc.localX, 0.6, worldCrateZ, 12, MAT.slingshotPeg, 1.2);
+
+                if (reward === 'shield') {
+                  hasShield = true; usedShieldThisRun = true;
+                  carShieldMesh.visible = true;
+                  mpShieldPill.classList.add('visible');
+                  showMysteryToast('🛡 SHIELD EQUIPPED!');
+                  sfx.playMilestone();
+                } else if (reward === 'gold') {
+                  goldCount += 100;
+                  sfx.playCoin();
+                  showMysteryToast('+100 GOLD!');
+                  spawnParticles(mc.localX, 0.7, worldCrateZ, 14, MAT.sparkle, 1.2);
+                } else {
+                  showMysteryToast('EMPTY CRATE');
+                  sfx.playClick();
+                }
+              }
+            }
+          }
+
           for (let j = 0; j < chunk.coins.length; j++) {
             const c = chunk.coins[j]; if (!c.active) continue;
             c.group.rotation.y = totalTime * 3.8 + c.phase; c.group.position.y = 0.58 + Math.sin(totalTime * 4.5 + c.phase) * 0.09;
@@ -2693,7 +2876,30 @@
             for (let j = 0; j < chunk.obstacles.length; j++) {
               const o = chunk.obstacles[j]; if (!o.active) continue;
               const worldObsZ = chunk.zStart + o.localZ;
-              if (Math.abs(carX - o.localX) < (carHalfW + o.halfW) && Math.abs(carZ - worldObsZ) < (carHalfD + o.halfD)) { crashed = true; break; }
+              if (Math.abs(carX - o.localX) < (carHalfW + o.halfW) && Math.abs(carZ - worldObsZ) < (carHalfD + o.halfD)) {
+                if (hasShield) {
+                  hasShield = false;
+                  carShieldMesh.visible = false;
+                  mpShieldPill.classList.remove('visible');
+                  o.active = false; o.group.visible = false;
+                  sfx.playMilestone();
+                  spawnParticles(o.localX, 0.8, worldObsZ, 20, MAT.sparkle, 1.5);
+
+                  for (let ci = 0; ci < NUM_CHUNKS; ci++) {
+                    const cChunk = chunkPool[ci];
+                    cChunk.obstacles.forEach((co) => {
+                      if (!co.active) return;
+                      const cwz = cChunk.zStart + co.localZ;
+                      if (cwz <= carZ && cwz >= carZ - 12) {
+                        co.active = false; co.group.visible = false;
+                      }
+                    });
+                  }
+                } else {
+                  crashed = true;
+                  break;
+                }
+              }
             }
           }
         }
