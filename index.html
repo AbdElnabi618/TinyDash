@@ -471,7 +471,7 @@
           <div class="home-btns-col">
             <button class="play-btn" id="play-btn">PLAY</button>
             <button class="mp-home-btn" id="mp-btn">👥 MULTIPLAYER</button>
-            <button class="mp-home-btn" id="garage-btn" style="background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%); box-shadow: 0 6px 0 #b45309, 0 12px 24px rgba(245,158,11,0.32);">🚗 CAR SHOP / GARAGE</button>
+            <button class="mp-home-btn" id="garage-btn" style="background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%); box-shadow: 0 6px 0 #b45309, 0 12px 24px rgba(245,158,11,0.32);">🛒 MARKET</button>
           </div>
         </div>
         <div class="app-version-label" id="app-version">v1.0.0</div>
@@ -563,10 +563,20 @@
 
     <div class="modal-backdrop" id="garage-modal">
       <div class="modal-card">
-        <h2 class="modal-title">CAR SHOP &amp; GARAGE</h2>
-        <p class="modal-sub">Equip or buy new custom toy car finishes</p>
-        <div class="glass-badge" style="margin: 0 auto 14px; width: fit-content;"><span>🪙</span><span class="badge-lbl">Your Gold</span><span class="badge-val" id="garage-gold-val">0</span></div>
-        <div class="garage-list" id="garage-car-list" style="display:flex; flex-direction:column; gap:8px; margin-bottom:14px; text-align:left;"></div>
+        <h2 class="modal-title">MARKET &amp; GARAGE</h2>
+        <p class="modal-sub">Equip or buy custom cars and track themes</p>
+        <div class="glass-badge" style="margin: 0 auto 12px; width: fit-content;"><span>🪙</span><span class="badge-lbl">Your Gold</span><span class="badge-val" id="garage-gold-val">0</span></div>
+
+        <div class="seg-row" style="margin-bottom:12px;">
+          <div class="seg-btns" id="market-tabs" style="width:100%; display:flex; gap:6px;">
+            <button class="seg-btn active" data-tab="cars" style="flex:1;">CARS</button>
+            <button class="seg-btn" data-tab="tracks" style="flex:1;">TRACKS</button>
+          </div>
+        </div>
+
+        <div class="lobby-status error" id="market-error-banner" style="display:none; margin-bottom:10px;">Not enough gold</div>
+
+        <div class="garage-list" id="garage-car-list" style="display:flex; flex-direction:column; gap:8px; margin-bottom:14px; text-align:left; max-height:220px; overflow-y:auto;"></div>
         <div class="modal-stack">
           <button class="ui-btn ui-btn-sand" id="garage-close-btn">CLOSE</button>
         </div>
@@ -1518,21 +1528,45 @@
     top3List = loadAndCleanLocalLeaderboard();
     renderTop3Leaderboard();
 
-    // Car Shop & Garage System
+    // Market / Shop Catalogs & System
     const CAR_CATALOG = [
-      { id: 'classic', name: 'Classic Coral', color: 0xff6652, hex: '#ff6652', price: 0 },
-      { id: 'blue',    name: 'Cobalt Blue',   color: 0x2563eb, hex: '#2563eb', price: 150 },
-      { id: 'black',   name: 'Midnight Black', color: 0x1f242d, hex: '#1f242d', price: 300 }
+      { id: 'coral', name: 'Classic Coral', color: 0xff6652, hex: '#ff6652', price: 0 },
+      { id: 'blue',  name: 'Cobalt Blue',   color: 0x2563eb, hex: '#2563eb', price: 0 },
+      { id: 'black', name: 'Midnight Black', color: 0x1f242d, hex: '#1f242d', price: 10000 },
+      { id: 'gold',  name: 'Golden Rush',   color: 0xf5b400, hex: '#f5b400', price: 15000 }
     ];
+    const TRACK_CATALOG = [
+      {
+        id: 'wood', name: 'Classic Desk', price: 0,
+        roadColor: '#d8a472', deskColor: '#ecc79b',
+        curbCoral: 0xff7b67, curbWhite: 0xfff6ea,
+        bookTeal: 0x5bc0be, bookCoral: 0xf4845f, mugCream: 0xfff3e6, mugMint: 0x84dcc6
+      },
+      {
+        id: 'slate', name: 'Dark Slate', price: 15000,
+        roadColor: '#4a5568', deskColor: '#2d3748',
+        curbCoral: 0x2ec4b6, curbWhite: 0xf8fafc,
+        bookTeal: 0x38bdf8, bookCoral: 0x64748b, mugCream: 0x94a3b8, mugMint: 0x0ea5e9
+      },
+      {
+        id: 'candy', name: 'Pastel Playroom', price: 35000,
+        roadColor: '#9de0d6', deskColor: '#fde8ee',
+        curbCoral: 0xff99c8, curbWhite: 0xffd166,
+        bookTeal: 0xffb5a7, bookCoral: 0xfcd5ce, mugCream: 0xf8edeb, mugMint: 0xf9dcc4
+      }
+    ];
+
     const OWNED_CARS_KEY = 'tiny_dash_owned_cars_v1';
     const EQUIPPED_CAR_KEY = 'tiny_dash_equipped_car_v1';
+    const OWNED_TRACKS_KEY = 'tiny_dash_owned_tracks_v1';
+    const EQUIPPED_TRACK_KEY = 'tiny_dash_equipped_track_v1';
 
     function getOwnedCars() {
       try {
         const raw = localStorage.getItem(OWNED_CARS_KEY);
         if (raw) { const arr = JSON.parse(raw); if (Array.isArray(arr)) return arr; }
       } catch (e) {}
-      return ['classic'];
+      return ['coral', 'blue'];
     }
     function saveOwnedCars(arr) {
       try { localStorage.setItem(OWNED_CARS_KEY, JSON.stringify(arr)); } catch (e) {}
@@ -1542,10 +1576,31 @@
         const v = localStorage.getItem(EQUIPPED_CAR_KEY);
         if (v && CAR_CATALOG.some(c => c.id === v)) return v;
       } catch (e) {}
-      return 'classic';
+      return 'coral';
     }
     function setEquippedCarId(id) {
       try { localStorage.setItem(EQUIPPED_CAR_KEY, id); } catch (e) {}
+    }
+
+    function getOwnedTracks() {
+      try {
+        const raw = localStorage.getItem(OWNED_TRACKS_KEY);
+        if (raw) { const arr = JSON.parse(raw); if (Array.isArray(arr)) return arr; }
+      } catch (e) {}
+      return ['wood'];
+    }
+    function saveOwnedTracks(arr) {
+      try { localStorage.setItem(OWNED_TRACKS_KEY, JSON.stringify(arr)); } catch (e) {}
+    }
+    function getEquippedTrackId() {
+      try {
+        const v = localStorage.getItem(EQUIPPED_TRACK_KEY);
+        if (v && TRACK_CATALOG.some(t => t.id === v)) return v;
+      } catch (e) {}
+      return 'wood';
+    }
+    function setEquippedTrackId(id) {
+      try { localStorage.setItem(EQUIPPED_TRACK_KEY, id); } catch (e) {}
     }
 
     function applyEquippedCarColor() {
@@ -1554,65 +1609,169 @@
       if (MAT.carBody) MAT.carBody.color.setHex(carDef.color);
       if (MAT.carDebris) MAT.carDebris.color.setHex(carDef.color);
     }
-    applyEquippedCarColor();
 
+    function adjustColorBrightness(hexStr, percent) {
+      const num = parseInt(hexStr.replace('#',''), 16);
+      let r = (num >> 16) + percent; r = Math.max(0, Math.min(255, r));
+      let g = ((num >> 8) & 0x00ff) + percent; g = Math.max(0, Math.min(255, g));
+      let b = (num & 0x0000ff) + percent; b = Math.max(0, Math.min(255, b));
+      return `#${((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1)}`;
+    }
+
+    function applyEquippedTrackTheme() {
+      const equippedId = getEquippedTrackId();
+      const trackDef = TRACK_CATALOG.find(t => t.id === equippedId) || TRACK_CATALOG[0];
+
+      const newRoadTex = createWoodTexture(trackDef.roadColor, adjustColorBrightness(trackDef.roadColor, -30), true, true);
+      newRoadTex.repeat.set(1, 2);
+      MAT.road.map = newRoadTex;
+      MAT.road.needsUpdate = true;
+
+      const newDeskTex = createWoodTexture(trackDef.deskColor, adjustColorBrightness(trackDef.deskColor, -25), false, false);
+      newDeskTex.repeat.set(4, 2);
+      MAT.desk.map = newDeskTex;
+      MAT.desk.needsUpdate = true;
+
+      MAT.curbCoral.color.setHex(trackDef.curbCoral);
+      MAT.curbWhite.color.setHex(trackDef.curbWhite);
+
+      MAT.bookTeal.color.setHex(trackDef.bookTeal);
+      MAT.bookCoral.color.setHex(trackDef.bookCoral);
+      MAT.mugCream.color.setHex(trackDef.mugCream);
+      MAT.mugMint.color.setHex(trackDef.mugMint);
+    }
+
+    applyEquippedCarColor();
+    applyEquippedTrackTheme();
+
+    let activeMarketTab = 'cars';
     const garageBtn = document.getElementById('garage-btn');
     const garageModal = document.getElementById('garage-modal');
     const garageCloseBtn = document.getElementById('garage-close-btn');
+    const marketTabs = document.getElementById('market-tabs');
+    const marketErrorBanner = document.getElementById('market-error-banner');
+
+    marketTabs.querySelectorAll('.seg-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        marketTabs.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeMarketTab = btn.dataset.tab;
+        marketErrorBanner.style.display = 'none';
+        renderGarageModal();
+      });
+    });
 
     function renderGarageModal() {
-      const owned = getOwnedCars(), equipped = getEquippedCarId();
       document.getElementById('garage-gold-val').textContent = totalGold.toLocaleString();
       const listEl = document.getElementById('garage-car-list');
       listEl.innerHTML = '';
-      CAR_CATALOG.forEach((car) => {
-        const isOwned = owned.includes(car.id);
-        const isEquipped = car.id === equipped;
-        const canBuy = totalGold >= car.price;
 
-        const row = document.createElement('div'); row.className = 'garage-car-row';
-        const left = document.createElement('div'); left.className = 'garage-car-left';
-        const swatch = document.createElement('div'); swatch.className = 'garage-swatch'; swatch.style.background = car.hex;
-        const info = document.createElement('div'); info.className = 'garage-car-info';
-        const nameEl = document.createElement('div'); nameEl.className = 'garage-car-name'; nameEl.textContent = car.name;
-        const priceEl = document.createElement('div'); priceEl.className = 'garage-car-price'; priceEl.textContent = car.price === 0 ? 'DEFAULT' : `${car.price} 🪙`;
-        info.append(nameEl, priceEl); left.append(swatch, info);
+      if (activeMarketTab === 'cars') {
+        const owned = getOwnedCars(), equipped = getEquippedCarId();
+        CAR_CATALOG.forEach((car) => {
+          const isOwned = owned.includes(car.id);
+          const isEquipped = car.id === equipped;
 
-        const btn = document.createElement('button');
-        if (isEquipped) {
-          btn.className = 'garage-action-btn equipped'; btn.textContent = 'EQUIPPED'; btn.disabled = true;
-        } else if (isOwned) {
-          btn.className = 'garage-action-btn equip'; btn.textContent = 'EQUIP';
-          btn.addEventListener('click', () => {
-            sfx.unlock(); sfx.playClick();
-            setEquippedCarId(car.id);
-            applyEquippedCarColor();
-            renderGarageModal();
-          });
-        } else {
-          btn.className = 'garage-action-btn buy'; btn.textContent = `BUY (${car.price} 🪙)`;
-          btn.disabled = !canBuy;
-          btn.addEventListener('click', () => {
-            if (totalGold < car.price) return;
-            sfx.unlock(); sfx.playCoin();
-            totalGold -= car.price;
-            safeLsSet(TOTAL_GOLD_KEY, totalGold);
-            updateHomeBadges();
-            const newOwned = getOwnedCars();
-            if (!newOwned.includes(car.id)) newOwned.push(car.id);
-            saveOwnedCars(newOwned);
-            setEquippedCarId(car.id);
-            applyEquippedCarColor();
-            renderGarageModal();
-          });
-        }
-        row.append(left, btn);
-        listEl.appendChild(row);
-      });
+          const row = document.createElement('div'); row.className = 'garage-car-row';
+          const left = document.createElement('div'); left.className = 'garage-car-left';
+          const swatch = document.createElement('div'); swatch.className = 'garage-swatch'; swatch.style.background = car.hex;
+          const info = document.createElement('div'); info.className = 'garage-car-info';
+          const nameEl = document.createElement('div'); nameEl.className = 'garage-car-name'; nameEl.textContent = car.name;
+          const priceEl = document.createElement('div'); priceEl.className = 'garage-car-price'; priceEl.textContent = car.price === 0 ? 'FREE' : `${car.price.toLocaleString()} 🪙`;
+          info.append(nameEl, priceEl); left.append(swatch, info);
+
+          const btn = document.createElement('button');
+          if (isEquipped) {
+            btn.className = 'garage-action-btn equipped'; btn.textContent = 'EQUIPPED'; btn.disabled = true;
+          } else if (isOwned) {
+            btn.className = 'garage-action-btn equip'; btn.textContent = 'EQUIP';
+            btn.addEventListener('click', () => {
+              sfx.unlock(); sfx.playClick();
+              setEquippedCarId(car.id);
+              applyEquippedCarColor();
+              marketErrorBanner.style.display = 'none';
+              renderGarageModal();
+            });
+          } else {
+            btn.className = 'garage-action-btn buy'; btn.textContent = `BUY (${car.price.toLocaleString()} 🪙)`;
+            btn.addEventListener('click', () => {
+              if (totalGold < car.price) {
+                marketErrorBanner.textContent = `Not enough gold for ${car.name}!`;
+                marketErrorBanner.style.display = 'flex';
+                return;
+              }
+              marketErrorBanner.style.display = 'none';
+              sfx.unlock(); sfx.playCoin();
+              totalGold -= car.price;
+              safeLsSet(TOTAL_GOLD_KEY, totalGold);
+              updateHomeBadges();
+              const newOwned = getOwnedCars();
+              if (!newOwned.includes(car.id)) newOwned.push(car.id);
+              saveOwnedCars(newOwned);
+              setEquippedCarId(car.id);
+              applyEquippedCarColor();
+              renderGarageModal();
+            });
+          }
+          row.append(left, btn);
+          listEl.appendChild(row);
+        });
+      } else {
+        const owned = getOwnedTracks(), equipped = getEquippedTrackId();
+        TRACK_CATALOG.forEach((track) => {
+          const isOwned = owned.includes(track.id);
+          const isEquipped = track.id === equipped;
+
+          const row = document.createElement('div'); row.className = 'garage-car-row';
+          const left = document.createElement('div'); left.className = 'garage-car-left';
+          const swatch = document.createElement('div'); swatch.className = 'garage-swatch'; swatch.style.background = track.roadColor;
+          const info = document.createElement('div'); info.className = 'garage-car-info';
+          const nameEl = document.createElement('div'); nameEl.className = 'garage-car-name'; nameEl.textContent = track.name;
+          const priceEl = document.createElement('div'); priceEl.className = 'garage-car-price'; priceEl.textContent = track.price === 0 ? 'FREE' : `${track.price.toLocaleString()} 🪙`;
+          info.append(nameEl, priceEl); left.append(swatch, info);
+
+          const btn = document.createElement('button');
+          if (isEquipped) {
+            btn.className = 'garage-action-btn equipped'; btn.textContent = 'EQUIPPED'; btn.disabled = true;
+          } else if (isOwned) {
+            btn.className = 'garage-action-btn equip'; btn.textContent = 'EQUIP';
+            btn.addEventListener('click', () => {
+              sfx.unlock(); sfx.playClick();
+              setEquippedTrackId(track.id);
+              applyEquippedTrackTheme();
+              marketErrorBanner.style.display = 'none';
+              renderGarageModal();
+            });
+          } else {
+            btn.className = 'garage-action-btn buy'; btn.textContent = `BUY (${track.price.toLocaleString()} 🪙)`;
+            btn.addEventListener('click', () => {
+              if (totalGold < track.price) {
+                marketErrorBanner.textContent = `Not enough gold for ${track.name}!`;
+                marketErrorBanner.style.display = 'flex';
+                return;
+              }
+              marketErrorBanner.style.display = 'none';
+              sfx.unlock(); sfx.playCoin();
+              totalGold -= track.price;
+              safeLsSet(TOTAL_GOLD_KEY, totalGold);
+              updateHomeBadges();
+              const newOwned = getOwnedTracks();
+              if (!newOwned.includes(track.id)) newOwned.push(track.id);
+              saveOwnedTracks(newOwned);
+              setEquippedTrackId(track.id);
+              applyEquippedTrackTheme();
+              renderGarageModal();
+            });
+          }
+          row.append(left, btn);
+          listEl.appendChild(row);
+        });
+      }
     }
 
     garageBtn.addEventListener('click', () => {
       sfx.unlock(); sfx.playClick();
+      marketErrorBanner.style.display = 'none';
       renderGarageModal();
       garageModal.classList.add('visible');
     });
@@ -1700,6 +1859,7 @@
       speedLinesEl.style.opacity = '0';
 
       applyEquippedCarColor();
+      applyEquippedTrackTheme();
       updateCameraProjection();
       carRoot.visible = true; carRoot.position.set(0, 0, 0); carRoot.rotation.set(0, 0, 0);
       carChassis.rotation.set(0, 0, 0); antennaGroup.rotation.set(0, 0, 0);
