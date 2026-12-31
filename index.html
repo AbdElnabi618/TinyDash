@@ -982,7 +982,7 @@
       tire: (() => { const g = new THREE.CylinderGeometry(wheelRadius, wheelRadius, 0.26, 12); g.rotateZ(Math.PI / 2); return g; })(),
       rim: (() => { const g = new THREE.CylinderGeometry(0.16, 0.16, 0.28, 8); g.rotateZ(Math.PI / 2); return g; })(),
       eraserRubber: new THREE.BoxGeometry(1.85, 0.72, 1.05), eraserSleeve: new THREE.BoxGeometry(1.22, 0.76, 1.09),
-      blockCube: new THREE.BoxGeometry(1.75, 1.75, 1.75), sodaCan: new THREE.CylinderGeometry(0.74, 0.74, 2.25, 14),
+      blockCube: new THREE.BoxGeometry(1.75, 1.75, 1.75), sodaCan: new THREE.CylinderGeometry(0.74, 0.74, 1.60, 14),
       sodaTop: new THREE.CylinderGeometry(0.68, 0.74, 0.14, 14), sodaBot: new THREE.CylinderGeometry(0.74, 0.68, 0.1, 14),
       pencilShaft: (() => { const g = new THREE.CylinderGeometry(0.28, 0.28, 1.50, 6); g.rotateZ(Math.PI / 2); return g; })(),
       pencilCone: (() => { const g = new THREE.ConeGeometry(0.28, 0.36, 6); g.rotateZ(-Math.PI / 2); return g; })(),
@@ -1162,8 +1162,8 @@
       }
       if (type === 'soda') {
         const can = new THREE.Mesh(GEO.sodaCan, Math.random() < 0.5 ? MAT.sodaCoral : MAT.sodaTeal);
-        can.position.y = 1.125; can.castShadow = true; can.receiveShadow = true;
-        const topRim = new THREE.Mesh(GEO.sodaTop, MAT.sodaRim); topRim.position.y = 2.28;
+        can.position.y = 0.85; can.castShadow = true; can.receiveShadow = true;
+        const topRim = new THREE.Mesh(GEO.sodaTop, MAT.sodaRim); topRim.position.y = 1.68;
         const botRim = new THREE.Mesh(GEO.sodaBot, MAT.sodaRim); botRim.position.y = 0.05;
         g.add(can, topRim, botRim); return { group: g, type, halfW: 0.68, halfD: 0.68 };
       }
@@ -1370,6 +1370,7 @@
 
     let carX = 0, targetX = 0, prevCarX = 0, visualSteerVel = 0, carZ = 0;
     let currentSpeedKmh = BASE_SPEED_KMH, topSpeedKmh = BASE_SPEED_KMH, milestoneTimer = 0, distanceMeters = 0, goldCount = 0;
+    let unscoredMetersRemaining = 0;
     let nextSpawnZ = 24, pullPower = 0, isPulling = false, autoLaunching = false, autoLaunchTimer = 0;
     let shakeTimer = 0, crashBounceY = 0, crashSpinY = 0, launchFovPunch = 0;
 
@@ -1638,6 +1639,21 @@
     function resumeSoloGame() {
       if (isMultiplayer || gameState !== STATE_PAUSED) return;
       pauseOverlay.classList.remove('visible'); activeDragId = null; tapCandidateId = null; keys.left = false; keys.right = false;
+      const CLEAR_DIST_METERS = 20, clearWorldZ = CLEAR_DIST_METERS * 2.016;
+      for (let i = 0; i < NUM_CHUNKS; i++) {
+        const chunk = chunkPool[i];
+        chunk.obstacles.forEach((o) => {
+          if (!o.active) return;
+          const worldZ = chunk.zStart + o.localZ;
+          if (worldZ >= carZ - clearWorldZ && worldZ <= carZ + 2) { o.active = false; o.group.visible = false; }
+        });
+        chunk.coins.forEach((c) => {
+          if (!c.active) return;
+          const worldZ = chunk.zStart + c.localZ;
+          if (worldZ >= carZ - clearWorldZ && worldZ <= carZ + 2) { c.active = false; c.group.visible = false; }
+        });
+      }
+      unscoredMetersRemaining = Math.max(unscoredMetersRemaining, CLEAR_DIST_METERS);
       lastTime = performance.now(); gameState = STATE_PLAYING; updatePauseButtonVisibility();
     }
     function toggleSoloPause() { if (!isMultiplayer) { if (gameState === STATE_PLAYING) pauseSoloGame(); else if (gameState === STATE_PAUSED) resumeSoloGame(); } }
@@ -1677,6 +1693,7 @@
       trackSeed = customSeed !== null ? customSeed : Math.floor(Math.random() * 2147483647);
       carX = 0; targetX = 0; prevCarX = 0; visualSteerVel = 0; carZ = 0;
       currentSpeedKmh = BASE_SPEED_KMH; topSpeedKmh = BASE_SPEED_KMH; milestoneTimer = 0; distanceMeters = 0; goldCount = 0;
+      unscoredMetersRemaining = 0;
       pullPower = 0; isPulling = false; autoLaunching = false; autoLaunchTimer = 0;
       activeDragId = null; tapCandidateId = null; lastValidTapTime = 0;
       shakeTimer = 0; crashBounceY = 0; crashSpinY = 0; launchFovPunch = 0;
@@ -2437,7 +2454,17 @@
         if (milestoneTimer >= SPEED_MILESTONE_INTERVAL) { milestoneTimer -= SPEED_MILESTONE_INTERVAL; triggerMilestoneFlash(); }
 
         const worldSpeed = currentSpeedKmh * 0.56;
-        distanceMeters += (currentSpeedKmh / 3.6) * dt;
+        const dMeters = (currentSpeedKmh / 3.6) * dt;
+        if (unscoredMetersRemaining > 0) {
+          if (dMeters >= unscoredMetersRemaining) {
+            distanceMeters += (dMeters - unscoredMetersRemaining);
+            unscoredMetersRemaining = 0;
+          } else {
+            unscoredMetersRemaining -= dMeters;
+          }
+        } else {
+          distanceMeters += dMeters;
+        }
         const zStep = worldSpeed * dt; carZ -= zStep;
         cameraFocusZ = carZ; activeBiomeDist = distanceMeters; activeLampX = carX; activeLampZ = carZ;
 
